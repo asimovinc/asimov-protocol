@@ -1,0 +1,12 @@
+version: v2
+plugins:
+  # Python - uses built-in protoc
+  - protoc_builtin: python
+    out: /Users/james/Work/menlo/mono/packages/py/asimov-protocol/src/asimov_protocol/v1
+
+  # TypeScript - generates to packages/ts/asimov-protocol/src/v1/
+  - local: /Users/james/Work/menlo/mono/node_modules/.bin/protoc-gen-es
+    out: /Users/james/Work/menlo/mono/packages/ts/asimov-protocol/src/v1
+    opt:
+      - target=ts
+      - import_extension=none
