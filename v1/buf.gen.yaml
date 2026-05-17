@@ -2,7 +2,7 @@ version: v2
 plugins:
   # Python - uses built-in protoc
   - protoc_builtin: python
-    out: ../../../packages/py/asimov-protocol/src/v1
+    out: ../../../packages/py/asimov-protocol/src/asimov_protocol/v1
 
   # TypeScript - generates to packages/ts/asimov-protocol/src/v1/
   - local: ../../../node_modules/.bin/protoc-gen-es

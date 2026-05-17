@@ -53,6 +53,26 @@ Protocol buffers are automatically generated to:
 - **Python**: `packages/py/asimov-protocol/`
 - **TypeScript**: `packages/ts/asimov-protocol/`
 
+### Prerequisites
+
+Install [buf](https://buf.build/):
+
+```bash
+# macOS
+brew install buf
+
+# Linux/Go
+go install github.com/bufbuild/buf/cmd/buf@latest
+```
+
+For TypeScript generation, also install npm dependencies:
+
+```bash
+npm install
+```
+
+### Regenerating
+
 Run `make proto` from the repository root to regenerate all packages.
 
 ## Dependencies
