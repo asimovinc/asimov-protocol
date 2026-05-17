@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package asimov.io;
+
+import "asimov_common.proto";
+import "asimov_diagnostics.proto";
+import "nanopb.proto";
+
+// ============================================
+// STATE MESSAGE (Robot -> Controller)
+// ============================================
+
+message RobotState {
+    uint64 timestamp_us = 1;
+    uint32 sequence = 2;
+
+    // Control state
+    ControlMode current_mode = 3;
+
+    // Joint state - 25 motors
+    repeated float joint_pos = 6     [(nanopb).max_count = 25];  // [rad]
+    repeated float joint_vel = 7     [(nanopb).max_count = 25];  // [rad/s]
+    repeated float joint_current = 8 [(nanopb).max_count = 25];  // [A]
+    repeated float joint_temp = 9    [(nanopb).max_count = 25];  // [C]
+
+    // IMU state
+    repeated float base_ang_vel = 10      [(nanopb).max_count = 3];  // Angular velocity [rad/s] (x,y,z)
+    repeated float projected_gravity = 11 [(nanopb).max_count = 3];  // Projected gravity (x,y,z)
+    repeated float base_quat = 12        [(nanopb).max_count = 4];  // Orientation quaternion (w,x,y,z)
+
+    // Status
+    uint32 error_flags = 13;
+    uint32 last_cmd_sequence = 14;  // Echoes last received command sequence
+
+    // Diagnostics (optional, sent periodically)
+    repeated Alert active_alerts = 20    [(nanopb).max_count = 48];  // Currently active alerts
+    ThreadMetrics policy_timing = 21;
+    OnnxMetrics onnx_metrics = 22;
+    repeated CanMetrics can_health = 23  [(nanopb).max_count = 5];   // Per-bus CAN stats (5 buses)
+
+    // Protocol version echoed back so client can detect firmware version
+    uint32 protocol_version = 24;
+
+    // EOL mode feedback
+    bool eol_mode = 25;              // True when running in EOL mode
+    EolMotorStatus eol_status = 26;  // Last motor feedback (EOL mode only)
+    bool eol_complete = 27;          // True after operator sent EOL_FINALIZE (flag file exists)
+}
+
+// Per-motor status for EOL mode
+message EolMotorStatus {
+    uint32 motor_id = 1;
+    float position = 2;            // [rad]
+    float velocity = 3;            // [rad/s]
+    float current = 4;             // [A]
+    float temperature = 5;         // [C]
+    uint32 error_code = 6;
+    string motor_name = 7 [(nanopb).max_size = 32];
+}

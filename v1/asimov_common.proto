@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package asimov.io;
+
+// ============================================
+// CONTROL MODE ENUM
+// ============================================
+
+enum ControlMode {
+    CONTROL_MODE_DAMP = 0;      // Motors compliant/damping
+    CONTROL_MODE_STAND = 1;     // Move to stand posture
+    CONTROL_MODE_MOVE = 2;      // Policy control with velocity commands
+    reserved 3;
+}
+
+// Command control type - determines how commands are interpreted
+enum CommandControl {
+    COMMAND_CONTROL_POLICY = 0;       // Velocity -> ONNX policy -> joints
+    COMMAND_CONTROL_TRAJECTORY = 1;   // All joints direct trajectory
+    reserved 2;                       // Was MIXED, removed
+}
+
+// EOL (End-of-Line) actions for factory/field calibration
+enum EolAction {
+    EOL_MOVE_MOTOR = 0;     // Position cmd to one motor (DAMP kp/kd = read status)
+    EOL_ZERO_ENCODER = 1;   // Zero encoder at current position
+    EOL_SET_CAN_ID = 2;     // Change motor CAN ID
+    EOL_FINALIZE = 3;       // Mark EOL complete — writes flag file, next boot runs normal
+}

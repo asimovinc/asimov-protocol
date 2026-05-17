@@ -1,0 +1,84 @@
+// Minimal nanopb.proto stub for Python protobuf compilation.
+// The nanopb options are only used by the C nanopb generator;
+// standard protoc ignores them at runtime but needs this file to parse.
+syntax = "proto2";
+import "google/protobuf/descriptor.proto";
+
+enum FieldType {
+    FT_DEFAULT = 0;
+    FT_CALLBACK = 1;
+    FT_POINTER = 4;
+    FT_STATIC = 2;
+    FT_IGNORE = 3;
+    FT_INLINE = 5;
+}
+
+enum IntSize {
+    IS_DEFAULT = 0;
+    IS_8 = 8;
+    IS_16 = 16;
+    IS_32 = 32;
+    IS_64 = 64;
+}
+
+enum TypenameMangling {
+    M_NONE = 0;
+    M_STRIP_PACKAGE = 1;
+    M_FLATTEN = 2;
+    M_PACKAGE_INITIALS = 3;
+}
+
+enum DescriptorSize {
+    DS_AUTO = 0;
+    DS_1 = 1;
+    DS_2 = 2;
+    DS_4 = 4;
+    DS_8 = 8;
+}
+
+message NanoPBOptions {
+    optional int32 max_size = 1;
+    optional int32 max_length = 14;
+    optional int32 max_count = 2;
+    optional IntSize int_size = 7 [default = IS_DEFAULT];
+    optional FieldType type = 3 [default = FT_DEFAULT];
+    optional bool long_names = 4 [default = true];
+    optional bool packed_struct = 5 [default = false];
+    optional bool packed_enum = 10 [default = false];
+    optional bool skip_message = 6 [default = false];
+    optional bool no_unions = 8 [default = false];
+    optional uint32 msgid = 9;
+    optional bool anonymous_oneof = 11 [default = false];
+    optional bool proto3 = 12 [default = false];
+    optional bool proto3_singular_msgs = 21 [default = false];
+    optional bool enum_to_string = 13 [default = false];
+    optional bool fixed_length = 15 [default = false];
+    optional bool fixed_count = 16 [default = false];
+    optional bool submsg_callback = 22 [default = false];
+    optional TypenameMangling mangle_names = 17 [default = M_NONE];
+    optional bool callback_datatype = 18;
+    optional string callback_function = 19;
+    optional DescriptorSize descriptorsize = 20 [default = DS_AUTO];
+    optional string default_has = 23;
+    optional string include = 24;
+    repeated string exclude = 26;
+    optional string package = 25;
+    optional int32 sort_by_tag = 27;
+    optional string fallback_type = 28;
+}
+
+extend google.protobuf.FileOptions {
+    optional NanoPBOptions nanopb_fileopt = 1010;
+}
+
+extend google.protobuf.MessageOptions {
+    optional NanoPBOptions nanopb_msgopt = 1010;
+}
+
+extend google.protobuf.EnumOptions {
+    optional NanoPBOptions nanopb_enumopt = 1010;
+}
+
+extend google.protobuf.FieldOptions {
+    optional NanoPBOptions nanopb = 1010;
+}

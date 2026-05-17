@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package asimov.io;
+
+import "asimov_common.proto";
+import "nanopb.proto";
+
+// ============================================
+// COMMAND MESSAGES (Controller -> Robot)
+// Sent via UDP to port 8888
+// ============================================
+
+// Velocity command for POLICY mode
+message VelocityCommand {
+    float vx = 1;     // Forward velocity [m/s]
+    float vy = 2;     // Lateral velocity [m/s]
+    float vyaw = 3;   // Yaw rate [rad/s]
+}
+
+// All trajectory: all joints direct trajectory
+message AllTrajectory {
+    repeated float positions = 1 [(nanopb).max_count = 25];
+    repeated float kp = 2       [(nanopb).max_count = 25];
+    repeated float kd = 3       [(nanopb).max_count = 25];
+}
+
+// EOL command: single-motor operations for factory/field calibration
+message EolCommand {
+    EolAction action = 1;
+    uint32 motor_id = 2;           // Motor ID (0-24)
+    float position = 3;            // Target position [rad] (MOVE_MOTOR only)
+    float kp = 4;                  // Position gain (MOVE_MOTOR only)
+    float kd = 5;                  // Velocity gain (MOVE_MOTOR only)
+    uint32 new_can_id = 6;         // New CAN ID (SET_CAN_ID only)
+}
+
+message RobotCommand {
+    ControlMode mode = 1;
+
+    // Command control type - determines interpretation of command_data
+    CommandControl command_control = 2;
+
+    oneof command_data {
+        // POLICY mode: send velocity, ONNX handles everything
+        VelocityCommand policy = 3;
+
+        // TRAJECTORY mode: all joints direct
+        AllTrajectory all_trajectory = 5;
+
+        // EOL mode: single-motor calibration/test
+        EolCommand eol = 9;
+    }
+
+    reserved 4;  // Was MixedTrajectory mixed
+
+    uint64 timestamp_us = 6;
+    uint32 sequence = 7;
+
+    // Protocol version for firmware/client compatibility detection.
+    // Must match ASIMOV_PROTOCOL_VERSION in firmware. Mismatched commands are rejected.
+    uint32 protocol_version = 8;
+}

@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package asimov.io;
+
+// ============================================
+// TELEMETRY SUB-MESSAGES
+// ============================================
+
+message Alert {
+    uint32 id = 1;              // AlertId_E value
+    uint32 severity = 2;        // 0=critical, 1=warning, 2=info
+    uint32 value = 3;           // Measured value that triggered alert
+    uint32 threshold = 4;       // Threshold that was exceeded
+    uint64 first_set_us = 5;    // When alert was first raised
+    uint32 source_id = 6;       // Context index: motor (0-24), bus (0-5), thread (0-4)
+}
+
+message ThreadMetrics {
+    uint64 max_cycle_us = 1;
+    uint64 avg_cycle_us = 2;
+    int64 jitter_us = 3;
+}
+
+message OnnxMetrics {
+    float avg_inference_ms = 1;
+    float max_inference_ms = 2;
+    uint64 inference_count = 3;
+}
+
+message CanMetrics {
+    uint64 frames_sent = 1;
+    uint64 frames_received = 2;
+    uint64 errors = 3;
+    uint64 bus_offs = 4;
+}
