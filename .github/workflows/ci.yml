@@ -38,7 +38,18 @@ jobs:
 
       - name: Breaking-change check (PRs — against the base branch)
         if: github.event_name == 'pull_request'
-        run: buf breaking --against ".git#branch=origin/${{ github.base_ref }}"
+        # The against side is a worktree of the base with its buf config
+        # normalized to THIS ref's: config affects module layout only (breaking
+        # RULES always come from the current side), and building the base with
+        # its own config would break for any ref predating the v2-workspace
+        # migration (the old nested root+v1 modules don't build at all).
+        run: |
+          tmp=$(mktemp -d)
+          git worktree add --detach "$tmp" "origin/${{ github.base_ref }}"
+          rm -f "$tmp/buf.yaml" "$tmp/v1/buf.yaml" "$tmp/v1/buf.gen.yaml"
+          cp buf.yaml "$tmp/buf.yaml"
+          buf breaking --against "$tmp"
+          git worktree remove --force "$tmp"
 
       - name: Regenerate language packages
         run: ./scripts/generate.sh
