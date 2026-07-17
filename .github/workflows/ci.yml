@@ -14,9 +14,17 @@ on:
     branches: [main, dev]
   pull_request:
 
+# A newer push to the same PR/branch supersedes the running check.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    # Normal runs finish in ~1 min; a hung remote-plugin call must not burn
+    # the 6-hour default.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
