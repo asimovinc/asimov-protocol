@@ -1,0 +1,27 @@
+{
+  "name": "@menlo/asimov-protocol",
+  "version": "1.0.0",
+  "description": "Asimov robot protocol buffers (TypeScript, generated — do not hand-edit src/v1)",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./v1": { "types": "./dist/v1/index.d.ts", "import": "./dist/v1/index.js" }
+  },
+  "files": ["dist", "src", "README.md"],
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "prepare": "tsc"
+  },
+  "devDependencies": {
+    "@bufbuild/protobuf": "^1.10.1",
+    "@bufbuild/protoc-gen-es": "^1.10.1",
+    "typescript": "^5.7.3"
+  },
+  "peerDependencies": {
+    "@bufbuild/protobuf": "^1.10.1"
+  },
+  "engines": { "node": ">=18" }
+}

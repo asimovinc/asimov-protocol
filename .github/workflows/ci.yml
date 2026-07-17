@@ -1,0 +1,72 @@
+name: CI
+
+# The contract this repo makes: committed generated packages (python/, ts/) can
+# never drift from the protos. Every PR re-runs generation and fails on any
+# diff — so a proto change MUST ship with its regenerated output in the same
+# commit (run scripts/generate.sh). No bot ever commits to your PR.
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # buf breaking diffs against the PR base branch
+
+      - uses: bufbuild/buf-setup-action@v1
+        with:
+          version: "1.50.0" # keep in lockstep with scripts/generate.sh
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10 # lockfile written by pnpm 10 (format 9.0)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Lint protos
+        run: buf lint
+
+      - name: Breaking-change check (PRs — against the base branch)
+        if: github.event_name == 'pull_request'
+        run: buf breaking --against ".git#branch=origin/${{ github.base_ref }}"
+
+      - name: Regenerate language packages
+        run: ./scripts/generate.sh
+
+      - name: Drift gate — committed output must equal regenerated output
+        run: |
+          # ts/pnpm-lock.yaml may gain install-state noise; everything else must
+          # be byte-identical or the PR is missing a `scripts/generate.sh` run.
+          if ! git diff --exit-code -- . ':!ts/pnpm-lock.yaml'; then
+            echo ""
+            echo "::error::Generated packages are out of date with the protos."
+            echo "::error::Run ./scripts/generate.sh and commit the result."
+            exit 1
+          fi
+
+      - name: Python — install + import/round-trip smoke
+        run: |
+          python -m venv /tmp/venv
+          /tmp/venv/bin/pip -q install ./python
+          /tmp/venv/bin/python - <<'EOF'
+          from asimov_protocol.v1 import asimov_command_pb2, asimov_common_pb2
+          cmd = asimov_command_pb2.RobotCommand()
+          cmd.mode = asimov_common_pb2.CONTROL_MODE_MOVE
+          back = asimov_command_pb2.RobotCommand()
+          back.ParseFromString(cmd.SerializeToString())
+          assert back.mode == asimov_common_pb2.CONTROL_MODE_MOVE
+          print("python package OK")
+          EOF
+
+      - name: TypeScript — build (also type-checks the curated index re-exports)
+        run: cd ts && pnpm run build

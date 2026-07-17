@@ -1,0 +1,28 @@
+# Generation config for the committed language packages (python/, ts/).
+# Run via scripts/generate.sh — it pins the buf version and post-processes the
+# Python imports; don't invoke `buf generate` directly.
+#
+# Python plugins are buf REMOTE plugins pinned to an exact protoc version, so
+# the emitted gencode (and its protobuf runtime floor — keep python/pyproject.toml
+# in sync) is identical everywhere without a local protoc install. protoc-gen-es
+# is local, pinned by ts/package.json + its lockfile.
+#
+# The v1 module compiles files at its root (bare proto paths — shared with the
+# firmware's nanopb build), so protoc emits bare sibling imports; generate.sh
+# rewrites them to package-relative (`from . import x_pb2`) so the Python
+# package needs no sys.path tricks.
+version: v2
+inputs:
+  - directory: .
+plugins:
+  # Python message code + type stubs (remote, exact-version pinned)
+  - remote: buf.build/protocolbuffers/python:v29.3
+    out: python/src/asimov_protocol/v1
+  - remote: buf.build/protocolbuffers/pyi:v29.3
+    out: python/src/asimov_protocol/v1
+  # TypeScript via protobuf-es (pinned in ts/package.json devDependencies)
+  - local: ts/node_modules/.bin/protoc-gen-es
+    out: ts/src/v1
+    opt:
+      - target=ts
+      - import_extension=none

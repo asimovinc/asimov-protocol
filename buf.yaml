@@ -1,12 +1,27 @@
-version: v1
-deps:
-  - buf.build/bufbuild/protovalidate
+# Buf workspace: the v1 module holds the proto sources; lint/breaking apply to it.
+# (v2 layout — the old root+v1 nested buf.yaml pair is not valid for buf ≥ 1.32.)
+# The protovalidate dep the old configs declared was never imported by any proto,
+# so it is dropped (no buf.lock needed).
+version: v2
+modules:
+  - path: v1
 lint:
   use:
-    - DEFAULT
+    - STANDARD
   except:
+    # Pre-existing style choices (enums are C-style for firmware parity).
     - ENUM_VALUE_PREFIX
     - ENUM_ZERO_VALUE_SUFFIX
+    # The v1 layout is FROZEN: files sit at the module root with bare import
+    # paths and unversioned packages (asimov.io / menlo.edge / nanopb's none)
+    # because the firmware nanopb build and every committed consumer compile
+    # them that way. Restructuring directories to satisfy these rules would
+    # break all of them for zero wire benefit.
+    - DIRECTORY_SAME_PACKAGE
+    - PACKAGE_DEFINED
+    - PACKAGE_DIRECTORY_MATCH
+    - PACKAGE_SAME_DIRECTORY
+    - PACKAGE_VERSION_SUFFIX
 breaking:
   use:
     - FILE
