@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
-# Regenerate the committed language packages (python/, ts/) from v1/*.proto.
+# Rebuild gen/ — the committed, installable language packages — from v1/*.proto
+# and the hand-maintained package scaffolding in pkg/.
 #
-# Deterministic by construction — CI re-runs this and fails on any diff
-# (see .github/workflows/ci.yml), so generated output can never drift from
-# the protos. Requirements:
+# gen/ is 100% produced by this script (generated code AND scaffolding copies),
+# so NOTHING under gen/ is ever hand-edited: change protos in v1/ or curated
+# files in pkg/, run this, commit everything together. CI re-runs this and
+# fails on any diff (see .github/workflows/ci.yml), which mechanically rejects
+# both stale output and hand-edits inside gen/.
+#
+# Requirements:
 #   * buf $BUF_VERSION on PATH (exact version — codegen output differs across
 #     versions, which would break the drift gate)
-#   * pnpm (installs the pinned protoc-gen-es from ts/package.json)
+#   * pnpm (installs the pinned protoc-gen-es from pkg/ts's lockfile)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -23,17 +28,19 @@ if [ "$have" != "$BUF_VERSION" ]; then
     exit 1
 fi
 
-# protoc-gen-es (version pinned by ts/package.json + lockfile). --ignore-scripts:
-# we only need the plugin binary here — the package's own `prepare` (tsc) would
-# fail before generation has produced ts/src/v1/*_pb.ts.
-(cd ts && pnpm install --frozen-lockfile --ignore-scripts --silent)
+# Clean slate: gen/ is rebuilt from scratch every run so deletions in protos or
+# pkg/ propagate. (node_modules is re-created by the pinned-lockfile install.)
+rm -rf gen
+mkdir -p gen/python/src/asimov_protocol/v1 gen/ts/src/v1
 
-# Clean slate for GENERATED files only, so a proto deletion deletes its module
-# too. Curated files survive: ts/src/v1/index.ts (the package's public API —
-# namespace aliases + convenience re-exports) is hand-maintained; the Python
-# __init__ is regenerated below.
-rm -f python/src/asimov_protocol/v1/*_pb2.py python/src/asimov_protocol/v1/*_pb2.pyi ts/src/v1/*_pb.ts
-mkdir -p python/src/asimov_protocol/v1 ts/src/v1
+# Scaffolding + curated public-API files come from pkg/ verbatim.
+cp -R pkg/python/. gen/python/
+cp -R pkg/ts/. gen/ts/
+
+# protoc-gen-es (version pinned by pkg/ts's package.json + lockfile).
+# --ignore-scripts: we only need the plugin binary — the package's own
+# `prepare` (tsc) runs at CONSUME time, after generation exists.
+(cd gen/ts && pnpm install --frozen-lockfile --ignore-scripts --silent)
 
 buf generate
 
@@ -43,7 +50,7 @@ buf generate
 # so the package imports cleanly anywhere — no sys.path injection.
 # (Temp-file dance instead of `sed -i`: BSD/macOS sed treats -i differently,
 # and this script is the documented local workflow on any OS.)
-for f in python/src/asimov_protocol/v1/*_pb2.py python/src/asimov_protocol/v1/*_pb2.pyi; do
+for f in gen/python/src/asimov_protocol/v1/*_pb2.py gen/python/src/asimov_protocol/v1/*_pb2.pyi; do
     [ -e "$f" ] || continue
     sed -E 's/^import ([a-z0-9_]+_pb2)( as | *$)/from . import \1\2/' "$f" > "$f.tmp"
     mv "$f.tmp" "$f"
@@ -53,18 +60,37 @@ done
 # automatically exported (and a removed one automatically dropped).
 {
     echo '"""Asimov protocol v1 — generated protobuf modules (do not hand-edit)."""'
-    for f in python/src/asimov_protocol/v1/*_pb2.py; do
+    for f in gen/python/src/asimov_protocol/v1/*_pb2.py; do
         echo "from . import $(basename "$f" .py)"
     done
     echo
     echo "__all__ = ["
-    for f in python/src/asimov_protocol/v1/*_pb2.py; do
+    for f in gen/python/src/asimov_protocol/v1/*_pb2.py; do
         echo "    \"$(basename "$f" .py)\","
     done
     echo "]"
-} > python/src/asimov_protocol/v1/__init__.py
+} > gen/python/src/asimov_protocol/v1/__init__.py
 
 # Marker so mypy/pyright consume the generated .pyi stubs.
-touch python/src/asimov_protocol/py.typed
+touch gen/python/src/asimov_protocol/py.typed
 
-echo "OK: regenerated python/src/asimov_protocol/v1 + ts/src/v1"
+# The do-not-edit guide inside gen/ — itself generated, like everything here.
+cat > gen/README.md <<'EOF'
+# gen/ — generated. Do not edit anything in this directory.
+
+Every file under `gen/` (including this one) is produced by
+`../scripts/generate.sh` from:
+
+  * `../v1/*.proto`  — the protocol source of truth
+  * `../pkg/`        — hand-maintained package scaffolding + curated API files
+
+To change something here, edit those sources and re-run the script. CI
+regenerates on every PR and fails on any difference, so hand-edits cannot
+merge. See ../CLAUDE.md for the full rules.
+
+Installable packages:
+  * `python/` → pip/uv, `#subdirectory=gen/python`
+  * `ts/`     → pnpm,  `#…&path:gen/ts`
+EOF
+
+echo "OK: rebuilt gen/ (python + ts) from v1/*.proto + pkg/"

@@ -56,16 +56,18 @@ jobs:
       - name: Regenerate language packages
         run: ./scripts/generate.sh
 
-      - name: Drift gate — committed output must equal regenerated output
+      - name: Drift gate — committed gen/ must equal regenerated gen/
         run: |
           # `git add -A` first so UNTRACKED generated files fail the gate too
           # (a new proto's module must be committed, not just not-conflicting).
-          # ts/pnpm-lock.yaml may gain install-state noise; everything else must
-          # be byte-identical or the PR is missing a `scripts/generate.sh` run.
+          # Everything must be byte-identical — gen/ is 100% script-produced
+          # (the --frozen-lockfile install never mutates the copied lockfile),
+          # so ANY diff means a missing `scripts/generate.sh` run or a hand-edit
+          # inside gen/.
           git add -A
-          if ! git diff --cached --exit-code -- . ':!ts/pnpm-lock.yaml'; then
+          if ! git diff --cached --exit-code; then
             echo ""
-            echo "::error::Generated packages are out of date with the protos."
+            echo "::error::gen/ is out of date with v1/*.proto + pkg/ (or was hand-edited)."
             echo "::error::Run ./scripts/generate.sh and commit the result."
             exit 1
           fi
@@ -73,7 +75,7 @@ jobs:
       - name: Python — install + import/round-trip smoke
         run: |
           python -m venv /tmp/venv
-          /tmp/venv/bin/pip -q install ./python
+          /tmp/venv/bin/pip -q install ./gen/python
           /tmp/venv/bin/python - <<'EOF'
           from asimov_protocol.v1 import asimov_command_pb2, asimov_common_pb2
           cmd = asimov_command_pb2.RobotCommand()
@@ -85,4 +87,4 @@ jobs:
           EOF
 
       - name: TypeScript — build (also type-checks the curated index re-exports)
-        run: cd ts && pnpm run build
+        run: cd gen/ts && pnpm run build

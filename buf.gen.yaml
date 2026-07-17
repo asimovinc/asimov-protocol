@@ -20,13 +20,14 @@ plugins:
   # emitted bytes and false-fail the drift gate on untouched protos.
   - remote: buf.build/protocolbuffers/python:v29.3
     revision: 1
-    out: python/src/asimov_protocol/v1
+    out: gen/python/src/asimov_protocol/v1
   - remote: buf.build/protocolbuffers/pyi:v29.3
     revision: 1
-    out: python/src/asimov_protocol/v1
-  # TypeScript via protobuf-es (pinned in ts/package.json devDependencies)
-  - local: ts/node_modules/.bin/protoc-gen-es
-    out: ts/src/v1
+    out: gen/python/src/asimov_protocol/v1
+  # TypeScript via protobuf-es (pinned in pkg/ts's package.json, installed
+  # into gen/ts by generate.sh before this runs)
+  - local: gen/ts/node_modules/.bin/protoc-gen-es
+    out: gen/ts/src/v1
     opt:
       - target=ts
       - import_extension=none

@@ -1,12 +1,12 @@
 # @menlo/asimov-protocol (TypeScript)
 
 Generated protobuf package ([protobuf-es](https://github.com/bufbuild/protobuf-es))
-for the Asimov robot protocol. **Do not hand-edit** `src/v1/*_pb.ts` — produced
-by `../scripts/generate.sh`; CI rejects drift. `src/index.ts` and
-`src/v1/index.ts` are the curated public API and are hand-maintained.
+for the Asimov robot protocol. **Do not hand-edit anything under `gen/ts`** — produced by `scripts/generate.sh`
+(repo root); CI rejects drift. The curated public API (`src/index.ts`,
+`src/v1/index.ts`) is hand-maintained in `pkg/ts/` and copied in at generation.
 
 ```bash
-pnpm add "menloresearch/asimov-protocol#v1.0.0&path:ts"
+pnpm add "menloresearch/asimov-protocol#v1.0.0&path:gen/ts"
 ```
 
 ```ts

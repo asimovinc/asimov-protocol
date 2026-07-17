@@ -2,8 +2,8 @@
 
 Protocol Buffer definitions for the Asimov robot communication protocol — **and
 the generated, ready-to-install language packages built from them**. The protos
-are the source of truth; `python/` and `ts/` are committed generated output that
-CI guarantees can never drift (every PR regenerates and diffs).
+are the source of truth; everything under `gen/` is committed generated output
+that CI guarantees can never drift (every PR regenerates and diffs).
 
 ## Structure
 
@@ -11,7 +11,7 @@ CI guarantees can never drift (every PR regenerates and diffs).
 asimov-protocol/
 ├── buf.yaml            # buf workspace (lint, breaking-change rules)
 ├── buf.gen.yaml        # codegen config (pinned plugin versions)
-├── v1/                 # protocol v1 — the .proto sources
+├── v1/                 # protocol v1 — the .proto SOURCES OF TRUTH
 │   ├── asimov_common.proto      # shared enums/types (robot ↔ firmware)
 │   ├── asimov_state.proto       # robot state
 │   ├── asimov_command.proto     # robot commands
@@ -19,9 +19,14 @@ asimov-protocol/
 │   ├── edge_cloud.proto         # edge ↔ cloud
 │   ├── edge_eol.proto           # end-of-line / calibration
 │   └── nanopb.proto             # nanopb options (embedded firmware)
-├── python/             # GENERATED package: asimov-protocol (pip)
-├── ts/                 # GENERATED package: @menlo/asimov-protocol (pnpm)
-└── scripts/generate.sh # the only supported way to regenerate
+├── pkg/                # HAND-MAINTAINED package scaffolding + curated API
+│   ├── python/         #   pyproject, README, package __init__
+│   └── ts/             #   package.json, tsconfig, curated index re-exports
+├── gen/                # GENERATED — never hand-edit ANYTHING here
+│   ├── python/         #   installable pip package: asimov-protocol
+│   └── ts/             #   installable pnpm package: @menlo/asimov-protocol
+├── scripts/generate.sh # the ONLY writer of gen/
+└── CLAUDE.md           # the agent rulebook (AGENTS.md points here)
 ```
 
 ## Installing the packages
@@ -32,15 +37,15 @@ Releases are git tags (`v1.0.0`, …) — your existing GitHub access is the
 **Python** (pip / uv):
 
 ```bash
-uv add "asimov-protocol @ git+ssh://git@github.com/menloresearch/asimov-protocol@v1.0.0#subdirectory=python"
+uv add "asimov-protocol @ git+ssh://git@github.com/menloresearch/asimov-protocol@v1.0.0#subdirectory=gen/python"
 # or over https with your token:
-pip install "asimov-protocol @ git+https://github.com/menloresearch/asimov-protocol@v1.0.0#subdirectory=python"
+pip install "asimov-protocol @ git+https://github.com/menloresearch/asimov-protocol@v1.0.0#subdirectory=gen/python"
 ```
 
 **TypeScript** (pnpm):
 
 ```bash
-pnpm add "menloresearch/asimov-protocol#v1.0.0&path:ts"
+pnpm add "menloresearch/asimov-protocol#v1.0.0&path:gen/ts"
 ```
 
 Then:
@@ -61,20 +66,21 @@ output via the `protocols/asimov` submodule pin.
 
 ## Changing the protocol
 
-1. Edit `v1/*.proto`.
+1. Edit `v1/*.proto` (protocol) and/or `pkg/` (package scaffolding, curated API).
 2. Run `./scripts/generate.sh` (requires the pinned buf version — the script
-   tells you what to install — and pnpm).
-3. Commit the protos **and** the regenerated `python/` + `ts/` output together.
+   tells you what to install — and pnpm). It rebuilds `gen/` from scratch.
+3. Commit the sources **and** the regenerated `gen/` together.
 4. Open a PR. CI runs: `buf lint`, `buf breaking` against the base branch, a
    full regenerate + drift gate (fails if you forgot step 2/3), a Python
    install/round-trip smoke, and a TypeScript build.
 5. After merge, tag a release: `git tag v1.x.y && git push origin v1.x.y`.
    Consumers upgrade by bumping the tag in their dependency line.
 
-Never hand-edit anything under `python/src/asimov_protocol/v1/` or
-`ts/src/v1/*_pb.ts` — the drift gate will reject it. The curated public-API
-files (`python/src/asimov_protocol/__init__.py`, `ts/src/index.ts`,
-`ts/src/v1/index.ts`) are hand-maintained and survive regeneration.
+**Never hand-edit anything under `gen/`** — it is 100% script-produced
+(generated code and verbatim copies of `pkg/`), and the drift gate rejects any
+difference. The curated public-API files live in `pkg/` (`pkg/python/src/
+asimov_protocol/__init__.py`, `pkg/ts/src/index.ts`, `pkg/ts/src/v1/index.ts`)
+— edit them there and regenerate.
 
 ## Versioning
 

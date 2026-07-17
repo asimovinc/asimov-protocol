@@ -1,0 +1,26 @@
+# @menlo/asimov-protocol (TypeScript)
+
+Generated protobuf package ([protobuf-es](https://github.com/bufbuild/protobuf-es))
+for the Asimov robot protocol. **Do not hand-edit anything under `gen/ts`** — produced by `scripts/generate.sh`
+(repo root); CI rejects drift. The curated public API (`src/index.ts`,
+`src/v1/index.ts`) is hand-maintained in `pkg/ts/` and copied in at generation.
+
+```bash
+pnpm add "menloresearch/asimov-protocol#v1.0.0&path:gen/ts"
+```
+
+```ts
+import { asimovIo, asimovIoCommon } from "@menlo/asimov-protocol/v1";
+
+const command = new asimovIo.RobotCommand();
+command.mode = asimovIoCommon.ControlMode.MOVE;
+```
+
+Peer dependency: `@bufbuild/protobuf` (same major as the pinned
+`@bufbuild/protoc-gen-es` in devDependencies — bump together).
+
+Note: generated with `import_extension=none` (extensionless relative imports,
+byte-compatible with the package mono vendors) — resolved by bundlers/tsx as
+all current consumers do. Plain `node` ESM cannot import the built output
+directly; switching to `import_extension=js` is a coordinated change with
+mono's copy if that's ever needed.
