@@ -75,15 +75,22 @@ jobs:
       - name: Python — install + import/round-trip smoke
         run: |
           python -m venv /tmp/venv
-          /tmp/venv/bin/pip -q install ./gen/python
+          # Install through the REAL consumer path (git + subdirectory), not a
+          # bare path install — so a packaging regression (lost .pyi/py.typed,
+          # broken sdist layout) fails here, not on a consumer machine.
+          /tmp/venv/bin/pip -q install "asimov-protocol @ git+file://$PWD@$(git rev-parse HEAD)#subdirectory=gen/python"
           /tmp/venv/bin/python - <<'EOF'
+          import pathlib
           from asimov_protocol.v1 import asimov_command_pb2, asimov_common_pb2
           cmd = asimov_command_pb2.RobotCommand()
           cmd.mode = asimov_common_pb2.CONTROL_MODE_MOVE
           back = asimov_command_pb2.RobotCommand()
           back.ParseFromString(cmd.SerializeToString())
           assert back.mode == asimov_common_pb2.CONTROL_MODE_MOVE
-          print("python package OK")
+          pkg = pathlib.Path(asimov_command_pb2.__file__).parent
+          assert (pkg / "asimov_command_pb2.pyi").exists(), "type stubs missing from install"
+          assert (pkg.parent / "py.typed").exists(), "py.typed marker missing from install"
+          print("python package OK (installed via git+subdirectory, stubs present)")
           EOF
 
       - name: TypeScript — build (also type-checks the curated index re-exports)

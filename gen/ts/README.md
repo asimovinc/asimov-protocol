@@ -9,6 +9,15 @@ for the Asimov robot protocol. **Do not hand-edit anything under `gen/ts`** — 
 pnpm add "menloresearch/asimov-protocol#v1.0.0&path:gen/ts"
 ```
 
+pnpm ≥10 blocks dependency build scripts by default; this package builds its
+`dist/` via `prepare` on install, so whitelist it once in your
+`pnpm-workspace.yaml`:
+
+```yaml
+onlyBuiltDependencies:
+  - "@menlo/asimov-protocol"
+```
+
 ```ts
 import { asimovIo, asimovIoCommon } from "@menlo/asimov-protocol/v1";
 

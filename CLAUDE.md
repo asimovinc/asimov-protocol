@@ -61,6 +61,15 @@ uv add "asimov-protocol @ git+ssh://git@github.com/menloresearch/asimov-protocol
 pnpm add "menloresearch/asimov-protocol#v1.0.0&path:gen/ts"
 ```
 
+pnpm ≥10 blocks dependency build scripts by default — the TS package builds its
+`dist/` via `prepare`, so consumers must whitelist it once in their
+`pnpm-workspace.yaml`:
+
+```yaml
+onlyBuiltDependencies:
+  - "@menlo/asimov-protocol"
+```
+
 ## Consumers to keep in mind
 
 - **mono**: pins this repo as the `protocols/asimov` submodule and vendors

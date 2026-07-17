@@ -48,6 +48,15 @@ pip install "asimov-protocol @ git+https://github.com/menloresearch/asimov-proto
 pnpm add "menloresearch/asimov-protocol#v1.0.0&path:gen/ts"
 ```
 
+pnpm ≥10 blocks dependency build scripts by default; the package builds its
+`dist/` via `prepare` on install, so whitelist it once in your
+`pnpm-workspace.yaml`:
+
+```yaml
+onlyBuiltDependencies:
+  - "@menlo/asimov-protocol"
+```
+
 Then:
 
 ```python

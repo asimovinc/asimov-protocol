@@ -28,6 +28,16 @@ if [ "$have" != "$BUF_VERSION" ]; then
     exit 1
 fi
 
+# Refuse to destroy uncommitted work inside gen/: hand-edits there are always
+# wrong (see CLAUDE.md), but silently vaporizing them is hostile — surface it.
+# FORCE=1 skips the guard (e.g. after deliberately reverting an experiment).
+if [ "${FORCE:-0}" != "1" ] && [ -n "$(git status --porcelain gen/ 2>/dev/null)" ]; then
+    echo "error: gen/ has uncommitted changes — they would be destroyed." >&2
+    echo "       gen/ is never hand-edited (edit v1/ or pkg/ instead)." >&2
+    echo "       Rerun with FORCE=1 to discard them." >&2
+    exit 1
+fi
+
 # Clean slate: gen/ is rebuilt from scratch every run so deletions in protos or
 # pkg/ propagate. (node_modules is re-created by the pinned-lockfile install.)
 rm -rf gen
@@ -40,7 +50,9 @@ cp -R pkg/ts/. gen/ts/
 # protoc-gen-es (version pinned by pkg/ts's package.json + lockfile).
 # --ignore-scripts: we only need the plugin binary — the package's own
 # `prepare` (tsc) runs at CONSUME time, after generation exists.
-(cd gen/ts && pnpm install --frozen-lockfile --ignore-scripts --silent)
+# (No --silent: it would swallow ERR_PNPM_OUTDATED_LOCKFILE and leave a
+# naked exit-1 when pkg/ts's lockfile is stale vs its package.json.)
+(cd gen/ts && pnpm install --frozen-lockfile --ignore-scripts)
 
 buf generate
 
@@ -93,4 +105,30 @@ Installable packages:
   * `ts/`     → pnpm,  `#…&path:gen/ts`
 EOF
 
-echo "OK: rebuilt gen/ (python + ts) from v1/*.proto + pkg/"
+# ── Post-generation assertions ──────────────────────────────────────────────
+# 1. Curated TS index must export every generated module. Python's v1 __init__
+#    is regenerated above so a new proto is auto-exported — but the TS index is
+#    hand-curated, and a missing entry would make the new module silently
+#    unreachable (the exports map only exposes "." and "./v1").
+for f in gen/ts/src/v1/*_pb.ts; do
+    base="$(basename "$f" .ts)"
+    if ! grep -q "from './${base}.js'" pkg/ts/src/v1/index.ts; then
+        echo "error: pkg/ts/src/v1/index.ts does not export './${base}.js' —" >&2
+        echo "       add the new module to the curated index and regenerate." >&2
+        exit 1
+    fi
+done
+
+# 2. The version must agree everywhere it is declared (three files + the git
+#    tag a release will use). Tags are immutable on this repo — catching a
+#    mismatch after tagging is too late.
+py_ver=$(sed -nE 's/^version = "([^"]+)"/\1/p' pkg/python/pyproject.toml | head -1)
+ts_ver=$(sed -nE 's/^  "version": "([^"]+)",$/\1/p' pkg/ts/package.json | head -1)
+init_ver=$(sed -nE 's/^__version__ = "([^"]+)"$/\1/p' pkg/python/src/asimov_protocol/__init__.py | head -1)
+if [ -z "$py_ver" ] || [ "$py_ver" != "$ts_ver" ] || [ "$py_ver" != "$init_ver" ]; then
+    echo "error: version mismatch — pyproject=$py_ver package.json=$ts_ver __init__=$init_ver" >&2
+    echo "       bump all three together (and tag v\$version after merge)." >&2
+    exit 1
+fi
+
+echo "OK: rebuilt gen/ (python + ts) from v1/*.proto + pkg/ (version $py_ver)"
