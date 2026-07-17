@@ -1,9 +1,13 @@
 name: CI
 
-# The contract this repo makes: committed generated packages (python/, ts/) can
-# never drift from the protos. Every PR re-runs generation and fails on any
-# diff — so a proto change MUST ship with its regenerated output in the same
-# commit (run scripts/generate.sh). No bot ever commits to your PR.
+# The contract this repo makes: committed gen/ can never drift from the protos
+# + pkg/. Every PR re-runs generation and fails on any diff — so a change MUST
+# ship with its regenerated output in the same commit. No bot ever commits.
+#
+# All toolchain steps (buf lint/breaking, generation, ts build) run inside the
+# SAME Docker image teammates use locally (./scripts/generate-docker.sh), so
+# the Dockerfile is the single definition of the toolchain — CI and every
+# client are in the identical environment by construction.
 
 on:
   push:
@@ -18,23 +22,15 @@ jobs:
         with:
           fetch-depth: 0 # buf breaking diffs against the PR base branch
 
-      - uses: bufbuild/buf-setup-action@v1
-        with:
-          version: "1.50.0" # keep in lockstep with scripts/generate.sh
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10 # lockfile written by pnpm 10 (format 9.0)
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.12" # only the install smoke runs on the host
+
+      - name: Build the toolchain image (the same one clients use)
+        run: docker build -t asimov-protocol-gen .
 
       - name: Lint protos
-        run: buf lint
+        run: docker run --rm -v "$PWD:/work" -w /work --entrypoint buf asimov-protocol-gen lint
 
       - name: Breaking-change check (PRs — against the base branch)
         if: github.event_name == 'pull_request'
@@ -42,19 +38,20 @@ jobs:
         # normalized to THIS ref's: config affects module layout only (breaking
         # RULES always come from the current side), and building the base with
         # its own config would break for any ref predating the v2-workspace
-        # migration (the old nested root+v1 modules don't build at all).
+        # migration. The worktree lives INSIDE the repo dir (gitignored) so the
+        # container's /work mount can see it.
         run: |
-          tmp=$(mktemp -d)
-          git worktree add --detach "$tmp" "origin/${{ github.base_ref }}"
-          rm -f "$tmp/buf.yaml" "$tmp/v1/buf.yaml" "$tmp/v1/buf.gen.yaml"
-          cp buf.yaml "$tmp/buf.yaml"
+          git worktree add --detach .buf-against "origin/${{ github.base_ref }}"
+          rm -f .buf-against/buf.yaml .buf-against/v1/buf.yaml .buf-against/v1/buf.gen.yaml
+          cp buf.yaml .buf-against/buf.yaml
           status=0
-          buf breaking --against "$tmp" || status=$?
-          git worktree remove --force "$tmp"  # clean up even when buf fails
+          docker run --rm -v "$PWD:/work" -w /work --entrypoint buf asimov-protocol-gen \
+            breaking --against .buf-against || status=$?
+          git worktree remove --force .buf-against  # clean up even when buf fails
           exit "$status"
 
-      - name: Regenerate language packages
-        run: ./scripts/generate.sh
+      - name: Regenerate language packages (in the container, as clients do)
+        run: ./scripts/generate-docker.sh
 
       - name: Drift gate — committed gen/ must equal regenerated gen/
         run: |
@@ -62,13 +59,12 @@ jobs:
           # (a new proto's module must be committed, not just not-conflicting).
           # Everything must be byte-identical — gen/ is 100% script-produced
           # (the --frozen-lockfile install never mutates the copied lockfile),
-          # so ANY diff means a missing `scripts/generate.sh` run or a hand-edit
-          # inside gen/.
+          # so ANY diff means a missing generate run or a hand-edit inside gen/.
           git add -A
           if ! git diff --cached --exit-code; then
             echo ""
             echo "::error::gen/ is out of date with v1/*.proto + pkg/ (or was hand-edited)."
-            echo "::error::Run ./scripts/generate.sh and commit the result."
+            echo "::error::Run ./scripts/generate-docker.sh and commit the result."
             exit 1
           fi
 
@@ -94,4 +90,6 @@ jobs:
           EOF
 
       - name: TypeScript — build (also type-checks the curated index re-exports)
-        run: cd gen/ts && pnpm run build
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$PWD:/work" -w /work/gen/ts --entrypoint pnpm asimov-protocol-gen run build

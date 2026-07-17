@@ -25,7 +25,9 @@ asimov-protocol/
 ├── gen/                # GENERATED — never hand-edit ANYTHING here
 │   ├── python/         #   installable pip package: asimov-protocol
 │   └── ts/             #   installable pnpm package: @menlo/asimov-protocol
-├── scripts/generate.sh # the ONLY writer of gen/
+├── scripts/generate.sh        # the ONLY writer of gen/
+├── scripts/generate-docker.sh # ← recommended: generate.sh in the pinned container
+├── Dockerfile          # the toolchain image (shared by clients + CI)
 └── CLAUDE.md           # the agent rulebook (AGENTS.md points here)
 ```
 
@@ -75,13 +77,20 @@ output via the `protocols/asimov` submodule pin.
 
 ## Changing the protocol
 
-1. Edit `v1/*.proto` (protocol) and/or `pkg/` (package scaffolding, curated API).
-2. Run `./scripts/generate.sh` (requires the pinned buf version — the script
-   tells you what to install — and pnpm). It rebuilds `gen/` from scratch.
-3. Commit the sources **and** the regenerated `gen/` together.
-4. Open a PR. CI runs: `buf lint`, `buf breaking` against the base branch, a
-   full regenerate + drift gate (fails if you forgot step 2/3), a Python
-   install/round-trip smoke, and a TypeScript build.
+1. Edit `v1/*.proto` (protocol) and/or `pkg/` (scaffolding, curated API), and
+   **commit the source change on its own** — no generated files in it.
+2. Run `./scripts/generate-docker.sh` — generation inside the pinned toolchain
+   container (zero local setup, identical to CI). Or `./scripts/generate.sh`
+   directly if you have the pinned buf + pnpm. Rebuilds `gen/` from scratch.
+3. Commit the regenerated `gen/` as a **separate second commit**
+   (`gen: regenerate for <source commit>`) — reviewers see the human change
+   and the machine output apart. Both commits go in the same PR (CI checks
+   the PR head).
+4. Open a PR. CI runs everything through the same Docker image clients use:
+   `buf lint`, `buf breaking` against the base branch, a full regenerate +
+   drift gate (fails if you forgot step 2/3), a Python install/round-trip
+   smoke, and a TypeScript build. See CLAUDE.md for the step-by-step
+   generation flow.
 5. After merge, tag a release: `git tag v1.x.y && git push origin v1.x.y`.
    Consumers upgrade by bumping the tag in their dependency line.
 
