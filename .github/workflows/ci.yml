@@ -1,13 +1,23 @@
 name: CI
 
-# The contract this repo makes: committed gen/ can never drift from the protos
-# + pkg/. Every PR re-runs generation and fails on any diff — so a change MUST
-# ship with its regenerated output in the same commit. No bot ever commits.
+# ══════════════════════════════════════════════════════════════════════════
+# What this pipeline is
 #
-# All toolchain steps (buf lint/breaking, generation, ts build) run inside the
-# SAME Docker image teammates use locally (./scripts/generate-docker.sh), so
-# the Dockerfile is the single definition of the toolchain — CI and every
-# client are in the identical environment by construction.
+# The repo's contract: committed gen/ can never drift from v1/*.proto + pkg/.
+# CI is VERIFY-ONLY — the author generates locally and commits the result;
+# CI regenerates the same way and compares. No bot ever commits to a PR.
+#
+# The steps form three layers, each catching a failure class the others can't:
+#
+#   protos correct?      → lint + breaking          (steps 3-4)
+#   committed gen/ honest? → regenerate + byte-diff  (steps 5-6, the core)
+#   packages consumable?  → real install + build     (steps 7-8)
+#
+# Every toolchain step runs inside the SAME Docker image teammates use
+# (./scripts/generate-docker.sh), so the Dockerfile is the single definition
+# of the toolchain — "green in CI" and "works on my machine" are the same
+# environment by construction.
+# ══════════════════════════════════════════════════════════════════════════
 
 on:
   push:
@@ -26,28 +36,45 @@ jobs:
     # the 6-hour default.
     timeout-minutes: 15
     steps:
+      # ── 1. Checkout ──────────────────────────────────────────────────────
+      # Full history (fetch-depth 0): the breaking check needs the PR's base
+      # branch locally to diff protos against it.
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # buf breaking diffs against the PR base branch
+          fetch-depth: 0
 
+      # Python is the ONLY host tool: the install smoke (step 7) deliberately
+      # runs on the host to mimic a consumer machine, not our container.
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12" # only the install smoke runs on the host
+          python-version: "3.12"
 
+      # ── 2. Toolchain image ───────────────────────────────────────────────
+      # Pinned buf + pnpm + node (see Dockerfile). Identical to what
+      # ./scripts/generate-docker.sh builds on a teammate's machine.
       - name: Build the toolchain image (the same one clients use)
         run: docker build -t asimov-protocol-gen .
 
+      # ── 3. Lint: are the protos well-formed/styled? ──────────────────────
+      # Rule set lives in buf.yaml (STANDARD, with the v1 layout rules
+      # excepted — that layout is frozen for the firmware/nanopb build).
       - name: Lint protos
         run: docker run --rm -v "$PWD:/work" -w /work --entrypoint buf asimov-protocol-gen lint
 
+      # ── 4. Breaking: is the WIRE CONTRACT preserved? ─────────────────────
+      # Diffs this PR's protos against the base branch's: renumbered fields,
+      # changed types, removed/renumbered enum values all fail here. This is
+      # the guard that protects robots in the field — generated code is just
+      # ergonomics, but field numbers/types/enum values ARE the wire.
+      #
+      # Mechanics: the against side is a git worktree of the base with its buf
+      # config replaced by THIS ref's (config only affects module layout;
+      # breaking RULES always come from the current side — and base refs that
+      # predate the v2-workspace migration don't build under their own
+      # config). The worktree lives INSIDE the repo dir (gitignored
+      # .buf-against/) so the container's /work mount can see it.
       - name: Breaking-change check (PRs — against the base branch)
         if: github.event_name == 'pull_request'
-        # The against side is a worktree of the base with its buf config
-        # normalized to THIS ref's: config affects module layout only (breaking
-        # RULES always come from the current side), and building the base with
-        # its own config would break for any ref predating the v2-workspace
-        # migration. The worktree lives INSIDE the repo dir (gitignored) so the
-        # container's /work mount can see it.
         run: |
           git worktree add --detach .buf-against "origin/${{ github.base_ref }}"
           rm -f .buf-against/buf.yaml .buf-against/v1/buf.yaml .buf-against/v1/buf.gen.yaml
@@ -58,16 +85,24 @@ jobs:
           git worktree remove --force .buf-against  # clean up even when buf fails
           exit "$status"
 
+      # ── 5. Regenerate: produce a fresh gen/ from this PR's sources ───────
+      # Runs the EXACT command a teammate runs (same wrapper, same container).
+      # This overwrites gen/ in the working tree with what the protos + pkg/
+      # SHOULD generate — the comparison input for step 6. Also runs
+      # generate.sh's own assertions (curated TS index exports every module;
+      # version agrees across pyproject/package.json/__version__).
       - name: Regenerate language packages (in the container, as clients do)
         run: ./scripts/generate-docker.sh
 
+      # ── 6. Drift gate: THE COMPARISON ────────────────────────────────────
+      # Byte-diff of freshly-regenerated gen/ (step 5) vs what the author
+      # COMMITTED. Empty diff = the committed gen/ is honest. Any diff =
+      # forgot to regenerate, hand-edited gen/, generated with a stale
+      # toolchain, or forgot to `git add` a new generated file — `git add -A`
+      # first makes UNTRACKED files fail too. This one diff is the whole
+      # can-never-drift guarantee.
       - name: Drift gate — committed gen/ must equal regenerated gen/
         run: |
-          # `git add -A` first so UNTRACKED generated files fail the gate too
-          # (a new proto's module must be committed, not just not-conflicting).
-          # Everything must be byte-identical — gen/ is 100% script-produced
-          # (the --frozen-lockfile install never mutates the copied lockfile),
-          # so ANY diff means a missing generate run or a hand-edit inside gen/.
           git add -A
           if ! git diff --cached --exit-code; then
             echo ""
@@ -76,12 +111,16 @@ jobs:
             exit 1
           fi
 
+      # ── 7. Python smoke: is the package actually INSTALLABLE? ────────────
+      # The drift gate can't see a broken pyproject/packaging — the bytes
+      # still "match". So install through the REAL consumer path (git URL +
+      # subdirectory, the same shape teammates use; installing from HEAD is
+      # sound because step 6 just proved committed == regenerated), then
+      # round-trip a message and assert the .pyi stubs + py.typed marker
+      # survived packaging.
       - name: Python — install + import/round-trip smoke
         run: |
           python -m venv /tmp/venv
-          # Install through the REAL consumer path (git + subdirectory), not a
-          # bare path install — so a packaging regression (lost .pyi/py.typed,
-          # broken sdist layout) fails here, not on a consumer machine.
           /tmp/venv/bin/pip -q install "asimov-protocol @ git+file://$PWD@$(git rev-parse HEAD)#subdirectory=gen/python"
           /tmp/venv/bin/python - <<'EOF'
           import pathlib
@@ -97,6 +136,11 @@ jobs:
           print("python package OK (installed via git+subdirectory, stubs present)")
           EOF
 
+      # ── 8. TS smoke: does the package COMPILE as consumers build it? ─────
+      # tsc compiles the curated public API (index.ts re-exports) against the
+      # generated modules — a type the curated index still references but the
+      # protos no longer generate fails here, not on a consumer machine.
+      # (node_modules already present from step 5's pinned install.)
       - name: TypeScript — build (also type-checks the curated index re-exports)
         run: |
           docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
