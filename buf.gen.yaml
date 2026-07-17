@@ -15,10 +15,14 @@ version: v2
 inputs:
   - directory: .
 plugins:
-  # Python message code + type stubs (remote, exact-version pinned)
+  # Python message code + type stubs. Remote plugins pinned by version AND
+  # revision: a BSR repackage of the same version could otherwise change the
+  # emitted bytes and false-fail the drift gate on untouched protos.
   - remote: buf.build/protocolbuffers/python:v29.3
+    revision: 1
     out: python/src/asimov_protocol/v1
   - remote: buf.build/protocolbuffers/pyi:v29.3
+    revision: 1
     out: python/src/asimov_protocol/v1
   # TypeScript via protobuf-es (pinned in ts/package.json devDependencies)
   - local: ts/node_modules/.bin/protoc-gen-es

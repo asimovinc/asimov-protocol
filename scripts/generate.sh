@@ -10,6 +10,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Byte-determinism: glob expansion order (the generated __init__) must not
+# depend on the machine's locale collation.
+export LC_ALL=C
+
 BUF_VERSION="1.50.0"
 
 have="$(buf --version 2>/dev/null || echo none)"
@@ -37,9 +41,12 @@ buf generate
 # protoc emits bare sibling imports (`import asimov_common_pb2 as …`) because
 # the proto module compiles files at its root. Rewrite them package-relative
 # so the package imports cleanly anywhere — no sys.path injection.
+# (Temp-file dance instead of `sed -i`: BSD/macOS sed treats -i differently,
+# and this script is the documented local workflow on any OS.)
 for f in python/src/asimov_protocol/v1/*_pb2.py python/src/asimov_protocol/v1/*_pb2.pyi; do
     [ -e "$f" ] || continue
-    sed -i -E 's/^import ([a-z0-9_]+_pb2)( as | *$)/from . import \1\2/' "$f"
+    sed -E 's/^import ([a-z0-9_]+_pb2)( as | *$)/from . import \1\2/' "$f" > "$f.tmp"
+    mv "$f.tmp" "$f"
 done
 
 # Package inits: plain re-exports, regenerated so a new proto file is

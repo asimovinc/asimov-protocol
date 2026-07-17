@@ -101,7 +101,13 @@ configured accordingly.
 ## Consumers
 
 - **mono**: `packages/py/asimov-protocol`, `packages/ts/asimov-protocol`
-  (synced copies), `protocols/asimov` (submodule pin of this repo)
+  (synced copies), `protocols/asimov` (submodule pin of this repo).
+  ⚠ mono's legacy `make proto` targets in those packages ran buf against the
+  old `v1/buf.gen.yaml` this repo no longer ships — they are superseded by the
+  sync-from-submodule flow. **Bump mono's submodule pin only together with the
+  mono sync PR** that replaces those Makefile targets.
 - **asimov-edge**: `src/edge/generated` (its own committed bindings today;
-  migrating to the pip package)
-- **asimov-firmware**: compiles `v1/*.proto` with nanopb
+  migrating to the pip package). Compiles raw `v1/*.proto` — unaffected by the
+  buf config changes.
+- **asimov-firmware**: compiles `v1/*.proto` with nanopb — raw protoc paths,
+  unaffected by the buf config changes.

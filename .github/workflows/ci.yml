@@ -48,17 +48,22 @@ jobs:
           git worktree add --detach "$tmp" "origin/${{ github.base_ref }}"
           rm -f "$tmp/buf.yaml" "$tmp/v1/buf.yaml" "$tmp/v1/buf.gen.yaml"
           cp buf.yaml "$tmp/buf.yaml"
-          buf breaking --against "$tmp"
-          git worktree remove --force "$tmp"
+          status=0
+          buf breaking --against "$tmp" || status=$?
+          git worktree remove --force "$tmp"  # clean up even when buf fails
+          exit "$status"
 
       - name: Regenerate language packages
         run: ./scripts/generate.sh
 
       - name: Drift gate — committed output must equal regenerated output
         run: |
+          # `git add -A` first so UNTRACKED generated files fail the gate too
+          # (a new proto's module must be committed, not just not-conflicting).
           # ts/pnpm-lock.yaml may gain install-state noise; everything else must
           # be byte-identical or the PR is missing a `scripts/generate.sh` run.
-          if ! git diff --exit-code -- . ':!ts/pnpm-lock.yaml'; then
+          git add -A
+          if ! git diff --cached --exit-code -- . ':!ts/pnpm-lock.yaml'; then
             echo ""
             echo "::error::Generated packages are out of date with the protos."
             echo "::error::Run ./scripts/generate.sh and commit the result."
