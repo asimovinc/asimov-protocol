@@ -39,9 +39,19 @@ jobs:
       # ── 1. Checkout ──────────────────────────────────────────────────────
       # Full history (fetch-depth 0): the breaking check needs the PR's base
       # branch locally to diff protos against it.
+      #
+      # On PRs we check out the HEAD BRANCH (not the synthetic merge ref) so
+      # the drift gate's auto-fix can push a regeneration commit back to the
+      # PR (step 6). REGEN_TOKEN (fine-grained PAT / App token, Contents RW)
+      # both authorizes that push and makes it retrigger CI — the default
+      # github.token deliberately can't retrigger, which would leave the bot
+      # commit uncheckable. Without the secret everything still works; the
+      # drift gate is simply verify-only (red + instructions).
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref }}
+          token: ${{ secrets.REGEN_TOKEN || github.token }}
 
       # Python is the ONLY host tool: the install smoke (step 7) deliberately
       # runs on the host to mimic a consumer machine, not our container.
@@ -94,22 +104,50 @@ jobs:
       - name: Regenerate language packages (in the container, as clients do)
         run: ./scripts/generate-docker.sh
 
-      # ── 6. Drift gate: THE COMPARISON ────────────────────────────────────
+      # ── 6. Drift gate: THE COMPARISON (with PR auto-fix) ─────────────────
       # Byte-diff of freshly-regenerated gen/ (step 5) vs what the author
-      # COMMITTED. Empty diff = the committed gen/ is honest. Any diff =
-      # forgot to regenerate, hand-edited gen/, generated with a stale
-      # toolchain, or forgot to `git add` a new generated file — `git add -A`
-      # first makes UNTRACKED files fail too. This one diff is the whole
-      # can-never-drift guarantee.
-      - name: Drift gate — committed gen/ must equal regenerated gen/
+      # COMMITTED. Empty diff = the committed gen/ is honest and this step is
+      # a no-op. Any diff = forgot to regenerate, hand-edited gen/, stale
+      # toolchain, or a missing `git add` of a new generated file —
+      # `git add -A` first makes UNTRACKED files fail too.
+      #
+      # AUTO-FIX (PRs, when REGEN_TOKEN is configured): instead of only going
+      # red, CI pushes the regeneration itself as a separate `gen: regenerate…`
+      # commit — the two-commit convention (human change, then machine change)
+      # with the machine commit authored by the machine. The flow is
+      # self-limiting: the bot's push re-runs CI, which finds no drift and
+      # pushes nothing. If the head commit is ALREADY a bot commit and drift
+      # remains, generation is non-deterministic — fail loudly, never loop.
+      # This run still exits red; the pushed commit's fresh run is the
+      # authoritative green.
+      - name: Drift gate — committed gen/ must equal regenerated gen/ (auto-fix on PRs)
+        env:
+          HAS_REGEN_TOKEN: ${{ secrets.REGEN_TOKEN != '' }}
         run: |
           git add -A
-          if ! git diff --cached --exit-code; then
+          if git diff --cached --exit-code >/dev/null; then
+            echo "gen/ is in sync."
+            exit 0
+          fi
+          git --no-pager diff --cached --stat
+          if [ "${{ github.event_name }}" != "pull_request" ] || [ "$HAS_REGEN_TOKEN" != "true" ]; then
             echo ""
             echo "::error::gen/ is out of date with v1/*.proto + pkg/ (or was hand-edited)."
             echo "::error::Run ./scripts/generate-docker.sh and commit the result."
             exit 1
           fi
+          if git log -1 --format=%s | grep -q '^gen: regenerate'; then
+            echo "::error::head is already a regeneration commit but drift remains —"
+            echo "::error::generation is non-deterministic; NOT pushing again. Investigate."
+            exit 1
+          fi
+          git config user.name  "menlo-gen-bot"
+          git config user.email "gen-bot@menlo.ai"
+          git commit -m "gen: regenerate for $(git log -1 --format='%h %s' HEAD)"
+          git push origin "HEAD:${{ github.head_ref }}"
+          echo "::notice::Drift found — pushed the regeneration commit to the PR."
+          echo "::notice::CI is re-running on it; that run is the authoritative result."
+          exit 1
 
       # ── 7. Python smoke: is the package actually INSTALLABLE? ────────────
       # The drift gate can't see a broken pyproject/packaging — the bytes

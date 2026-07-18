@@ -39,6 +39,15 @@ gen/         GENERATED — never edit ANYTHING under gen/, including its README.
 4. Push both in the same PR. CI checks the PR head, so the intermediate
    proto-only commit doesn't need to be self-consistent — only the head does.
 
+**Auto-fix**: if you push only the source commit and forget step 2–3, the PR
+drift gate regenerates and pushes the `gen: regenerate …` commit for you
+(when the `REGEN_TOKEN` repo secret is configured — a fine-grained PAT with
+Contents read/write; the default CI token can't retrigger checks on its own
+push). The bot never rewrites your commits — it only ever appends the machine
+commit; and if its own commit still drifts (non-determinism), it fails loudly
+rather than looping. Without the secret, the drift gate is verify-only: red
+with instructions.
+
 ## Generation flow — what `scripts/generate.sh` actually does
 
 In order (each step exists for a reason; don't reorder casually):
