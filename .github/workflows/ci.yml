@@ -4,8 +4,11 @@ name: CI
 # What this pipeline is
 #
 # The repo's contract: committed gen/ can never drift from v1/*.proto + pkg/.
-# CI is VERIFY-ONLY — the author generates locally and commits the result;
-# CI regenerates the same way and compares. No bot ever commits to a PR.
+# CI regenerates the same way the author does and byte-compares. On PRs, when
+# a bot credential is configured, drift is AUTO-FIXED: CI appends the
+# `gen: regenerate…` commit itself (GitHub-signed, via createCommitOnBranch —
+# see step 6). The bot only ever appends that one machine commit; it never
+# rewrites author commits, and without a credential CI is purely verify-only.
 #
 # The steps form three layers, each catching a failure class the others can't:
 #
@@ -40,13 +43,9 @@ jobs:
       # Full history (fetch-depth 0): the breaking check needs the PR's base
       # branch locally to diff protos against it.
       #
-      # On PRs we check out the HEAD BRANCH (not the synthetic merge ref) so
-      # the drift gate's auto-fix can push a regeneration commit back to the
-      # PR (step 6). REGEN_TOKEN (fine-grained PAT / App token, Contents RW)
-      # both authorizes that push and makes it retrigger CI — the default
-      # github.token deliberately can't retrigger, which would leave the bot
-      # commit uncheckable. Without the secret everything still works; the
-      # drift gate is simply verify-only (red + instructions).
+      # On PRs we check out the HEAD BRANCH (not the synthetic merge ref):
+      # the drift gate's auto-fix (step 6) computes its regeneration commit
+      # against the branch head it will append to via the API.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0

@@ -38,6 +38,10 @@ gen/         GENERATED — never edit ANYTHING under gen/, including its README.
    emitted, and the machine commit is auditable in isolation.
 4. Push both in the same PR. CI checks the PR head, so the intermediate
    proto-only commit doesn't need to be self-consistent — only the head does.
+   CI runs: `buf lint` → `buf breaking` (against the PR base) → full
+   regenerate → drift gate → Python install/round-trip smoke → TS build.
+5. After merge, tag: `git tag v1.x.y && git push origin v1.x.y`. Tags are the
+   releases; consumers bump the tag in their dependency line.
 
 **Auto-fix**: if you push only the source commit and forget step 2–3, the PR
 drift gate regenerates and pushes the `gen: regenerate …` commit for you. The
@@ -87,11 +91,6 @@ In order (each step exists for a reason; don't reorder casually):
 
 CI runs this exact flow (same container) and then byte-diffs the result
 against what you committed — that diff being empty is the whole guarantee.
-4. PR → CI runs: `buf lint` → `buf breaking` (against the PR base) → full
-   regenerate → drift gate (`git add -A && git diff --cached --exit-code`) →
-   Python clean-venv install + round-trip smoke → TS build.
-5. After merge, tag: `git tag v1.x.y && git push origin v1.x.y`. Tags are the
-   releases; consumers bump the tag in their dependency line.
 
 ## Hard rules
 
