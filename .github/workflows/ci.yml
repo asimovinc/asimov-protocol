@@ -62,13 +62,13 @@ jobs:
       # Bot identity for the auto-fix (step 6), preferred over the PAT: a
       # GitHub App gives the regeneration commit a proper machine identity
       # (`<app>[bot]`, GitHub-verified signature) instead of attributing it
-      # to a human's PAT. Configure GEN_APP_ID + GEN_APP_PRIVATE_KEY secrets.
+      # to a human's PAT. Configure GH_APP_ID + GH_APP_PRIVATE_KEY secrets.
       - uses: actions/create-github-app-token@v1
         id: app_token
-        if: github.event_name == 'pull_request' && secrets.GEN_APP_ID != ''
+        if: github.event_name == 'pull_request' && secrets.GH_APP_ID != ''
         with:
-          app-id: ${{ secrets.GEN_APP_ID }}
-          private-key: ${{ secrets.GEN_APP_PRIVATE_KEY }}
+          app-id: ${{ secrets.GH_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
 
       # ── 2. Toolchain image ───────────────────────────────────────────────
       # Pinned buf + pnpm + node (see Dockerfile). Identical to what
@@ -131,7 +131,7 @@ jobs:
       # scripts/ci-push-regen.sh), NOT `git push`: API commits are SIGNED by
       # GitHub server-side (verified badge) — a runner-side git commit is
       # unsigned no matter which token pushes it. Identity = the credential:
-      # GitHub App secrets (GEN_APP_ID/GEN_APP_PRIVATE_KEY) → `<app>[bot]`,
+      # GitHub App secrets (GH_APP_ID/GH_APP_PRIVATE_KEY) → `<app>[bot]`,
       # the proper machine role; REGEN_TOKEN PAT → the PAT's owner.
       #
       # The flow is self-limiting: the bot's commit re-runs CI, which finds no

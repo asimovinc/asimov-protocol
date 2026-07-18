@@ -45,7 +45,7 @@ commit is created via GitHub's `createCommitOnBranch` API, so it is
 **GitHub-signed (verified)** — a runner-side `git push` would be unsigned no
 matter the token. Credential (repo secrets), one of:
 
-- `GEN_APP_ID` + `GEN_APP_PRIVATE_KEY` — a GitHub App: the commit is authored
+- `GH_APP_ID` + `GH_APP_PRIVATE_KEY` — a GitHub App: the commit is authored
   by `<app>[bot]`, the proper machine identity. **Preferred.**
 - `REGEN_TOKEN` — a fine-grained PAT (Contents read/write): works, but the
   commit is attributed to the PAT's owner.
