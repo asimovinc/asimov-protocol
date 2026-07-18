@@ -17,11 +17,22 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # buf — exact version, must match BUF_VERSION in scripts/generate.sh.
+# sha256-verified: release assets are silently replaceable upstream, and this
+# binary runs against the repo on every generate. Sums from the release's
+# sha256.txt; both arches so Apple-Silicon docker (linux/arm64) works too.
 ARG BUF_VERSION=1.50.0
-RUN curl -fsSL "https://github.com/bufbuild/buf/releases/download/v${BUF_VERSION}/buf-Linux-$(uname -m)" \
-        -o /usr/local/bin/buf \
-    && chmod +x /usr/local/bin/buf \
-    && buf --version
+RUN set -eux; \
+    arch="$(uname -m)"; \
+    case "$arch" in \
+        x86_64)  sha="154ea883ce098eac4fa106ff9ee4e4964bb97f809dd8ec9c34a432b466ce1494" ;; \
+        aarch64) sha="5d630153d4d7aae1093f964ed15f1391ce9288f2d4192a4818c18443b3565bbf" ;; \
+        *) echo "unsupported arch: $arch" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL "https://github.com/bufbuild/buf/releases/download/v${BUF_VERSION}/buf-Linux-${arch}" \
+        -o /usr/local/bin/buf; \
+    echo "${sha}  /usr/local/bin/buf" | sha256sum -c -; \
+    chmod +x /usr/local/bin/buf; \
+    buf --version
 
 # pnpm — pinned via a global npm install, NOT corepack: corepack activation is
 # per-user state, and this container runs as the HOST user (arbitrary UID), so

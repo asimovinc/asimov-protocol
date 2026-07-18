@@ -14,18 +14,23 @@ set -euo pipefail
 
 additions="[]"
 deletions="[]"
-while IFS=$'\t' read -r st path; do
-    [ -z "$path" ] && continue
+# -z: NUL-delimited (immune to core.quotePath mangling and any odd path bytes).
+# --no-renames: CRITICAL — a rename row (R100) carries TWO paths; the pairwise
+# status/path reader below would corrupt the payload. With --no-renames a
+# rename is plain A + D rows. (A renamed proto trivially triggers R: old/new
+# generated files share >50% content.)
+while IFS= read -r -d '' st && IFS= read -r -d '' path; do
     case "$st" in
-        D)
+        D*)
             deletions=$(jq -c --arg p "$path" '. + [{path: $p}]' <<<"$deletions")
             ;;
         *)
-            additions=$(jq -c --arg p "$path" --arg c "$(base64 -w0 "$path")" \
+            contents=$(base64 -w0 "$path")  # own line so a read failure trips set -e
+            additions=$(jq -c --arg p "$path" --arg c "$contents" \
                 '. + [{path: $p, contents: $c}]' <<<"$additions")
             ;;
     esac
-done < <(git diff --cached --name-status)
+done < <(git diff --cached --name-status -z --no-renames)
 
 head_oid=$(git rev-parse HEAD)
 
