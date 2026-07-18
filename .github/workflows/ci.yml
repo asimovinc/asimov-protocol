@@ -59,6 +59,17 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Bot identity for the auto-fix (step 6), preferred over the PAT: a
+      # GitHub App gives the regeneration commit a proper machine identity
+      # (`<app>[bot]`, GitHub-verified signature) instead of attributing it
+      # to a human's PAT. Configure GEN_APP_ID + GEN_APP_PRIVATE_KEY secrets.
+      - uses: actions/create-github-app-token@v1
+        id: app_token
+        if: github.event_name == 'pull_request' && secrets.GEN_APP_ID != ''
+        with:
+          app-id: ${{ secrets.GEN_APP_ID }}
+          private-key: ${{ secrets.GEN_APP_PRIVATE_KEY }}
+
       # ── 2. Toolchain image ───────────────────────────────────────────────
       # Pinned buf + pnpm + node (see Dockerfile). Identical to what
       # ./scripts/generate-docker.sh builds on a teammate's machine.
@@ -111,18 +122,26 @@ jobs:
       # toolchain, or a missing `git add` of a new generated file —
       # `git add -A` first makes UNTRACKED files fail too.
       #
-      # AUTO-FIX (PRs, when REGEN_TOKEN is configured): instead of only going
-      # red, CI pushes the regeneration itself as a separate `gen: regenerate…`
-      # commit — the two-commit convention (human change, then machine change)
-      # with the machine commit authored by the machine. The flow is
-      # self-limiting: the bot's push re-runs CI, which finds no drift and
-      # pushes nothing. If the head commit is ALREADY a bot commit and drift
-      # remains, generation is non-deterministic — fail loudly, never loop.
-      # This run still exits red; the pushed commit's fresh run is the
-      # authoritative green.
+      # AUTO-FIX (PRs, when a bot credential is configured): instead of only
+      # going red, CI pushes the regeneration itself as a separate
+      # `gen: regenerate…` commit — the two-commit convention (human change,
+      # then machine change) with the machine commit authored by the machine.
+      #
+      # The commit is created via GitHub's createCommitOnBranch API (see
+      # scripts/ci-push-regen.sh), NOT `git push`: API commits are SIGNED by
+      # GitHub server-side (verified badge) — a runner-side git commit is
+      # unsigned no matter which token pushes it. Identity = the credential:
+      # GitHub App secrets (GEN_APP_ID/GEN_APP_PRIVATE_KEY) → `<app>[bot]`,
+      # the proper machine role; REGEN_TOKEN PAT → the PAT's owner.
+      #
+      # The flow is self-limiting: the bot's commit re-runs CI, which finds no
+      # drift and pushes nothing. If the head commit is ALREADY a bot commit
+      # and drift remains, generation is non-deterministic — fail loudly,
+      # never loop. This run still exits red; the pushed commit's fresh run is
+      # the authoritative green.
       - name: Drift gate — committed gen/ must equal regenerated gen/ (auto-fix on PRs)
         env:
-          HAS_REGEN_TOKEN: ${{ secrets.REGEN_TOKEN != '' }}
+          GH_TOKEN: ${{ steps.app_token.outputs.token || secrets.REGEN_TOKEN }}
         run: |
           git add -A
           if git diff --cached --exit-code >/dev/null; then
@@ -130,7 +149,7 @@ jobs:
             exit 0
           fi
           git --no-pager diff --cached --stat
-          if [ "${{ github.event_name }}" != "pull_request" ] || [ "$HAS_REGEN_TOKEN" != "true" ]; then
+          if [ "${{ github.event_name }}" != "pull_request" ] || [ -z "$GH_TOKEN" ]; then
             echo ""
             echo "::error::gen/ is out of date with v1/*.proto + pkg/ (or was hand-edited)."
             echo "::error::Run ./scripts/generate-docker.sh and commit the result."
@@ -141,11 +160,11 @@ jobs:
             echo "::error::generation is non-deterministic; NOT pushing again. Investigate."
             exit 1
           fi
-          git config user.name  "menlo-gen-bot"
-          git config user.email "gen-bot@menlo.ai"
-          git commit -m "gen: regenerate for $(git log -1 --format='%h %s' HEAD)"
-          git push origin "HEAD:${{ github.head_ref }}"
-          echo "::notice::Drift found — pushed the regeneration commit to the PR."
+          REPO="${{ github.repository }}" \
+          BRANCH="${{ github.head_ref }}" \
+          MESSAGE="gen: regenerate for $(git log -1 --format='%h %s' HEAD)" \
+            ./scripts/ci-push-regen.sh
+          echo "::notice::Drift found — pushed a SIGNED regeneration commit to the PR."
           echo "::notice::CI is re-running on it; that run is the authoritative result."
           exit 1
 

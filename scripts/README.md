@@ -2,6 +2,9 @@
 
 Two scripts, one job: rebuild `gen/` (the committed, installable language
 packages) from `v1/*.proto` + `pkg/`. They are the ONLY writers of `gen/`.
+(A third, `ci-push-regen.sh`, is CI-only: it pushes the auto-fix regeneration
+commit as a GitHub-SIGNED commit via the `createCommitOnBranch` API — see the
+drift-gate step in `.github/workflows/ci.yml`.)
 
 ## generate-docker.sh ← use this one
 

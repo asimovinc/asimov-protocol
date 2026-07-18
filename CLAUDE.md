@@ -40,13 +40,21 @@ gen/         GENERATED — never edit ANYTHING under gen/, including its README.
    proto-only commit doesn't need to be self-consistent — only the head does.
 
 **Auto-fix**: if you push only the source commit and forget step 2–3, the PR
-drift gate regenerates and pushes the `gen: regenerate …` commit for you
-(when the `REGEN_TOKEN` repo secret is configured — a fine-grained PAT with
-Contents read/write; the default CI token can't retrigger checks on its own
-push). The bot never rewrites your commits — it only ever appends the machine
-commit; and if its own commit still drifts (non-determinism), it fails loudly
-rather than looping. Without the secret, the drift gate is verify-only: red
-with instructions.
+drift gate regenerates and pushes the `gen: regenerate …` commit for you. The
+commit is created via GitHub's `createCommitOnBranch` API, so it is
+**GitHub-signed (verified)** — a runner-side `git push` would be unsigned no
+matter the token. Credential (repo secrets), one of:
+
+- `GEN_APP_ID` + `GEN_APP_PRIVATE_KEY` — a GitHub App: the commit is authored
+  by `<app>[bot]`, the proper machine identity. **Preferred.**
+- `REGEN_TOKEN` — a fine-grained PAT (Contents read/write): works, but the
+  commit is attributed to the PAT's owner.
+
+(The default CI token can't be used: its pushes don't retrigger checks, which
+would leave the bot commit uncheckable.) The bot never rewrites your commits —
+it only ever appends the machine commit; if its own commit still drifts
+(non-determinism), it fails loudly rather than looping. With no secret, the
+drift gate is verify-only: red with instructions.
 
 ## Generation flow — what `scripts/generate.sh` actually does
 
