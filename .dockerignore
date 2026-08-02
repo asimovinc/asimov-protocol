@@ -1,0 +1,6 @@
+# The image never COPYs the repo (it's bind-mounted at run time), so the build
+# context only needs to exist — keep it tiny and free of anything sensitive.
+.git
+gen/ts/node_modules
+.pnpm-store
+.buf-against

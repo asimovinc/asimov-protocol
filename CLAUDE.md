@@ -1,0 +1,145 @@
+# CLAUDE.md — asimov-protocol
+
+The agent rulebook for this repo — the **source of truth** for how to work here
+(AGENTS.md just points at this file).
+
+## What this repo is
+
+The Asimov robot protobuf definitions (`v1/*.proto`) — the wire contract shared
+by mono services, asimov-edge, and the C firmware (via nanopb) — plus the
+**committed, installable language packages** built from them under `gen/`.
+Consumers install straight from git tags; there is no package registry.
+
+## Layout — three zones, three rules
+
+```
+v1/*.proto   SOURCE OF TRUTH — the protocol. Edit here.
+pkg/         HAND-MAINTAINED — package scaffolding + curated public API
+             (pyproject/package.json/tsconfig/READMEs, python __init__,
+             ts index.ts + v1/index.ts). Edit here.
+gen/         GENERATED — never edit ANYTHING under gen/, including its README.
+             100% produced by scripts/generate.sh (generated code AND verbatim
+             copies of pkg/). CI regenerates every PR and fails on any diff,
+             so a hand-edit here cannot merge.
+```
+
+## The workflow (non-negotiable)
+
+1. Edit `v1/*.proto` and/or `pkg/`, and **commit the source change on its own**
+   — a commit that touches NO generated files. This is the reviewable, human
+   commit.
+2. Run `./scripts/generate-docker.sh` — the recommended path: runs generation
+   inside the pinned toolchain container (Dockerfile), zero local setup, the
+   exact environment CI verifies with. (`./scripts/generate.sh` directly works
+   too if you have the pinned buf + pnpm locally.)
+3. Commit the regenerated `gen/` as a **separate second commit** (suggested
+   message: `gen: regenerate for <source commit subject>`). Two commits, one
+   PR: reviewers see exactly what the human changed vs what the machine
+   emitted, and the machine commit is auditable in isolation.
+4. Push both in the same PR. CI checks the PR head, so the intermediate
+   proto-only commit doesn't need to be self-consistent — only the head does.
+   CI runs: `buf lint` → `buf breaking` (against the PR base) → full
+   regenerate → drift gate → Python install/round-trip smoke → TS build.
+5. After merge, tag: `git tag v1.x.y && git push origin v1.x.y`. Tags are the
+   releases; consumers bump the tag in their dependency line.
+
+**Auto-fix**: if you push only the source commit and forget step 2–3, the PR
+drift gate regenerates and pushes the `gen: regenerate …` commit for you. The
+commit is created via GitHub's `createCommitOnBranch` API, so it is
+**GitHub-signed (verified)** — a runner-side `git push` would be unsigned no
+matter the token. Credential (repo secrets), one of:
+
+- `GH_APP_ID` + `GH_APP_PRIVATE_KEY` — a GitHub App: the commit is authored
+  by `<app>[bot]`, the proper machine identity. **Preferred.**
+- `REGEN_TOKEN` — a fine-grained PAT (Contents read/write): works, but the
+  commit is attributed to the PAT's owner.
+
+(The default CI token can't be used: its pushes don't retrigger checks, which
+would leave the bot commit uncheckable.) The bot never rewrites your commits —
+it only ever appends the machine commit; if its own commit still drifts
+(non-determinism), it fails loudly rather than looping. With no secret, the
+drift gate is verify-only: red with instructions.
+
+## Generation flow — what `scripts/generate.sh` actually does
+
+In order (each step exists for a reason; don't reorder casually):
+
+1. **Guard: dirty `gen/`** — refuses to run if `gen/` has uncommitted changes
+   (they'd be destroyed; hand-edits there are always a mistake). `FORCE=1`
+   overrides.
+2. **`rm -rf gen/`** — clean slate, so deletions in protos or `pkg/` propagate
+   (no stale generated files can survive).
+3. **Copy `pkg/` → `gen/`** verbatim — scaffolding (pyproject, package.json,
+   tsconfig, READMEs) and the curated public-API files.
+4. **`pnpm install --frozen-lockfile --ignore-scripts`** in `gen/ts` — installs
+   the exact pinned `protoc-gen-es` from the lockfile (scripts skipped: the
+   package's `prepare`/tsc runs at consume time, not now).
+5. **`buf generate`** — compiles `v1/*.proto` and dispatches to the plugins:
+   Python + `.pyi` via version+revision-pinned REMOTE plugins (run on buf's
+   servers → machine-independent bytes), TS via the local `protoc-gen-es`.
+6. **Python import rewrite** — protoc emits bare sibling imports
+   (`import x_pb2`) because the protos compile at module root; a portable sed
+   rewrites them to relative (`from . import x_pb2`) so the package needs no
+   `sys.path` tricks.
+7. **Regenerate `v1/__init__.py`** (auto-exports every module — a new proto is
+   exported without human action) and drop the `py.typed` marker.
+8. **Emit `gen/README.md`** — the do-not-edit guide, itself generated.
+9. **Assertions** (fail loudly, exit 1): the curated TS `v1/index.ts` exports
+   every generated `*_pb.ts` (a new proto can't be silently unreachable to TS
+   consumers); the version agrees across pyproject / package.json /
+   `__version__` (tags are immutable — a mismatch must die before tagging).
+
+CI runs this exact flow (same container) and then byte-diffs the result
+against what you committed — that diff being empty is the whole guarantee.
+
+## Hard rules
+
+- **Never hand-edit `gen/`.** Regeneration is the only writer.
+- **Never bypass `scripts/generate.sh`** (don't invoke `buf generate` directly
+  — the script pins toolchain versions and post-processes Python imports).
+- **The v1 proto layout is FROZEN** (files at module root, bare import paths,
+  unversioned packages `asimov.io` / `menlo.edge`): the firmware nanopb build
+  and every committed consumer compile it that way. buf lint is configured
+  around this; do not "fix" the layout.
+- **Breaking changes need a new version directory** (`v2/`), never edits to
+  v1 field numbers/types/enum values — CI's `buf breaking` enforces it.
+- **Version pins move in pairs**: the remote-plugin pin in `buf.gen.yaml` ↔
+  the `protobuf>=` floor in `pkg/python/pyproject.toml`; the
+  `@bufbuild/protoc-gen-es` devDep ↔ the `@bufbuild/protobuf` peerDep in
+  `pkg/ts/package.json`; `BUF_VERSION` in `scripts/generate.sh` ↔ the
+  `BUF_VERSION` ARG in the `Dockerfile` (the toolchain image CI and
+  `generate-docker.sh` share — the single environment definition).
+
+## Installing (consumers)
+
+```bash
+# Python (pip/uv)
+uv add "asimov-protocol @ git+ssh://git@github.com/menloresearch/asimov-protocol@v1.0.0#subdirectory=gen/python"
+# TypeScript (pnpm)
+pnpm add "menloresearch/asimov-protocol#v1.0.0&path:gen/ts"
+```
+
+pnpm ≥10 blocks dependency build scripts by default — the TS package builds its
+`dist/` via `prepare`, so consumers must whitelist it once in their
+`pnpm-workspace.yaml`:
+
+```yaml
+onlyBuiltDependencies:
+  - "@menlo/asimov-protocol"
+```
+
+## Consumers to keep in mind
+
+- **mono**: pins this repo as the `protocols/asimov` submodule and vendors
+  copies at `packages/{py,ts}/asimov-protocol`. mono's legacy `make proto`
+  targets depended on the deleted `v1/buf.gen.yaml` — bump mono's submodule
+  pin only together with the mono sync PR that replaces them.
+- **asimov-edge**: compiles raw `v1/*.proto` (own committed bindings today;
+  migrating to the pip package). Unaffected by buf config changes.
+- **asimov-firmware**: compiles `v1/*.proto` with nanopb. Raw protoc paths —
+  unaffected by buf config changes.
+
+## Branches
+
+`dev` is the working branch (PRs target it); `main` is protected by an
+org-level ruleset (required signatures + PR + no force-push).

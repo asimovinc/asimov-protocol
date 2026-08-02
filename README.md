@@ -1,87 +1,137 @@
-# Asimov Protocol Definitions
+# Asimov Protocol
 
-This directory contains the Protocol Buffer definitions for the Asimov robot communication protocol.
+Protocol Buffer definitions for the Asimov robot communication protocol — **and
+the generated, ready-to-install language packages built from them**. The protos
+are the source of truth; everything under `gen/` is committed generated output
+that CI guarantees can never drift (every PR regenerates and diffs).
 
 ## Structure
 
 ```
-protocols/asimov/
-├── buf.yaml          # buf configuration (linting, breaking change detection)
-├── v1/               # Current protocol version
-│   ├── asimov_common.proto
-│   ├── asimov_state.proto
-│   ├── asimov_command.proto
-│   ├── asimov_diagnostics.proto
-│   ├── edge_cloud.proto
-│   ├── edge_eol.proto
-│   └── nanopb.proto
-└── README.md         # This file
+asimov-protocol/
+├── buf.yaml            # buf workspace (lint, breaking-change rules)
+├── buf.gen.yaml        # codegen config (pinned plugin versions)
+├── v1/                 # protocol v1 — the .proto SOURCES OF TRUTH
+│   ├── asimov_common.proto      # shared enums/types (robot ↔ firmware)
+│   ├── asimov_state.proto       # robot state
+│   ├── asimov_command.proto     # robot commands
+│   ├── asimov_diagnostics.proto # diagnostics
+│   ├── edge_cloud.proto         # edge ↔ cloud
+│   ├── edge_eol.proto           # end-of-line / calibration
+│   └── nanopb.proto             # nanopb options (embedded firmware)
+├── pkg/                # HAND-MAINTAINED package scaffolding + curated API
+│   ├── python/         #   pyproject, README, package __init__
+│   └── ts/             #   package.json, tsconfig, curated index re-exports
+├── gen/                # GENERATED — never hand-edit ANYTHING here
+│   ├── python/         #   installable pip package: asimov-protocol
+│   └── ts/             #   installable pnpm package: @menlo/asimov-protocol
+├── scripts/generate.sh        # the ONLY writer of gen/
+├── scripts/generate-docker.sh # ← recommended: generate.sh in the pinned container
+├── Dockerfile          # the toolchain image (shared by clients + CI)
+└── CLAUDE.md           # the agent rulebook (AGENTS.md points here)
 ```
+
+## Installing the packages
+
+Releases are git tags (`v1.0.0`, …) — your existing GitHub access is the
+"registry"; there is no separate package server.
+
+**Python** (pip / uv):
+
+```bash
+uv add "asimov-protocol @ git+ssh://git@github.com/menloresearch/asimov-protocol@v1.0.0#subdirectory=gen/python"
+# or over https with your token:
+pip install "asimov-protocol @ git+https://github.com/menloresearch/asimov-protocol@v1.0.0#subdirectory=gen/python"
+```
+
+**TypeScript** (pnpm):
+
+```bash
+pnpm add "menloresearch/asimov-protocol#v1.0.0&path:gen/ts"
+```
+
+pnpm ≥10 blocks dependency build scripts by default; the package builds its
+`dist/` via `prepare` on install, so whitelist it once in your
+`pnpm-workspace.yaml`:
+
+```yaml
+onlyBuiltDependencies:
+  - "@menlo/asimov-protocol"
+```
+
+Then:
+
+```python
+from asimov_protocol.v1 import asimov_command_pb2, asimov_common_pb2
+cmd = asimov_command_pb2.RobotCommand()
+cmd.mode = asimov_common_pb2.CONTROL_MODE_MOVE
+```
+
+```ts
+import { asimovIo, asimovIoCommon } from "@menlo/asimov-protocol/v1";
+```
+
+In the `mono` repo, keep using the in-repo copies (`packages/py/asimov-protocol`,
+`packages/ts/asimov-protocol`) — they are synced from this repo's committed
+output via the `protocols/asimov` submodule pin.
+
+## Changing the protocol
+
+1. Edit `v1/*.proto` (protocol) and/or `pkg/` (scaffolding, curated API), and
+   **commit the source change on its own** — no generated files in it.
+2. Run `./scripts/generate-docker.sh` — generation inside the pinned toolchain
+   container (zero local setup, identical to CI). Or `./scripts/generate.sh`
+   directly if you have the pinned buf + pnpm. Rebuilds `gen/` from scratch.
+3. Commit the regenerated `gen/` as a **separate second commit**
+   (`gen: regenerate for <source commit>`) — reviewers see the human change
+   and the machine output apart. Both commits go in the same PR (CI checks
+   the PR head).
+4. Open a PR. CI runs everything through the same Docker image clients use:
+   `buf lint`, `buf breaking` against the base branch, a full regenerate +
+   drift gate (fails if you forgot step 2/3), a Python install/round-trip
+   smoke, and a TypeScript build. See CLAUDE.md for the step-by-step
+   generation flow.
+5. After merge, tag a release: `git tag v1.x.y && git push origin v1.x.y`.
+   Consumers upgrade by bumping the tag in their dependency line.
+
+**Never hand-edit anything under `gen/`** — it is 100% script-produced
+(generated code and verbatim copies of `pkg/`), and the drift gate rejects any
+difference. The curated public-API files live in `pkg/` (`pkg/python/src/
+asimov_protocol/__init__.py`, `pkg/ts/src/index.ts`, `pkg/ts/src/v1/index.ts`)
+— edit them there and regenerate.
 
 ## Versioning
 
-Protocol versions are organized by directory (`v1/`, `v2/`, etc.). This allows:
+Protocol versions are directories (`v1/`, `v2/`, …).
 
-1. **Multiple active versions**: Support old firmware while rolling out new protocols
-2. **Clear breaking changes**: New version = breaking changes
-3. **Independent evolution**: v2 doesn't affect v1 consumers
+Create a new version (`v2/`) only for **breaking changes**: removing/renaming
+fields or messages, changing field types or numbers, changing enum values.
+Additive changes (new fields, messages, enums) stay in the current version —
+protobuf is backward compatible. CI's `buf breaking` check enforces this on
+every PR.
 
-### When to create a new version
-
-Create a new version (`v2/`) when you need to make **breaking changes**:
-- Removing or renaming fields/messages
-- Changing field types (e.g., `int32` → `int64`)
-- Changing field numbers
-- Changing enum values
-
-**Do NOT** create a new version for:
-- Adding new fields (protobuf is backward compatible)
-- Adding new messages
-- Adding new enums
-
-### Adding a new version
-
-1. Copy `v1/` to `v2/`
-2. Make your breaking changes in `v2/`
-3. Update `buf.yaml` breaking rules to compare `v2` against `v1`
-4. Generate code for both versions
-5. Update consumers to use the new version
-
-## Code Generation
-
-Protocol buffers are automatically generated to:
-- **Python**: `packages/py/asimov-protocol/`
-- **TypeScript**: `packages/ts/asimov-protocol/`
-
-### Prerequisites
-
-Install [buf](https://buf.build/):
-
-```bash
-# macOS
-brew install buf
-
-# Linux/Go
-go install github.com/bufbuild/buf/cmd/buf@latest
-```
-
-For TypeScript generation, also install npm dependencies:
-
-```bash
-npm install
-```
-
-### Regenerating
-
-Run `make proto` from the repository root to regenerate all packages.
+To add a version: copy `v1/` to `v2/`, make the breaking changes there, add the
+module to `buf.yaml` + outputs to `buf.gen.yaml`, regenerate, and migrate
+consumers on their own schedule.
 
 ## Dependencies
 
-The Asimov protocol uses [nanopb](https://github.com/nanopb/nanopb) for embedded firmware constraints. The `nanopb.proto` file defines nanopb-specific options like `max_count` and `max_size` used throughout the protocol definitions.
+The protocol uses [nanopb](https://github.com/nanopb/nanopb) options
+(`max_count`, `max_size`) for embedded firmware constraints — `nanopb.proto`
+carries those definitions. The v1 file layout (bare import paths, unversioned
+packages) is **frozen** for firmware/nanopb compatibility; buf lint is
+configured accordingly.
 
-## Related
+## Consumers
 
-- **Python package**: `packages/py/asimov-protocol/`
-- **TypeScript package**: `packages/ts/asimov-protocol/`
-- **Firmware implementation**: (external repo)
-- **Edge API library**: `libraries/asimov-api/`
+- **mono**: `packages/py/asimov-protocol`, `packages/ts/asimov-protocol`
+  (synced copies), `protocols/asimov` (submodule pin of this repo).
+  ⚠ mono's legacy `make proto` targets in those packages ran buf against the
+  old `v1/buf.gen.yaml` this repo no longer ships — they are superseded by the
+  sync-from-submodule flow. **Bump mono's submodule pin only together with the
+  mono sync PR** that replaces those Makefile targets.
+- **asimov-edge**: `src/edge/generated` (its own committed bindings today;
+  migrating to the pip package). Compiles raw `v1/*.proto` — unaffected by the
+  buf config changes.
+- **asimov-firmware**: compiles `v1/*.proto` with nanopb — raw protoc paths,
+  unaffected by the buf config changes.
