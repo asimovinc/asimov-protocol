@@ -567,6 +567,18 @@ export class EdgeTelemetry extends Message<EdgeTelemetry> {
    */
   lastAudioTimestampUs = protoInt64.zero;
 
+  /**
+   * ── E2E latency instrumentation (teleop) ────────────────────────────
+   * Populated on frames that follow an accepted client CloudCommand; unset
+   * otherwise. The client joins applied_cmd.seq to its own CloudCommand.sequence
+   * to compute per-command end-to-end latency on its own clock:
+   *   E2E = client_proc + (applied_cmd.recv_us - client_send_us)  // net, needs NTP
+   *       + applied_cmd.proc_us + FW_APPLY_CONST                   // modeled fw apply
+   *
+   * @generated from field: menlo.edge.AppliedCommandTiming applied_cmd = 50;
+   */
+  appliedCmd?: AppliedCommandTiming;
+
   constructor(data?: PartialMessage<EdgeTelemetry>) {
     super();
     proto3.util.initPartial(data, this);
@@ -592,6 +604,7 @@ export class EdgeTelemetry extends Message<EdgeTelemetry> {
     { no: 33, name: "fw_age_ms", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
     { no: 40, name: "last_video_timestamp_us", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
     { no: 41, name: "last_audio_timestamp_us", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
+    { no: 50, name: "applied_cmd", kind: "message", T: AppliedCommandTiming },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): EdgeTelemetry {
@@ -608,6 +621,66 @@ export class EdgeTelemetry extends Message<EdgeTelemetry> {
 
   static equals(a: EdgeTelemetry | PlainMessage<EdgeTelemetry> | undefined, b: EdgeTelemetry | PlainMessage<EdgeTelemetry> | undefined): boolean {
     return proto3.util.equals(EdgeTelemetry, a, b);
+  }
+}
+
+/**
+ * Timing for the last accepted+forwarded CloudCommand, echoed in EdgeTelemetry
+ * so the client can measure per-command end-to-end teleop latency. Grouped as a
+ * message (rather than flat fields) since the three values are only meaningful
+ * together. Field 50 leaves 42–49 free for future LiveKit media-sync stats.
+ *
+ * @generated from message menlo.edge.AppliedCommandTiming
+ */
+export class AppliedCommandTiming extends Message<AppliedCommandTiming> {
+  /**
+   * CloudCommand.sequence of the applied command
+   *
+   * @generated from field: uint32 seq = 1;
+   */
+  seq = 0;
+
+  /**
+   * edge wall-clock (CLOCK_REALTIME/NTP) receipt time (µs)
+   *
+   * @generated from field: uint64 recv_us = 2;
+   */
+  recvUs = protoInt64.zero;
+
+  /**
+   * edge recv→forward processing time (µs)
+   *
+   * @generated from field: uint32 proc_us = 3;
+   */
+  procUs = 0;
+
+  constructor(data?: PartialMessage<AppliedCommandTiming>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "menlo.edge.AppliedCommandTiming";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "seq", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+    { no: 2, name: "recv_us", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
+    { no: 3, name: "proc_us", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): AppliedCommandTiming {
+    return new AppliedCommandTiming().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): AppliedCommandTiming {
+    return new AppliedCommandTiming().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): AppliedCommandTiming {
+    return new AppliedCommandTiming().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: AppliedCommandTiming | PlainMessage<AppliedCommandTiming> | undefined, b: AppliedCommandTiming | PlainMessage<AppliedCommandTiming> | undefined): boolean {
+    return proto3.util.equals(AppliedCommandTiming, a, b);
   }
 }
 
