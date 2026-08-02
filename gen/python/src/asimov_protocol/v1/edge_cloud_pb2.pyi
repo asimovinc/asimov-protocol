@@ -98,7 +98,7 @@ class ModeCommand(_message.Message):
     def __init__(self, mode: _Optional[_Union[Mode, str]] = ...) -> None: ...
 
 class EdgeTelemetry(_message.Message):
-    __slots__ = ("timestamp_us", "fw_timestamp_us", "sequence", "fw_mode", "joint_pos", "joint_vel", "joint_current", "joint_temp", "imu_quat", "imu_gyro", "imu_gravity", "error_flags", "alert_count", "active_alerts", "fw_age_ms", "last_video_timestamp_us", "last_audio_timestamp_us")
+    __slots__ = ("timestamp_us", "fw_timestamp_us", "sequence", "fw_mode", "joint_pos", "joint_vel", "joint_current", "joint_temp", "imu_quat", "imu_gyro", "imu_gravity", "error_flags", "alert_count", "active_alerts", "fw_age_ms", "last_video_timestamp_us", "last_audio_timestamp_us", "applied_cmd")
     TIMESTAMP_US_FIELD_NUMBER: _ClassVar[int]
     FW_TIMESTAMP_US_FIELD_NUMBER: _ClassVar[int]
     SEQUENCE_FIELD_NUMBER: _ClassVar[int]
@@ -116,6 +116,7 @@ class EdgeTelemetry(_message.Message):
     FW_AGE_MS_FIELD_NUMBER: _ClassVar[int]
     LAST_VIDEO_TIMESTAMP_US_FIELD_NUMBER: _ClassVar[int]
     LAST_AUDIO_TIMESTAMP_US_FIELD_NUMBER: _ClassVar[int]
+    APPLIED_CMD_FIELD_NUMBER: _ClassVar[int]
     timestamp_us: int
     fw_timestamp_us: int
     sequence: int
@@ -133,7 +134,20 @@ class EdgeTelemetry(_message.Message):
     fw_age_ms: int
     last_video_timestamp_us: int
     last_audio_timestamp_us: int
-    def __init__(self, timestamp_us: _Optional[int] = ..., fw_timestamp_us: _Optional[int] = ..., sequence: _Optional[int] = ..., fw_mode: _Optional[_Union[FirmwareMode, str]] = ..., joint_pos: _Optional[_Iterable[float]] = ..., joint_vel: _Optional[_Iterable[float]] = ..., joint_current: _Optional[_Iterable[float]] = ..., joint_temp: _Optional[_Iterable[float]] = ..., imu_quat: _Optional[_Iterable[float]] = ..., imu_gyro: _Optional[_Iterable[float]] = ..., imu_gravity: _Optional[_Iterable[float]] = ..., error_flags: _Optional[int] = ..., alert_count: _Optional[int] = ..., active_alerts: _Optional[_Iterable[_Union[FirmwareAlert, _Mapping]]] = ..., fw_age_ms: _Optional[int] = ..., last_video_timestamp_us: _Optional[int] = ..., last_audio_timestamp_us: _Optional[int] = ...) -> None: ...
+    applied_cmd: AppliedCommandTiming
+    def __init__(self, timestamp_us: _Optional[int] = ..., fw_timestamp_us: _Optional[int] = ..., sequence: _Optional[int] = ..., fw_mode: _Optional[_Union[FirmwareMode, str]] = ..., joint_pos: _Optional[_Iterable[float]] = ..., joint_vel: _Optional[_Iterable[float]] = ..., joint_current: _Optional[_Iterable[float]] = ..., joint_temp: _Optional[_Iterable[float]] = ..., imu_quat: _Optional[_Iterable[float]] = ..., imu_gyro: _Optional[_Iterable[float]] = ..., imu_gravity: _Optional[_Iterable[float]] = ..., error_flags: _Optional[int] = ..., alert_count: _Optional[int] = ..., active_alerts: _Optional[_Iterable[_Union[FirmwareAlert, _Mapping]]] = ..., fw_age_ms: _Optional[int] = ..., last_video_timestamp_us: _Optional[int] = ..., last_audio_timestamp_us: _Optional[int] = ..., applied_cmd: _Optional[_Union[AppliedCommandTiming, _Mapping]] = ...) -> None: ...
+
+class AppliedCommandTiming(_message.Message):
+    __slots__ = ("seq", "recv_us", "proc_us", "age_us")
+    SEQ_FIELD_NUMBER: _ClassVar[int]
+    RECV_US_FIELD_NUMBER: _ClassVar[int]
+    PROC_US_FIELD_NUMBER: _ClassVar[int]
+    AGE_US_FIELD_NUMBER: _ClassVar[int]
+    seq: int
+    recv_us: int
+    proc_us: int
+    age_us: int
+    def __init__(self, seq: _Optional[int] = ..., recv_us: _Optional[int] = ..., proc_us: _Optional[int] = ..., age_us: _Optional[int] = ...) -> None: ...
 
 class EdgeEvent(_message.Message):
     __slots__ = ("timestamp_us", "sequence", "error", "diagnostics", "controller")
