@@ -1096,3 +1096,44 @@ export class ControllerEvent extends Message<ControllerEvent> {
   }
 }
 
+/**
+ * ─── CI auto-fix trigger demo — THROWAWAY, DO NOT MERGE ──────────────
+ * Additive top-level message so CI detects gen/ drift and the drift bot
+ * appends the signed `gen: regenerate` commit. Delete before any real merge.
+ *
+ * @generated from message menlo.edge.CiAutofixProbe
+ */
+export class CiAutofixProbe extends Message<CiAutofixProbe> {
+  /**
+   * @generated from field: uint32 nonce = 1;
+   */
+  nonce = 0;
+
+  constructor(data?: PartialMessage<CiAutofixProbe>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "menlo.edge.CiAutofixProbe";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "nonce", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): CiAutofixProbe {
+    return new CiAutofixProbe().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): CiAutofixProbe {
+    return new CiAutofixProbe().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): CiAutofixProbe {
+    return new CiAutofixProbe().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: CiAutofixProbe | PlainMessage<CiAutofixProbe> | undefined, b: CiAutofixProbe | PlainMessage<CiAutofixProbe> | undefined): boolean {
+    return proto3.util.equals(CiAutofixProbe, a, b);
+  }
+}
+

@@ -234,3 +234,9 @@ class ControllerEvent(_message.Message):
     current: str
     reason: str
     def __init__(self, previous: _Optional[str] = ..., current: _Optional[str] = ..., reason: _Optional[str] = ...) -> None: ...
+
+class CiAutofixProbe(_message.Message):
+    __slots__ = ("nonce",)
+    NONCE_FIELD_NUMBER: _ClassVar[int]
+    nonce: int
+    def __init__(self, nonce: _Optional[int] = ...) -> None: ...
