@@ -1,0 +1,8 @@
+node_modules/
+dist/
+__pycache__/
+*.egg-info/
+.venv/
+build/
+.buf-against/
+.pnpm-store/

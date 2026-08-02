@@ -1,0 +1,244 @@
+name: CI
+
+# ══════════════════════════════════════════════════════════════════════════
+# What this pipeline is
+#
+# The repo's contract: committed gen/ can never drift from v1/*.proto + pkg/.
+# CI regenerates the same way the author does and byte-compares. On PRs, when
+# a bot credential is configured, drift is AUTO-FIXED: CI appends the
+# `gen: regenerate…` commit itself (GitHub-signed, via createCommitOnBranch —
+# see step 6). The bot only ever appends that one machine commit; it never
+# rewrites author commits, and without a credential CI is purely verify-only.
+#
+# The steps form three layers, each catching a failure class the others can't:
+#
+#   protos correct?      → lint + breaking          (steps 3-4)
+#   committed gen/ honest? → regenerate + byte-diff  (steps 5-6, the core)
+#   packages consumable?  → real install + build     (steps 7-8)
+#
+# Every toolchain step runs inside the SAME Docker image teammates use
+# (./scripts/generate-docker.sh), so the Dockerfile is the single definition
+# of the toolchain — "green in CI" and "works on my machine" are the same
+# environment by construction.
+# ══════════════════════════════════════════════════════════════════════════
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+# A newer push to the same PR/branch supersedes the running check.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # Normal runs finish in ~1 min; a hung remote-plugin call must not burn
+    # the 6-hour default.
+    timeout-minutes: 15
+    env:
+      # secrets.* is not allowed in step `if:` conditions — surface presence as
+      # a plain env boolean here (env CAN read secrets) and branch on that.
+      HAS_APP_CREDS: ${{ secrets.GH_APP_ID != '' && secrets.GH_APP_PRIVATE_KEY != '' }}
+    steps:
+      # ── 1. Checkout ──────────────────────────────────────────────────────
+      # Full history (fetch-depth 0): the breaking check needs the PR's base
+      # branch locally to diff protos against it.
+      #
+      # On SAME-REPO PRs we check out the HEAD BRANCH (not the synthetic merge
+      # ref): the drift gate's auto-fix (step 6) computes its regeneration
+      # commit against the branch head it will append to via the API. Fork PRs
+      # fall back to the merge ref — their head ref doesn't exist in this repo
+      # (or worse, collides with an unrelated branch of the same name), and
+      # auto-fix can't run for them anyway (no secrets).
+      #
+      # persist-credentials MUST stay false: checkout would otherwise write
+      # its token into .git/config, and steps 3-5/8 bind-mount the whole repo
+      # (.git included) into the toolchain container, which executes
+      # npm-registry code. The auto-fix needs no git credential — the commit
+      # goes through the GraphQL API with the step-scoped GH_TOKEN.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) && github.event.pull_request.head.ref || github.ref }}
+
+      # Python is the ONLY host tool: the install smoke (step 7) deliberately
+      # runs on the host to mimic a consumer machine, not our container.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Bot identity for the auto-fix (step 6), preferred over the PAT: a
+      # GitHub App gives the regeneration commit a proper machine identity
+      # (`<app>[bot]`, GitHub-verified signature) instead of attributing it
+      # to a human's PAT. Configure GH_APP_ID + GH_APP_PRIVATE_KEY secrets.
+      # Guard on the env boolean (both secrets present) — secrets.* can't be
+      # used in `if:` directly, and requiring both avoids a half-configured
+      # App blocking the PAT fallback.
+      - uses: actions/create-github-app-token@v1
+        id: app_token
+        if: github.event_name == 'pull_request' && env.HAS_APP_CREDS == 'true'
+        with:
+          app-id: ${{ secrets.GH_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+
+      # ── 2. Toolchain image ───────────────────────────────────────────────
+      # Pinned buf + pnpm + node (see Dockerfile). Identical to what
+      # ./scripts/generate-docker.sh builds on a teammate's machine.
+      - name: Build the toolchain image (the same one clients use)
+        run: docker build -t asimov-protocol-gen .
+
+      # ── 3. Lint: are the protos well-formed/styled? ──────────────────────
+      # Rule set lives in buf.yaml (STANDARD, with the v1 layout rules
+      # excepted — that layout is frozen for the firmware/nanopb build).
+      - name: Lint protos
+        run: docker run --rm -v "$PWD:/work" -w /work --entrypoint buf asimov-protocol-gen lint
+
+      # ── 4. Breaking: is the WIRE CONTRACT preserved? ─────────────────────
+      # Diffs this PR's protos against the base branch's: renumbered fields,
+      # changed types, removed/renumbered enum values all fail here. This is
+      # the guard that protects robots in the field — generated code is just
+      # ergonomics, but field numbers/types/enum values ARE the wire.
+      #
+      # Mechanics: the against side is a git worktree of the base with its buf
+      # config replaced by THIS ref's (config only affects module layout;
+      # breaking RULES always come from the current side — and base refs that
+      # predate the v2-workspace migration don't build under their own
+      # config). The worktree lives INSIDE the repo dir (gitignored
+      # .buf-against/) so the container's /work mount can see it.
+      - name: Breaking-change check (PRs — against the base branch)
+        if: github.event_name == 'pull_request'
+        run: |
+          git worktree add --detach .buf-against "origin/${{ github.base_ref }}"
+          rm -f .buf-against/buf.yaml .buf-against/v1/buf.yaml .buf-against/v1/buf.gen.yaml
+          cp buf.yaml .buf-against/buf.yaml
+          status=0
+          docker run --rm -v "$PWD:/work" -w /work --entrypoint buf asimov-protocol-gen \
+            breaking --against .buf-against || status=$?
+          git worktree remove --force .buf-against  # clean up even when buf fails
+          exit "$status"
+
+      # ── 5. Regenerate: produce a fresh gen/ from this PR's sources ───────
+      # Runs the EXACT command a teammate runs (same wrapper, same container).
+      # This overwrites gen/ in the working tree with what the protos + pkg/
+      # SHOULD generate — the comparison input for step 6. Also runs
+      # generate.sh's own assertions (curated TS index exports every module;
+      # version agrees across pyproject/package.json/__version__).
+      - name: Regenerate language packages (in the container, as clients do)
+        run: ./scripts/generate-docker.sh
+
+      # ── 6. Drift gate: THE COMPARISON (with PR auto-fix) ─────────────────
+      # Byte-diff of freshly-regenerated gen/ (step 5) vs what the author
+      # COMMITTED. Empty diff = the committed gen/ is honest and this step is
+      # a no-op. Any diff = forgot to regenerate, hand-edited gen/, stale
+      # toolchain, or a missing `git add` of a new generated file —
+      # `git add -A` first makes UNTRACKED files fail too.
+      #
+      # AUTO-FIX (PRs, when a bot credential is configured): instead of only
+      # going red, CI pushes the regeneration itself as a separate
+      # `gen: regenerate…` commit — the two-commit convention (human change,
+      # then machine change) with the machine commit authored by the machine.
+      #
+      # The commit is created via GitHub's createCommitOnBranch API, NOT
+      # `git push`: API commits are SIGNED by GitHub server-side (verified
+      # badge) — a runner-side git commit is unsigned no matter which token
+      # pushes it. Identity = the credential: GitHub App secrets
+      # (GH_APP_ID/GH_APP_PRIVATE_KEY) → `<app>[bot]`, the proper machine role;
+      # REGEN_TOKEN PAT → the PAT's owner.
+      #
+      # SECURITY: the helper is run from the BASE ref, never the PR head. This
+      # step holds a privileged token, and the checked-out scripts/ are
+      # PR-author-controlled — a malicious same-repo PR could otherwise rewrite
+      # the helper to exfiltrate GH_TOKEN. The workflow YAML itself is safe (on
+      # pull_request GitHub runs the base branch's workflow), so only the
+      # invoked script needs base-sourcing.
+      #
+      # The flow is self-limiting: the bot's commit re-runs CI, which finds no
+      # drift and pushes nothing. If the head commit is ALREADY a bot commit
+      # and drift remains, generation is non-deterministic — fail loudly,
+      # never loop. This run still exits red; the pushed commit's fresh run is
+      # the authoritative green.
+      - name: Drift gate — committed gen/ must equal regenerated gen/ (auto-fix on PRs)
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token || secrets.REGEN_TOKEN }}
+          # Interpolated via env, NOT inline ${{ }} in the script: a crafted
+          # branch name must land in a variable, never in executable text.
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          git add -A
+          if git diff --cached --exit-code >/dev/null; then
+            echo "gen/ is in sync."
+            exit 0
+          fi
+          git --no-pager diff --cached --stat
+          # Only gen/ may ever ride in a machine commit. Non-gen dirt after
+          # regeneration means a pipeline bug (a tool wrote outside gen/) —
+          # refuse to auto-commit it and fail for a human to look at.
+          if ! git diff --cached --exit-code --quiet -- . ':(exclude)gen'; then
+            echo "::error::changes appeared OUTSIDE gen/ during CI — refusing to auto-commit."
+            exit 1
+          fi
+          if [ "${{ github.event_name }}" != "pull_request" ] || [ -z "$GH_TOKEN" ]; then
+            echo ""
+            echo "::error::gen/ is out of date with v1/*.proto + pkg/ (or was hand-edited)."
+            echo "::error::Run ./scripts/generate-docker.sh and commit the result."
+            exit 1
+          fi
+          if git log -1 --format=%s | grep -q '^gen: regenerate'; then
+            echo "::error::head is already a regeneration commit but drift remains —"
+            echo "::error::generation is non-deterministic (or your manual gen commit used a"
+            echo "::error::stale toolchain); NOT pushing again. Investigate."
+            exit 1
+          fi
+          # Run the BASE ref's helper, not the PR head's (token safety above).
+          # If the base doesn't have it yet (e.g. the PR that first introduces
+          # it), fall back to verify-only rather than trusting the head copy.
+          if ! git show "origin/${{ github.base_ref }}:scripts/ci-push-regen.sh" > "$RUNNER_TEMP/ci-push-regen.sh" 2>/dev/null; then
+            echo "::error::gen/ is out of date and the auto-fix helper isn't on the base"
+            echo "::error::branch yet — run ./scripts/generate-docker.sh and commit."
+            exit 1
+          fi
+          MESSAGE="gen: regenerate for $(git log -1 --format='%h %s' HEAD)" \
+            bash "$RUNNER_TEMP/ci-push-regen.sh"
+          echo "::notice::Drift found — pushed a SIGNED regeneration commit to the PR."
+          echo "::notice::CI is re-running on it; that run is the authoritative result."
+          exit 1
+
+      # ── 7. Python smoke: is the package actually INSTALLABLE? ────────────
+      # The drift gate can't see a broken pyproject/packaging — the bytes
+      # still "match". So install through the REAL consumer path (git URL +
+      # subdirectory, the same shape teammates use; installing from HEAD is
+      # sound because step 6 just proved committed == regenerated), then
+      # round-trip a message and assert the .pyi stubs + py.typed marker
+      # survived packaging.
+      - name: Python — install + import/round-trip smoke
+        run: |
+          python -m venv /tmp/venv
+          /tmp/venv/bin/pip -q install "asimov-protocol @ git+file://$PWD@$(git rev-parse HEAD)#subdirectory=gen/python"
+          /tmp/venv/bin/python - <<'EOF'
+          import pathlib
+          from asimov_protocol.v1 import asimov_command_pb2, asimov_common_pb2
+          cmd = asimov_command_pb2.RobotCommand()
+          cmd.mode = asimov_common_pb2.CONTROL_MODE_MOVE
+          back = asimov_command_pb2.RobotCommand()
+          back.ParseFromString(cmd.SerializeToString())
+          assert back.mode == asimov_common_pb2.CONTROL_MODE_MOVE
+          pkg = pathlib.Path(asimov_command_pb2.__file__).parent
+          assert (pkg / "asimov_command_pb2.pyi").exists(), "type stubs missing from install"
+          assert (pkg.parent / "py.typed").exists(), "py.typed marker missing from install"
+          print("python package OK (installed via git+subdirectory, stubs present)")
+          EOF
+
+      # ── 8. TS smoke: does the package COMPILE as consumers build it? ─────
+      # tsc compiles the curated public API (index.ts re-exports) against the
+      # generated modules — a type the curated index still references but the
+      # protos no longer generate fails here, not on a consumer machine.
+      # (node_modules already present from step 5's pinned install.)
+      - name: TypeScript — build (also type-checks the curated index re-exports)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$PWD:/work" -w /work/gen/ts --entrypoint pnpm asimov-protocol-gen run build

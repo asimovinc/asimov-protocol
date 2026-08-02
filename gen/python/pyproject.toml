@@ -1,0 +1,23 @@
+[project]
+name = "asimov-protocol"
+version = "1.0.0"
+description = "Asimov robot protocol buffers (Python, generated — do not hand-edit)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    # Must satisfy the gencode's ValidateProtobufRuntimeVersion floor — see the
+    # buf.gen.yaml plugin pin (protocolbuffers/python:v29.3 → runtime >= 5.29.3).
+    # Bump BOTH together when changing the plugin version.
+    "protobuf>=5.29.3",
+]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+asimov_protocol = ["py.typed", "**/*.pyi"]
