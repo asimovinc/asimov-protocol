@@ -197,3 +197,10 @@ message ControllerEvent {
   string current    = 2;  // "ble", "cloud", ""
   string reason     = 3;  // "acquired", "override", "timeout", "disconnect"
 }
+
+// ─── CI auto-fix trigger demo — THROWAWAY, DO NOT MERGE ──────────────
+// Additive top-level message so CI detects gen/ drift and the drift bot
+// appends the signed `gen: regenerate` commit. Delete before any real merge.
+message CiAutofixProbe {
+  uint32 nonce = 1;
+}
