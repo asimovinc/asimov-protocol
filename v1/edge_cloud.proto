@@ -109,23 +109,16 @@ message EdgeTelemetry {
   uint64 last_video_timestamp_us = 40;
   uint64 last_audio_timestamp_us = 41;
 
-  // ── E2E latency instrumentation (teleop) ────────────────────────────
-  // Populated on frames that follow an accepted client CloudCommand; unset
-  // otherwise. The client joins applied_cmd.seq to its own CloudCommand.sequence
-  // to compute per-command end-to-end latency on its own clock:
-  //   E2E = client_proc + (applied_cmd.recv_us - client_send_us)  // net, needs NTP
-  //       + applied_cmd.proc_us + FW_APPLY_CONST                   // modeled fw apply
+  // E2E teleop latency: timing of the last accepted CloudCommand
   AppliedCommandTiming applied_cmd = 50;
 }
 
-// Timing for the last accepted+forwarded CloudCommand, echoed in EdgeTelemetry
-// so the client can measure per-command end-to-end teleop latency. Grouped as a
-// message (rather than flat fields) since the three values are only meaningful
-// together. Field 50 leaves 42–49 free for future LiveKit media-sync stats.
+// Per-command teleop latency, echoed in EdgeTelemetry keyed by seq
 message AppliedCommandTiming {
   uint32 seq     = 1;  // CloudCommand.sequence of the applied command
-  uint64 recv_us = 2;  // edge wall-clock (CLOCK_REALTIME/NTP) receipt time (µs)
-  uint32 proc_us = 3;  // edge recv→forward processing time (µs)
+  uint64 recv_us = 2;  // edge receipt, wall-clock (CLOCK_REALTIME, us)
+  uint32 proc_us = 3;  // edge recv→forward processing time (us)
+  uint32 age_us  = 4;  // edge recv→this frame's send, monotonic (us)
 }
 
 enum FirmwareMode {
