@@ -152,6 +152,16 @@ export class RobotState extends Message<RobotState> {
    */
   eolComplete = false;
 
+  /**
+   * Battery / BMS summary (absent field / zeroed when BMS not present).
+   * Field numbers and types MUST stay identical to the firmware's vendored
+   * copy (asimov-firmware/proto/asimov_state.proto) — the firmware has been
+   * emitting this field on the wire since its PR #13.
+   *
+   * @generated from field: asimov.io.BatteryState battery = 28;
+   */
+  battery?: BatteryState;
+
   constructor(data?: PartialMessage<RobotState>) {
     super();
     proto3.util.initPartial(data, this);
@@ -180,6 +190,7 @@ export class RobotState extends Message<RobotState> {
     { no: 25, name: "eol_mode", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
     { no: 26, name: "eol_status", kind: "message", T: EolMotorStatus },
     { no: 27, name: "eol_complete", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
+    { no: 28, name: "battery", kind: "message", T: BatteryState },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): RobotState {
@@ -196,6 +207,79 @@ export class RobotState extends Message<RobotState> {
 
   static equals(a: RobotState | PlainMessage<RobotState> | undefined, b: RobotState | PlainMessage<RobotState> | undefined): boolean {
     return proto3.util.equals(RobotState, a, b);
+  }
+}
+
+/**
+ * Battery management system summary
+ *
+ * @generated from message asimov.io.BatteryState
+ */
+export class BatteryState extends Message<BatteryState> {
+  /**
+   * Pack voltage [V]
+   *
+   * @generated from field: float voltage_v = 1;
+   */
+  voltageV = 0;
+
+  /**
+   * Pack current [A] (+ charge, - discharge)
+   *
+   * @generated from field: float current_a = 2;
+   */
+  currentA = 0;
+
+  /**
+   * State of charge [0-100%]
+   *
+   * @generated from field: float soc_percent = 3;
+   */
+  socPercent = 0;
+
+  /**
+   * Hottest NTC [°C]
+   *
+   * @generated from field: float max_cell_temp_c = 4;
+   */
+  maxCellTempC = 0;
+
+  /**
+   * BMS protection bitfield (see bms_driver.h BMS_PROT_*)
+   *
+   * @generated from field: uint32 protection_flags = 5;
+   */
+  protectionFlags = 0;
+
+  constructor(data?: PartialMessage<BatteryState>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "asimov.io.BatteryState";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "voltage_v", kind: "scalar", T: 2 /* ScalarType.FLOAT */ },
+    { no: 2, name: "current_a", kind: "scalar", T: 2 /* ScalarType.FLOAT */ },
+    { no: 3, name: "soc_percent", kind: "scalar", T: 2 /* ScalarType.FLOAT */ },
+    { no: 4, name: "max_cell_temp_c", kind: "scalar", T: 2 /* ScalarType.FLOAT */ },
+    { no: 5, name: "protection_flags", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): BatteryState {
+    return new BatteryState().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): BatteryState {
+    return new BatteryState().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): BatteryState {
+    return new BatteryState().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: BatteryState | PlainMessage<BatteryState> | undefined, b: BatteryState | PlainMessage<BatteryState> | undefined): boolean {
+    return proto3.util.equals(BatteryState, a, b);
   }
 }
 
