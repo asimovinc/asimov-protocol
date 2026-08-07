@@ -45,6 +45,25 @@ message RobotState {
     bool eol_mode = 25;              // True when running in EOL mode
     EolMotorStatus eol_status = 26;  // Last motor feedback (EOL mode only)
     bool eol_complete = 27;          // True after operator sent EOL_FINALIZE (flag file exists)
+
+    // Battery / BMS summary (absent field / zeroed when BMS not present).
+    // Field numbers and types MUST stay identical to the firmware's vendored
+    // copy (asimov-firmware/proto/asimov_state.proto) — the firmware has been
+    // emitting this field on the wire since its PR #13.
+    BatteryState battery = 28;
+
+    // 29 is already used by the firmware's vendored proto (OtaStatusSummary,
+    // not yet ported here). Reserved so no other field can collide with it.
+    reserved 29;
+}
+
+// Battery management system summary
+message BatteryState {
+    float voltage_v = 1;             // Pack voltage [V]
+    float current_a = 2;             // Pack current [A] (+ charge, - discharge)
+    float soc_percent = 3;           // State of charge [0-100%]
+    float max_cell_temp_c = 4;       // Hottest NTC [°C]
+    uint32 protection_flags = 5;     // BMS protection bitfield (see bms_driver.h BMS_PROT_*)
 }
 
 // Per-motor status for EOL mode
