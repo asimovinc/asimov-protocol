@@ -204,7 +204,7 @@ export class RobotCommand extends Message<RobotCommand> {
   mode = ControlMode.DAMP;
 
   /**
-   * Command control type - determines interpretation of command_data
+   * Command control type - helps receiver determine interpretation of command_data
    *
    * @generated from field: asimov.io.CommandControl command_control = 2;
    */
