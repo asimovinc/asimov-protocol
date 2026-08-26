@@ -16,6 +16,7 @@ export * as asimovIoState from './asimov_state_pb.js';
 
 // menlo.edge package - edge EOL and cloud protocol
 export * as menloEdgeCloud from './edge_cloud_pb.js';
+export * as menloEdgeData from './edge_data_pb.js';
 export * as menloEdgeEol from './edge_eol_pb.js';
 
 // nanopb package - embedded firmware options
@@ -52,3 +53,11 @@ export type {
   EdgeTelemetry,
   Subsystem,
 } from './edge_cloud_pb.js';
+
+export type {
+  AppliedCommand,
+  AudioFrame,
+  ImageFrame,
+  Pose2D,
+  RecordingSessionEvent,
+} from './edge_data_pb.js';
