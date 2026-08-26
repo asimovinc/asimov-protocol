@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package menlo.edge;
+
+import "asimov_command.proto";
+
+// Robot command accepted by the local arbiter and forwarded to firmware.
+message AppliedCommand {
+  uint64 applied_time_ns = 1;       // Edge CLOCK_REALTIME when firmware accepted it.
+  uint64 applied_monotonic_ns = 2;  // Edge CLOCK_MONOTONIC at the same instant.
+  string source = 3;                // Cloud, BLE, UDP, RF, or Manager.
+  asimov.io.RobotCommand command = 4;
+}
+
+// One complete camera frame carried on the robot's local Zenoh data fabric.
+message ImageFrame {
+  uint64 capture_time_ns = 1;       // Edge CLOCK_REALTIME at camera capture.
+  uint64 capture_monotonic_ns = 2;  // Edge CLOCK_MONOTONIC at the same instant.
+  uint32 sequence = 3;
+  string frame_id = 4;              // Camera/frame name, for example "camera".
+  uint32 width = 5;
+  uint32 height = 6;
+  uint32 stride_bytes = 7;          // Raw row stride; 0 for encoded data.
+  ImageEncoding encoding = 8;
+  bytes data = 9;                   // Complete frame or encoded access unit.
+  bool key_frame = 10;              // True when independently decodable.
+}
+
+enum ImageEncoding {
+  IMAGE_ENCODING_UNSPECIFIED = 0;
+  IMAGE_ENCODING_BGR8 = 1;
+  IMAGE_ENCODING_JPEG = 2;          // One complete JPEG/JFIF image.
+  IMAGE_ENCODING_H264_ANNEX_B = 3;  // One Annex-B access unit.
+}
+
+// One complete microphone frame carried on the robot's local Zenoh data fabric.
+message AudioFrame {
+  uint64 capture_time_ns = 1;       // Wall time of the first sample.
+  uint64 capture_monotonic_ns = 2;  // Monotonic time of the first sample.
+  uint32 sequence = 3;
+  string stream_id = 4;             // For example "microphone".
+  uint32 sample_rate_hz = 5;
+  uint32 channel_count = 6;
+  uint32 samples_per_channel = 7;
+  AudioEncoding encoding = 8;
+  bytes data = 9;
+}
+
+enum AudioEncoding {
+  AUDIO_ENCODING_UNSPECIFIED = 0;
+  AUDIO_ENCODING_PCM_S16LE = 1;  // Signed interleaved little-endian samples.
+  AUDIO_ENCODING_OPUS = 2;       // One complete Opus packet.
+}
+
+// World-frame pose published by simulators or localization owners.
+message Pose2D {
+  uint64 capture_time_ns = 1;
+  uint64 capture_monotonic_ns = 2;
+  uint32 sequence = 3;
+  string frame_id = 4;
+  float x = 5;
+  float y = 6;
+  float yaw_rad = 7;
+}
+
+// LiveKit session boundary used by the external recorder process.
+message RecordingSessionEvent {
+  uint64 timestamp_ns = 1;
+  uint64 monotonic_ns = 2;
+  uint32 sequence = 3;
+  RecordingSessionAction action = 4;
+  string room = 5;
+  repeated string participants = 6;
+  string reason = 7;
+
+  // Optional RCS recording grant for the session that is starting.
+  string recording_id = 10;
+  string rcs_session_id = 11;
+  string key_prefix = 12;
+}
+
+enum RecordingSessionAction {
+  RECORDING_SESSION_ACTION_UNSPECIFIED = 0;
+  RECORDING_SESSION_ACTION_STARTED = 1;
+  RECORDING_SESSION_ACTION_ENDED = 2;
+}
