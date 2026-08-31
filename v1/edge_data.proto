@@ -4,26 +4,31 @@ package menlo.edge;
 
 import "asimov_command.proto";
 
+message Header {
+  uint64 capture_time_ns = 1;       // Edge CLOCK_REALTIME at capture of data.
+  uint64 capture_monotonic_ns = 2;  // Edge CLOCK_MONOTONIC at the same instant.
+  uint32 sequence = 3;              // Sequence number, monotonically increasing per stream.
+}
+
 // Robot command accepted by the local arbiter and forwarded to firmware.
+// Wrapper over asimov.io.RobotCommand to include the source of the command 
+// and a header for timestamping and sequencing.
 message AppliedCommand {
-  uint64 applied_time_ns = 1;       // Edge CLOCK_REALTIME when firmware accepted it.
-  uint64 applied_monotonic_ns = 2;  // Edge CLOCK_MONOTONIC at the same instant.
-  string source = 3;                // Cloud, BLE, UDP, RF, or Manager.
-  asimov.io.RobotCommand command = 4;
+  Header header = 1;
+  string source = 2;                // Cloud, BLE, UDP, RF, or Manager, etc.
+  asimov.io.RobotCommand command = 3;
 }
 
 // One complete camera frame carried on the robot's local Zenoh data fabric.
 message ImageFrame {
-  uint64 capture_time_ns = 1;       // Edge CLOCK_REALTIME at camera capture.
-  uint64 capture_monotonic_ns = 2;  // Edge CLOCK_MONOTONIC at the same instant.
-  uint32 sequence = 3;
-  string frame_id = 4;              // Camera/frame name, for example "camera".
-  uint32 width = 5;
-  uint32 height = 6;
-  uint32 stride_bytes = 7;          // Raw row stride; 0 for encoded data.
-  ImageEncoding encoding = 8;
-  bytes data = 9;                   // Complete frame or encoded access unit.
-  bool key_frame = 10;              // True when independently decodable.
+  Header header = 1;
+  string frame_id = 2;              // Camera/frame name, for example "camera".
+  uint32 width = 3;
+  uint32 height = 4;
+  uint32 stride_bytes = 5;          // Raw row stride; 0 for encoded data.
+  ImageEncoding encoding = 6;
+  bytes data = 7;                   // Complete frame or encoded access unit.
+  bool key_frame = 8;              // True when independently decodable.
 }
 
 enum ImageEncoding {
@@ -35,15 +40,13 @@ enum ImageEncoding {
 
 // One complete microphone frame carried on the robot's local Zenoh data fabric.
 message AudioFrame {
-  uint64 capture_time_ns = 1;       // Wall time of the first sample.
-  uint64 capture_monotonic_ns = 2;  // Monotonic time of the first sample.
-  uint32 sequence = 3;
-  string stream_id = 4;             // For example "microphone".
-  uint32 sample_rate_hz = 5;
-  uint32 channel_count = 6;
-  uint32 samples_per_channel = 7;
-  AudioEncoding encoding = 8;
-  bytes data = 9;
+  Header header = 1;
+  string stream_id = 2;             // For example "microphone".
+  uint32 sample_rate_hz = 3;
+  uint32 channel_count = 4;
+  uint32 samples_per_channel = 5;
+  AudioEncoding encoding = 6;
+  bytes data = 7;
 }
 
 enum AudioEncoding {
@@ -52,34 +55,39 @@ enum AudioEncoding {
   AUDIO_ENCODING_OPUS = 2;       // One complete Opus packet.
 }
 
-// World-frame position and Euler orientation published by simulators or localization owners.
+// Generic Position and Quaternion orientation. 
+// Used for robot odometry, and also positions of other entities in the world.
 message Pose3D {
-  uint64 capture_time_ns = 1;
-  uint64 capture_monotonic_ns = 2;
-  uint32 sequence = 3;
-  string frame_id = 4;
-  float x = 5;
-  float y = 6;
-  float z = 7;
-  float roll_rad = 8;
-  float pitch_rad = 9;
-  float yaw_rad = 10;
+  Header header = 1;
+  
+  string parent_frame_id = 2; // Friendly name for parent frame of reference, for example: "odom", "map", "world", etc.
+  string child_frame_id = 3;  // Friendly name for child frame of reference, for example: "body", "camera", "imu", etc.
+  
+  // Position
+  double x = 4;         // meters
+  double y = 5;
+  double z = 6;
+
+  // Orientation
+  double quat_w = 7;    // unit quaternion, may be zeroed if not available
+  double quat_x = 8;
+  double quat_y = 9;
+  double quat_z = 10;
 }
 
 // LiveKit session boundary used by the external recorder process.
+// WIP: Starting point for the recording session event message.
 message RecordingSessionEvent {
-  uint64 timestamp_ns = 1;
-  uint64 monotonic_ns = 2;
-  uint32 sequence = 3;
-  RecordingSessionAction action = 4;
-  string room = 5;
-  repeated string participants = 6;
-  string reason = 7;
+  Header header = 1;
+  RecordingSessionAction action = 2;
+  string room = 3;
+  repeated string participants = 4;
+  string reason = 5;
 
   // Optional RCS recording grant for the session that is starting.
-  string recording_id = 10;
-  string rcs_session_id = 11;
-  string key_prefix = 12;
+  string recording_id = 6;
+  string rcs_session_id = 7;
+  string key_prefix = 8;
 }
 
 enum RecordingSessionAction {
