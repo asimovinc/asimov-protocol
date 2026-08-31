@@ -100,34 +100,82 @@ proto3.util.setEnumType(RecordingSessionAction, "menlo.edge.RecordingSessionActi
 ]);
 
 /**
+ * @generated from message menlo.edge.Header
+ */
+export class Header extends Message<Header> {
+  /**
+   * Edge CLOCK_REALTIME at capture of data.
+   *
+   * @generated from field: uint64 capture_time_ns = 1;
+   */
+  captureTimeNs = protoInt64.zero;
+
+  /**
+   * Edge CLOCK_MONOTONIC at the same instant.
+   *
+   * @generated from field: uint64 capture_monotonic_ns = 2;
+   */
+  captureMonotonicNs = protoInt64.zero;
+
+  /**
+   * Sequence number, monotonically increasing per stream.
+   *
+   * @generated from field: uint32 sequence = 3;
+   */
+  sequence = 0;
+
+  constructor(data?: PartialMessage<Header>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "menlo.edge.Header";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "capture_time_ns", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
+    { no: 2, name: "capture_monotonic_ns", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
+    { no: 3, name: "sequence", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): Header {
+    return new Header().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): Header {
+    return new Header().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): Header {
+    return new Header().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: Header | PlainMessage<Header> | undefined, b: Header | PlainMessage<Header> | undefined): boolean {
+    return proto3.util.equals(Header, a, b);
+  }
+}
+
+/**
  * Robot command accepted by the local arbiter and forwarded to firmware.
+ * Wrapper over asimov.io.RobotCommand to include the source of the command 
+ * and a header for timestamping and sequencing.
  *
  * @generated from message menlo.edge.AppliedCommand
  */
 export class AppliedCommand extends Message<AppliedCommand> {
   /**
-   * Edge CLOCK_REALTIME when firmware accepted it.
-   *
-   * @generated from field: uint64 applied_time_ns = 1;
+   * @generated from field: menlo.edge.Header header = 1;
    */
-  appliedTimeNs = protoInt64.zero;
+  header?: Header;
 
   /**
-   * Edge CLOCK_MONOTONIC at the same instant.
+   * Cloud, BLE, UDP, RF, or Manager, etc.
    *
-   * @generated from field: uint64 applied_monotonic_ns = 2;
-   */
-  appliedMonotonicNs = protoInt64.zero;
-
-  /**
-   * Cloud, BLE, UDP, RF, or Manager.
-   *
-   * @generated from field: string source = 3;
+   * @generated from field: string source = 2;
    */
   source = "";
 
   /**
-   * @generated from field: asimov.io.RobotCommand command = 4;
+   * @generated from field: asimov.io.RobotCommand command = 3;
    */
   command?: RobotCommand;
 
@@ -139,10 +187,9 @@ export class AppliedCommand extends Message<AppliedCommand> {
   static readonly runtime: typeof proto3 = proto3;
   static readonly typeName = "menlo.edge.AppliedCommand";
   static readonly fields: FieldList = proto3.util.newFieldList(() => [
-    { no: 1, name: "applied_time_ns", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
-    { no: 2, name: "applied_monotonic_ns", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
-    { no: 3, name: "source", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 4, name: "command", kind: "message", T: RobotCommand },
+    { no: 1, name: "header", kind: "message", T: Header },
+    { no: 2, name: "source", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "command", kind: "message", T: RobotCommand },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): AppliedCommand {
@@ -169,64 +216,50 @@ export class AppliedCommand extends Message<AppliedCommand> {
  */
 export class ImageFrame extends Message<ImageFrame> {
   /**
-   * Edge CLOCK_REALTIME at camera capture.
-   *
-   * @generated from field: uint64 capture_time_ns = 1;
+   * @generated from field: menlo.edge.Header header = 1;
    */
-  captureTimeNs = protoInt64.zero;
-
-  /**
-   * Edge CLOCK_MONOTONIC at the same instant.
-   *
-   * @generated from field: uint64 capture_monotonic_ns = 2;
-   */
-  captureMonotonicNs = protoInt64.zero;
-
-  /**
-   * @generated from field: uint32 sequence = 3;
-   */
-  sequence = 0;
+  header?: Header;
 
   /**
    * Camera/frame name, for example "camera".
    *
-   * @generated from field: string frame_id = 4;
+   * @generated from field: string frame_id = 2;
    */
   frameId = "";
 
   /**
-   * @generated from field: uint32 width = 5;
+   * @generated from field: uint32 width = 3;
    */
   width = 0;
 
   /**
-   * @generated from field: uint32 height = 6;
+   * @generated from field: uint32 height = 4;
    */
   height = 0;
 
   /**
    * Raw row stride; 0 for encoded data.
    *
-   * @generated from field: uint32 stride_bytes = 7;
+   * @generated from field: uint32 stride_bytes = 5;
    */
   strideBytes = 0;
 
   /**
-   * @generated from field: menlo.edge.ImageEncoding encoding = 8;
+   * @generated from field: menlo.edge.ImageEncoding encoding = 6;
    */
   encoding = ImageEncoding.UNSPECIFIED;
 
   /**
    * Complete frame or encoded access unit.
    *
-   * @generated from field: bytes data = 9;
+   * @generated from field: bytes data = 7;
    */
   data = new Uint8Array(0);
 
   /**
    * True when independently decodable.
    *
-   * @generated from field: bool key_frame = 10;
+   * @generated from field: bool key_frame = 8;
    */
   keyFrame = false;
 
@@ -238,16 +271,14 @@ export class ImageFrame extends Message<ImageFrame> {
   static readonly runtime: typeof proto3 = proto3;
   static readonly typeName = "menlo.edge.ImageFrame";
   static readonly fields: FieldList = proto3.util.newFieldList(() => [
-    { no: 1, name: "capture_time_ns", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
-    { no: 2, name: "capture_monotonic_ns", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
-    { no: 3, name: "sequence", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
-    { no: 4, name: "frame_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 5, name: "width", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
-    { no: 6, name: "height", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
-    { no: 7, name: "stride_bytes", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
-    { no: 8, name: "encoding", kind: "enum", T: proto3.getEnumType(ImageEncoding) },
-    { no: 9, name: "data", kind: "scalar", T: 12 /* ScalarType.BYTES */ },
-    { no: 10, name: "key_frame", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
+    { no: 1, name: "header", kind: "message", T: Header },
+    { no: 2, name: "frame_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "width", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+    { no: 4, name: "height", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+    { no: 5, name: "stride_bytes", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+    { no: 6, name: "encoding", kind: "enum", T: proto3.getEnumType(ImageEncoding) },
+    { no: 7, name: "data", kind: "scalar", T: 12 /* ScalarType.BYTES */ },
+    { no: 8, name: "key_frame", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ImageFrame {
@@ -274,53 +305,39 @@ export class ImageFrame extends Message<ImageFrame> {
  */
 export class AudioFrame extends Message<AudioFrame> {
   /**
-   * Wall time of the first sample.
-   *
-   * @generated from field: uint64 capture_time_ns = 1;
+   * @generated from field: menlo.edge.Header header = 1;
    */
-  captureTimeNs = protoInt64.zero;
-
-  /**
-   * Monotonic time of the first sample.
-   *
-   * @generated from field: uint64 capture_monotonic_ns = 2;
-   */
-  captureMonotonicNs = protoInt64.zero;
-
-  /**
-   * @generated from field: uint32 sequence = 3;
-   */
-  sequence = 0;
+  header?: Header;
 
   /**
    * For example "microphone".
    *
-   * @generated from field: string stream_id = 4;
+   * @generated from field: string stream_id = 2;
    */
   streamId = "";
 
   /**
-   * @generated from field: uint32 sample_rate_hz = 5;
+   * @generated from field: uint32 sample_rate_hz = 3;
    */
   sampleRateHz = 0;
 
   /**
-   * @generated from field: uint32 channel_count = 6;
+   * @generated from field: uint32 channel_count = 4;
    */
   channelCount = 0;
 
   /**
-   * @generated from field: uint32 samples_per_channel = 7;
+   * @generated from field: uint32 samples_per_channel = 5;
    */
   samplesPerChannel = 0;
 
   /**
-   * @generated from field: menlo.edge.AudioEncoding encoding = 8;
+   * @generated from field: menlo.edge.AudioEncoding encoding = 6;
    */
   encoding = AudioEncoding.UNSPECIFIED;
 
   /**
-   * @generated from field: bytes data = 9;
+   * @generated from field: bytes data = 7;
    */
   data = new Uint8Array(0);
 
@@ -332,15 +349,13 @@ export class AudioFrame extends Message<AudioFrame> {
   static readonly runtime: typeof proto3 = proto3;
   static readonly typeName = "menlo.edge.AudioFrame";
   static readonly fields: FieldList = proto3.util.newFieldList(() => [
-    { no: 1, name: "capture_time_ns", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
-    { no: 2, name: "capture_monotonic_ns", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
-    { no: 3, name: "sequence", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
-    { no: 4, name: "stream_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 5, name: "sample_rate_hz", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
-    { no: 6, name: "channel_count", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
-    { no: 7, name: "samples_per_channel", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
-    { no: 8, name: "encoding", kind: "enum", T: proto3.getEnumType(AudioEncoding) },
-    { no: 9, name: "data", kind: "scalar", T: 12 /* ScalarType.BYTES */ },
+    { no: 1, name: "header", kind: "message", T: Header },
+    { no: 2, name: "stream_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "sample_rate_hz", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+    { no: 4, name: "channel_count", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+    { no: 5, name: "samples_per_channel", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+    { no: 6, name: "encoding", kind: "enum", T: proto3.getEnumType(AudioEncoding) },
+    { no: 7, name: "data", kind: "scalar", T: 12 /* ScalarType.BYTES */ },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): AudioFrame {
@@ -361,60 +376,73 @@ export class AudioFrame extends Message<AudioFrame> {
 }
 
 /**
- * World-frame position and Euler orientation published by simulators or localization owners.
+ * Generic Position and Quaternion orientation. 
+ * Used for robot odometry, and also positions of other entities in the world.
  *
  * @generated from message menlo.edge.Pose3D
  */
 export class Pose3D extends Message<Pose3D> {
   /**
-   * @generated from field: uint64 capture_time_ns = 1;
+   * @generated from field: menlo.edge.Header header = 1;
    */
-  captureTimeNs = protoInt64.zero;
+  header?: Header;
 
   /**
-   * @generated from field: uint64 capture_monotonic_ns = 2;
+   * Friendly name for parent frame of reference, for example: "odom", "map", "world", etc.
+   *
+   * @generated from field: string parent_frame_id = 2;
    */
-  captureMonotonicNs = protoInt64.zero;
+  parentFrameId = "";
 
   /**
-   * @generated from field: uint32 sequence = 3;
+   * Friendly name for child frame of reference, for example: "body", "camera", "imu", etc.
+   *
+   * @generated from field: string child_frame_id = 3;
    */
-  sequence = 0;
+  childFrameId = "";
 
   /**
-   * @generated from field: string frame_id = 4;
-   */
-  frameId = "";
-
-  /**
-   * @generated from field: float x = 5;
+   * Position
+   *
+   * meters
+   *
+   * @generated from field: double x = 4;
    */
   x = 0;
 
   /**
-   * @generated from field: float y = 6;
+   * @generated from field: double y = 5;
    */
   y = 0;
 
   /**
-   * @generated from field: float z = 7;
+   * @generated from field: double z = 6;
    */
   z = 0;
 
   /**
-   * @generated from field: float roll_rad = 8;
+   * Orientation
+   *
+   * unit quaternion, may be zeroed if not available
+   *
+   * @generated from field: double quat_w = 7;
    */
-  rollRad = 0;
+  quatW = 0;
 
   /**
-   * @generated from field: float pitch_rad = 9;
+   * @generated from field: double quat_x = 8;
    */
-  pitchRad = 0;
+  quatX = 0;
 
   /**
-   * @generated from field: float yaw_rad = 10;
+   * @generated from field: double quat_y = 9;
    */
-  yawRad = 0;
+  quatY = 0;
+
+  /**
+   * @generated from field: double quat_z = 10;
+   */
+  quatZ = 0;
 
   constructor(data?: PartialMessage<Pose3D>) {
     super();
@@ -424,16 +452,16 @@ export class Pose3D extends Message<Pose3D> {
   static readonly runtime: typeof proto3 = proto3;
   static readonly typeName = "menlo.edge.Pose3D";
   static readonly fields: FieldList = proto3.util.newFieldList(() => [
-    { no: 1, name: "capture_time_ns", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
-    { no: 2, name: "capture_monotonic_ns", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
-    { no: 3, name: "sequence", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
-    { no: 4, name: "frame_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 5, name: "x", kind: "scalar", T: 2 /* ScalarType.FLOAT */ },
-    { no: 6, name: "y", kind: "scalar", T: 2 /* ScalarType.FLOAT */ },
-    { no: 7, name: "z", kind: "scalar", T: 2 /* ScalarType.FLOAT */ },
-    { no: 8, name: "roll_rad", kind: "scalar", T: 2 /* ScalarType.FLOAT */ },
-    { no: 9, name: "pitch_rad", kind: "scalar", T: 2 /* ScalarType.FLOAT */ },
-    { no: 10, name: "yaw_rad", kind: "scalar", T: 2 /* ScalarType.FLOAT */ },
+    { no: 1, name: "header", kind: "message", T: Header },
+    { no: 2, name: "parent_frame_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "child_frame_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "x", kind: "scalar", T: 1 /* ScalarType.DOUBLE */ },
+    { no: 5, name: "y", kind: "scalar", T: 1 /* ScalarType.DOUBLE */ },
+    { no: 6, name: "z", kind: "scalar", T: 1 /* ScalarType.DOUBLE */ },
+    { no: 7, name: "quat_w", kind: "scalar", T: 1 /* ScalarType.DOUBLE */ },
+    { no: 8, name: "quat_x", kind: "scalar", T: 1 /* ScalarType.DOUBLE */ },
+    { no: 9, name: "quat_y", kind: "scalar", T: 1 /* ScalarType.DOUBLE */ },
+    { no: 10, name: "quat_z", kind: "scalar", T: 1 /* ScalarType.DOUBLE */ },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): Pose3D {
@@ -455,59 +483,50 @@ export class Pose3D extends Message<Pose3D> {
 
 /**
  * LiveKit session boundary used by the external recorder process.
+ * WIP: Starting point for the recording session event message.
  *
  * @generated from message menlo.edge.RecordingSessionEvent
  */
 export class RecordingSessionEvent extends Message<RecordingSessionEvent> {
   /**
-   * @generated from field: uint64 timestamp_ns = 1;
+   * @generated from field: menlo.edge.Header header = 1;
    */
-  timestampNs = protoInt64.zero;
+  header?: Header;
 
   /**
-   * @generated from field: uint64 monotonic_ns = 2;
-   */
-  monotonicNs = protoInt64.zero;
-
-  /**
-   * @generated from field: uint32 sequence = 3;
-   */
-  sequence = 0;
-
-  /**
-   * @generated from field: menlo.edge.RecordingSessionAction action = 4;
+   * @generated from field: menlo.edge.RecordingSessionAction action = 2;
    */
   action = RecordingSessionAction.UNSPECIFIED;
 
   /**
-   * @generated from field: string room = 5;
+   * @generated from field: string room = 3;
    */
   room = "";
 
   /**
-   * @generated from field: repeated string participants = 6;
+   * @generated from field: repeated string participants = 4;
    */
   participants: string[] = [];
 
   /**
-   * @generated from field: string reason = 7;
+   * @generated from field: string reason = 5;
    */
   reason = "";
 
   /**
    * Optional RCS recording grant for the session that is starting.
    *
-   * @generated from field: string recording_id = 10;
+   * @generated from field: string recording_id = 6;
    */
   recordingId = "";
 
   /**
-   * @generated from field: string rcs_session_id = 11;
+   * @generated from field: string rcs_session_id = 7;
    */
   rcsSessionId = "";
 
   /**
-   * @generated from field: string key_prefix = 12;
+   * @generated from field: string key_prefix = 8;
    */
   keyPrefix = "";
 
@@ -519,16 +538,14 @@ export class RecordingSessionEvent extends Message<RecordingSessionEvent> {
   static readonly runtime: typeof proto3 = proto3;
   static readonly typeName = "menlo.edge.RecordingSessionEvent";
   static readonly fields: FieldList = proto3.util.newFieldList(() => [
-    { no: 1, name: "timestamp_ns", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
-    { no: 2, name: "monotonic_ns", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
-    { no: 3, name: "sequence", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
-    { no: 4, name: "action", kind: "enum", T: proto3.getEnumType(RecordingSessionAction) },
-    { no: 5, name: "room", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 6, name: "participants", kind: "scalar", T: 9 /* ScalarType.STRING */, repeated: true },
-    { no: 7, name: "reason", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 10, name: "recording_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 11, name: "rcs_session_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 12, name: "key_prefix", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 1, name: "header", kind: "message", T: Header },
+    { no: 2, name: "action", kind: "enum", T: proto3.getEnumType(RecordingSessionAction) },
+    { no: 3, name: "room", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "participants", kind: "scalar", T: 9 /* ScalarType.STRING */, repeated: true },
+    { no: 5, name: "reason", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 6, name: "recording_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 7, name: "rcs_session_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 8, name: "key_prefix", kind: "scalar", T: 9 /* ScalarType.STRING */ },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): RecordingSessionEvent {
