@@ -361,11 +361,11 @@ export class AudioFrame extends Message<AudioFrame> {
 }
 
 /**
- * World-frame pose published by simulators or localization owners.
+ * World-frame position and Euler orientation published by simulators or localization owners.
  *
- * @generated from message menlo.edge.Pose2D
+ * @generated from message menlo.edge.Pose3D
  */
-export class Pose2D extends Message<Pose2D> {
+export class Pose3D extends Message<Pose3D> {
   /**
    * @generated from field: uint64 capture_time_ns = 1;
    */
@@ -397,17 +397,32 @@ export class Pose2D extends Message<Pose2D> {
   y = 0;
 
   /**
-   * @generated from field: float yaw_rad = 7;
+   * @generated from field: float z = 7;
+   */
+  z = 0;
+
+  /**
+   * @generated from field: float roll_rad = 8;
+   */
+  rollRad = 0;
+
+  /**
+   * @generated from field: float pitch_rad = 9;
+   */
+  pitchRad = 0;
+
+  /**
+   * @generated from field: float yaw_rad = 10;
    */
   yawRad = 0;
 
-  constructor(data?: PartialMessage<Pose2D>) {
+  constructor(data?: PartialMessage<Pose3D>) {
     super();
     proto3.util.initPartial(data, this);
   }
 
   static readonly runtime: typeof proto3 = proto3;
-  static readonly typeName = "menlo.edge.Pose2D";
+  static readonly typeName = "menlo.edge.Pose3D";
   static readonly fields: FieldList = proto3.util.newFieldList(() => [
     { no: 1, name: "capture_time_ns", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
     { no: 2, name: "capture_monotonic_ns", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
@@ -415,23 +430,26 @@ export class Pose2D extends Message<Pose2D> {
     { no: 4, name: "frame_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
     { no: 5, name: "x", kind: "scalar", T: 2 /* ScalarType.FLOAT */ },
     { no: 6, name: "y", kind: "scalar", T: 2 /* ScalarType.FLOAT */ },
-    { no: 7, name: "yaw_rad", kind: "scalar", T: 2 /* ScalarType.FLOAT */ },
+    { no: 7, name: "z", kind: "scalar", T: 2 /* ScalarType.FLOAT */ },
+    { no: 8, name: "roll_rad", kind: "scalar", T: 2 /* ScalarType.FLOAT */ },
+    { no: 9, name: "pitch_rad", kind: "scalar", T: 2 /* ScalarType.FLOAT */ },
+    { no: 10, name: "yaw_rad", kind: "scalar", T: 2 /* ScalarType.FLOAT */ },
   ]);
 
-  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): Pose2D {
-    return new Pose2D().fromBinary(bytes, options);
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): Pose3D {
+    return new Pose3D().fromBinary(bytes, options);
   }
 
-  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): Pose2D {
-    return new Pose2D().fromJson(jsonValue, options);
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): Pose3D {
+    return new Pose3D().fromJson(jsonValue, options);
   }
 
-  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): Pose2D {
-    return new Pose2D().fromJsonString(jsonString, options);
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): Pose3D {
+    return new Pose3D().fromJsonString(jsonString, options);
   }
 
-  static equals(a: Pose2D | PlainMessage<Pose2D> | undefined, b: Pose2D | PlainMessage<Pose2D> | undefined): boolean {
-    return proto3.util.equals(Pose2D, a, b);
+  static equals(a: Pose3D | PlainMessage<Pose3D> | undefined, b: Pose3D | PlainMessage<Pose3D> | undefined): boolean {
+    return proto3.util.equals(Pose3D, a, b);
   }
 }
 

@@ -58,6 +58,6 @@ export type {
   AppliedCommand,
   AudioFrame,
   ImageFrame,
-  Pose2D,
+  Pose3D,
   RecordingSessionEvent,
 } from './edge_data_pb.js';

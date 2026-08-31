@@ -94,14 +94,17 @@ class AudioFrame(_message.Message):
     data: bytes
     def __init__(self, capture_time_ns: _Optional[int] = ..., capture_monotonic_ns: _Optional[int] = ..., sequence: _Optional[int] = ..., stream_id: _Optional[str] = ..., sample_rate_hz: _Optional[int] = ..., channel_count: _Optional[int] = ..., samples_per_channel: _Optional[int] = ..., encoding: _Optional[_Union[AudioEncoding, str]] = ..., data: _Optional[bytes] = ...) -> None: ...
 
-class Pose2D(_message.Message):
-    __slots__ = ("capture_time_ns", "capture_monotonic_ns", "sequence", "frame_id", "x", "y", "yaw_rad")
+class Pose3D(_message.Message):
+    __slots__ = ("capture_time_ns", "capture_monotonic_ns", "sequence", "frame_id", "x", "y", "z", "roll_rad", "pitch_rad", "yaw_rad")
     CAPTURE_TIME_NS_FIELD_NUMBER: _ClassVar[int]
     CAPTURE_MONOTONIC_NS_FIELD_NUMBER: _ClassVar[int]
     SEQUENCE_FIELD_NUMBER: _ClassVar[int]
     FRAME_ID_FIELD_NUMBER: _ClassVar[int]
     X_FIELD_NUMBER: _ClassVar[int]
     Y_FIELD_NUMBER: _ClassVar[int]
+    Z_FIELD_NUMBER: _ClassVar[int]
+    ROLL_RAD_FIELD_NUMBER: _ClassVar[int]
+    PITCH_RAD_FIELD_NUMBER: _ClassVar[int]
     YAW_RAD_FIELD_NUMBER: _ClassVar[int]
     capture_time_ns: int
     capture_monotonic_ns: int
@@ -109,8 +112,11 @@ class Pose2D(_message.Message):
     frame_id: str
     x: float
     y: float
+    z: float
+    roll_rad: float
+    pitch_rad: float
     yaw_rad: float
-    def __init__(self, capture_time_ns: _Optional[int] = ..., capture_monotonic_ns: _Optional[int] = ..., sequence: _Optional[int] = ..., frame_id: _Optional[str] = ..., x: _Optional[float] = ..., y: _Optional[float] = ..., yaw_rad: _Optional[float] = ...) -> None: ...
+    def __init__(self, capture_time_ns: _Optional[int] = ..., capture_monotonic_ns: _Optional[int] = ..., sequence: _Optional[int] = ..., frame_id: _Optional[str] = ..., x: _Optional[float] = ..., y: _Optional[float] = ..., z: _Optional[float] = ..., roll_rad: _Optional[float] = ..., pitch_rad: _Optional[float] = ..., yaw_rad: _Optional[float] = ...) -> None: ...
 
 class RecordingSessionEvent(_message.Message):
     __slots__ = ("timestamp_ns", "monotonic_ns", "sequence", "action", "room", "participants", "reason", "recording_id", "rcs_session_id", "key_prefix")
