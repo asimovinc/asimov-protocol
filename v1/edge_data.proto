@@ -52,15 +52,18 @@ enum AudioEncoding {
   AUDIO_ENCODING_OPUS = 2;       // One complete Opus packet.
 }
 
-// World-frame pose published by simulators or localization owners.
-message Pose2D {
+// World-frame position and Euler orientation published by simulators or localization owners.
+message Pose3D {
   uint64 capture_time_ns = 1;
   uint64 capture_monotonic_ns = 2;
   uint32 sequence = 3;
   string frame_id = 4;
   float x = 5;
   float y = 6;
-  float yaw_rad = 7;
+  float z = 7;
+  float roll_rad = 8;
+  float pitch_rad = 9;
+  float yaw_rad = 10;
 }
 
 // LiveKit session boundary used by the external recorder process.
