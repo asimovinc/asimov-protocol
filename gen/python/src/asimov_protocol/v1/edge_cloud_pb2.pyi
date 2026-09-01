@@ -17,6 +17,22 @@ class FirmwareMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     FW_MODE_STAND: _ClassVar[FirmwareMode]
     FW_MODE_MOVE: _ClassVar[FirmwareMode]
 
+class RefusalReason(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    REFUSAL_UNSPECIFIED: _ClassVar[RefusalReason]
+    REFUSAL_FW_DAMPED: _ClassVar[RefusalReason]
+    REFUSAL_FAULT_DAMPED: _ClassVar[RefusalReason]
+    REFUSAL_GATE: _ClassVar[RefusalReason]
+    REFUSAL_UNSUPPORTED_SOURCE: _ClassVar[RefusalReason]
+    REFUSAL_BAD_LENGTH: _ClassVar[RefusalReason]
+    REFUSAL_EMPTY_TRAJECTORY: _ClassVar[RefusalReason]
+    REFUSAL_NON_FINITE: _ClassVar[RefusalReason]
+    REFUSAL_PARSE: _ClassVar[RefusalReason]
+    REFUSAL_UNKNOWN_COMMAND: _ClassVar[RefusalReason]
+    REFUSAL_UNKNOWN_MODE: _ClassVar[RefusalReason]
+    REFUSAL_SHUTTING_DOWN: _ClassVar[RefusalReason]
+    REFUSAL_NO_CAMERA: _ClassVar[RefusalReason]
+
 class Subsystem(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     SUBSYSTEM_FW_LINK: _ClassVar[Subsystem]
@@ -31,6 +47,19 @@ MODE_DAMP: Mode
 FW_MODE_DAMP: FirmwareMode
 FW_MODE_STAND: FirmwareMode
 FW_MODE_MOVE: FirmwareMode
+REFUSAL_UNSPECIFIED: RefusalReason
+REFUSAL_FW_DAMPED: RefusalReason
+REFUSAL_FAULT_DAMPED: RefusalReason
+REFUSAL_GATE: RefusalReason
+REFUSAL_UNSUPPORTED_SOURCE: RefusalReason
+REFUSAL_BAD_LENGTH: RefusalReason
+REFUSAL_EMPTY_TRAJECTORY: RefusalReason
+REFUSAL_NON_FINITE: RefusalReason
+REFUSAL_PARSE: RefusalReason
+REFUSAL_UNKNOWN_COMMAND: RefusalReason
+REFUSAL_UNKNOWN_MODE: RefusalReason
+REFUSAL_SHUTTING_DOWN: RefusalReason
+REFUSAL_NO_CAMERA: RefusalReason
 SUBSYSTEM_FW_LINK: Subsystem
 SUBSYSTEM_CAMERA: Subsystem
 SUBSYSTEM_MIC: Subsystem
@@ -150,18 +179,30 @@ class AppliedCommandTiming(_message.Message):
     def __init__(self, seq: _Optional[int] = ..., recv_us: _Optional[int] = ..., proc_us: _Optional[int] = ..., age_us: _Optional[int] = ...) -> None: ...
 
 class EdgeEvent(_message.Message):
-    __slots__ = ("timestamp_us", "sequence", "error", "diagnostics", "controller")
+    __slots__ = ("timestamp_us", "sequence", "error", "diagnostics", "controller", "refused")
     TIMESTAMP_US_FIELD_NUMBER: _ClassVar[int]
     SEQUENCE_FIELD_NUMBER: _ClassVar[int]
     ERROR_FIELD_NUMBER: _ClassVar[int]
     DIAGNOSTICS_FIELD_NUMBER: _ClassVar[int]
     CONTROLLER_FIELD_NUMBER: _ClassVar[int]
+    REFUSED_FIELD_NUMBER: _ClassVar[int]
     timestamp_us: int
     sequence: int
     error: EdgeError
     diagnostics: EdgeDiagnostics
     controller: ControllerEvent
-    def __init__(self, timestamp_us: _Optional[int] = ..., sequence: _Optional[int] = ..., error: _Optional[_Union[EdgeError, _Mapping]] = ..., diagnostics: _Optional[_Union[EdgeDiagnostics, _Mapping]] = ..., controller: _Optional[_Union[ControllerEvent, _Mapping]] = ...) -> None: ...
+    refused: CommandRefused
+    def __init__(self, timestamp_us: _Optional[int] = ..., sequence: _Optional[int] = ..., error: _Optional[_Union[EdgeError, _Mapping]] = ..., diagnostics: _Optional[_Union[EdgeDiagnostics, _Mapping]] = ..., controller: _Optional[_Union[ControllerEvent, _Mapping]] = ..., refused: _Optional[_Union[CommandRefused, _Mapping]] = ...) -> None: ...
+
+class CommandRefused(_message.Message):
+    __slots__ = ("command_sequence", "reason", "detail")
+    COMMAND_SEQUENCE_FIELD_NUMBER: _ClassVar[int]
+    REASON_FIELD_NUMBER: _ClassVar[int]
+    DETAIL_FIELD_NUMBER: _ClassVar[int]
+    command_sequence: int
+    reason: RefusalReason
+    detail: str
+    def __init__(self, command_sequence: _Optional[int] = ..., reason: _Optional[_Union[RefusalReason, str]] = ..., detail: _Optional[str] = ...) -> None: ...
 
 class EdgeError(_message.Message):
     __slots__ = ("subsystem", "code", "message")

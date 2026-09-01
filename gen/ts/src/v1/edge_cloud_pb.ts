@@ -53,6 +53,124 @@ proto3.util.setEnumType(FirmwareMode, "menlo.edge.FirmwareMode", [
 ]);
 
 /**
+ * Why a command was refused. Closed set: a client can match exhaustively.
+ *
+ * REFUSAL_UNSPECIFIED is deliberately the zero value so a CommandRefused built
+ * without setting `reason` is obviously wrong rather than quietly claiming the
+ * first real reason in the list.
+ *
+ * @generated from enum menlo.edge.RefusalReason
+ */
+export enum RefusalReason {
+  /**
+   * never sent; a zero here is a bug
+   *
+   * @generated from enum value: REFUSAL_UNSPECIFIED = 0;
+   */
+  REFUSAL_UNSPECIFIED = 0,
+
+  /**
+   * Safety — the robot's physical state forbids it. Retrying will not help.
+   *
+   * firmware is DAMPed
+   *
+   * @generated from enum value: REFUSAL_FW_DAMPED = 1;
+   */
+  REFUSAL_FW_DAMPED = 1,
+
+  /**
+   * firmware DAMPed ITSELF; a STAND will not clear it
+   *
+   * @generated from enum value: REFUSAL_FAULT_DAMPED = 2;
+   */
+  REFUSAL_FAULT_DAMPED = 2,
+
+  /**
+   * Authority — something else holds control, or the caller has none.
+   *
+   * RSL gate: unsigned, bad signature, or not granted
+   *
+   * @generated from enum value: REFUSAL_GATE = 3;
+   */
+  REFUSAL_GATE = 3,
+
+  /**
+   * this source may not command this robot
+   *
+   * @generated from enum value: REFUSAL_UNSUPPORTED_SOURCE = 4;
+   */
+  REFUSAL_UNSUPPORTED_SOURCE = 4,
+
+  /**
+   * Invalid — the command is malformed. Retrying it unchanged will not help.
+   *
+   * vector length is not the robot's DOF
+   *
+   * @generated from enum value: REFUSAL_BAD_LENGTH = 5;
+   */
+  REFUSAL_BAD_LENGTH = 5,
+
+  /**
+   * @generated from enum value: REFUSAL_EMPTY_TRAJECTORY = 6;
+   */
+  REFUSAL_EMPTY_TRAJECTORY = 6,
+
+  /**
+   * a NaN or infinity reached the wire
+   *
+   * @generated from enum value: REFUSAL_NON_FINITE = 7;
+   */
+  REFUSAL_NON_FINITE = 7,
+
+  /**
+   * undecodable; usually a protocol skew
+   *
+   * @generated from enum value: REFUSAL_PARSE = 8;
+   */
+  REFUSAL_PARSE = 8,
+
+  /**
+   * @generated from enum value: REFUSAL_UNKNOWN_COMMAND = 9;
+   */
+  REFUSAL_UNKNOWN_COMMAND = 9,
+
+  /**
+   * @generated from enum value: REFUSAL_UNKNOWN_MODE = 10;
+   */
+  REFUSAL_UNKNOWN_MODE = 10,
+
+  /**
+   * Transient — a passing condition. Retrying MAY work.
+   *
+   * @generated from enum value: REFUSAL_SHUTTING_DOWN = 11;
+   */
+  REFUSAL_SHUTTING_DOWN = 11,
+
+  /**
+   * Unsupported — this robot cannot do this at all.
+   *
+   * @generated from enum value: REFUSAL_NO_CAMERA = 12;
+   */
+  REFUSAL_NO_CAMERA = 12,
+}
+// Retrieve enum metadata with: proto3.getEnumType(RefusalReason)
+proto3.util.setEnumType(RefusalReason, "menlo.edge.RefusalReason", [
+  { no: 0, name: "REFUSAL_UNSPECIFIED" },
+  { no: 1, name: "REFUSAL_FW_DAMPED" },
+  { no: 2, name: "REFUSAL_FAULT_DAMPED" },
+  { no: 3, name: "REFUSAL_GATE" },
+  { no: 4, name: "REFUSAL_UNSUPPORTED_SOURCE" },
+  { no: 5, name: "REFUSAL_BAD_LENGTH" },
+  { no: 6, name: "REFUSAL_EMPTY_TRAJECTORY" },
+  { no: 7, name: "REFUSAL_NON_FINITE" },
+  { no: 8, name: "REFUSAL_PARSE" },
+  { no: 9, name: "REFUSAL_UNKNOWN_COMMAND" },
+  { no: 10, name: "REFUSAL_UNKNOWN_MODE" },
+  { no: 11, name: "REFUSAL_SHUTTING_DOWN" },
+  { no: 12, name: "REFUSAL_NO_CAMERA" },
+]);
+
+/**
  * @generated from enum menlo.edge.Subsystem
  */
 export enum Subsystem {
@@ -719,6 +837,12 @@ export class EdgeEvent extends Message<EdgeEvent> {
      */
     value: ControllerEvent;
     case: "controller";
+  } | {
+    /**
+     * @generated from field: menlo.edge.CommandRefused refused = 13;
+     */
+    value: CommandRefused;
+    case: "refused";
   } | { case: undefined; value?: undefined } = { case: undefined };
 
   constructor(data?: PartialMessage<EdgeEvent>) {
@@ -734,6 +858,7 @@ export class EdgeEvent extends Message<EdgeEvent> {
     { no: 10, name: "error", kind: "message", T: EdgeError, oneof: "event" },
     { no: 11, name: "diagnostics", kind: "message", T: EdgeDiagnostics, oneof: "event" },
     { no: 12, name: "controller", kind: "message", T: ControllerEvent, oneof: "event" },
+    { no: 13, name: "refused", kind: "message", T: CommandRefused, oneof: "event" },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): EdgeEvent {
@@ -750,6 +875,67 @@ export class EdgeEvent extends Message<EdgeEvent> {
 
   static equals(a: EdgeEvent | PlainMessage<EdgeEvent> | undefined, b: EdgeEvent | PlainMessage<EdgeEvent> | undefined): boolean {
     return proto3.util.equals(EdgeEvent, a, b);
+  }
+}
+
+/**
+ * A command the robot received and would not carry out.
+ *
+ * Without this, a refused command is indistinguishable from one that never
+ * arrived: the edge previously dropped commands with a log line and published
+ * only the ones it ALLOWED, so the reason existed solely in the edge's stderr.
+ * EdgeError is not a substitute — it reports SUBSYSTEM health ("CAMERA_OPEN_FAILED"),
+ * not the verdict on a specific command.
+ *
+ * @generated from message menlo.edge.CommandRefused
+ */
+export class CommandRefused extends Message<CommandRefused> {
+  /**
+   * echoes CloudCommand.sequence
+   *
+   * @generated from field: uint32 command_sequence = 1;
+   */
+  commandSequence = 0;
+
+  /**
+   * @generated from field: menlo.edge.RefusalReason reason = 2;
+   */
+  reason = RefusalReason.REFUSAL_UNSPECIFIED;
+
+  /**
+   * human-readable; NEVER branch on this
+   *
+   * @generated from field: string detail = 3;
+   */
+  detail = "";
+
+  constructor(data?: PartialMessage<CommandRefused>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "menlo.edge.CommandRefused";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "command_sequence", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+    { no: 2, name: "reason", kind: "enum", T: proto3.getEnumType(RefusalReason) },
+    { no: 3, name: "detail", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): CommandRefused {
+    return new CommandRefused().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): CommandRefused {
+    return new CommandRefused().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): CommandRefused {
+    return new CommandRefused().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: CommandRefused | PlainMessage<CommandRefused> | undefined, b: CommandRefused | PlainMessage<CommandRefused> | undefined): boolean {
+    return proto3.util.equals(CommandRefused, a, b);
   }
 }
 
