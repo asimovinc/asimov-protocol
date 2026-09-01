@@ -138,7 +138,52 @@ message EdgeEvent {
     EdgeError       error       = 10;
     EdgeDiagnostics diagnostics = 11;
     ControllerEvent controller  = 12;
+    CommandRefused  refused     = 13;
   }
+}
+
+// A command the robot received and would not carry out.
+//
+// Without this, a refused command is indistinguishable from one that never
+// arrived: the edge previously dropped commands with a log line and published
+// only the ones it ALLOWED, so the reason existed solely in the edge's stderr.
+// EdgeError is not a substitute — it reports SUBSYSTEM health ("CAMERA_OPEN_FAILED"),
+// not the verdict on a specific command.
+message CommandRefused {
+  uint32        command_sequence = 1;  // echoes CloudCommand.sequence
+  RefusalReason reason           = 2;
+  string        detail           = 3;  // human-readable; NEVER branch on this
+}
+
+// Why a command was refused. Closed set: a client can match exhaustively.
+//
+// REFUSAL_UNSPECIFIED is deliberately the zero value so a CommandRefused built
+// without setting `reason` is obviously wrong rather than quietly claiming the
+// first real reason in the list.
+enum RefusalReason {
+  REFUSAL_UNSPECIFIED        = 0;   // never sent; a zero here is a bug
+
+  // Safety — the robot's physical state forbids it. Retrying will not help.
+  REFUSAL_FW_DAMPED          = 1;   // firmware is DAMPed
+  REFUSAL_FAULT_DAMPED       = 2;   // firmware DAMPed ITSELF; a STAND will not clear it
+
+  // Authority — something else holds control, or the caller has none.
+  REFUSAL_GATE               = 3;   // RSL gate: unsigned, bad signature, or not granted
+  REFUSAL_UNSUPPORTED_SOURCE = 4;   // this source may not command this robot
+
+  // Invalid — the command is malformed. Retrying it unchanged will not help.
+  REFUSAL_BAD_LENGTH         = 5;   // vector length is not the robot's DOF
+  REFUSAL_EMPTY_TRAJECTORY   = 6;
+  REFUSAL_NON_FINITE         = 7;   // a NaN or infinity reached the wire
+  REFUSAL_PARSE              = 8;   // undecodable; usually a protocol skew
+  REFUSAL_UNKNOWN_COMMAND    = 9;
+  REFUSAL_UNKNOWN_MODE       = 10;
+
+  // Transient — a passing condition. Retrying MAY work.
+  REFUSAL_SHUTTING_DOWN      = 11;
+
+  // Unsupported — this robot cannot do this at all.
+  REFUSAL_NO_CAMERA          = 12;
 }
 
 message EdgeError {
