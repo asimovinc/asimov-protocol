@@ -173,42 +173,39 @@ export class RobotState extends Message<RobotState> {
   errorFlags = 0;
 
   /**
-   * Echoes the last DECODED command sequence. Set before
+   * Echoes the last DECODED command sequence. Set before finiteness checks, the
+   * mode gate and the fault latch, so it means "received", not "applied" —
+   * see fields 15-18 for verdicts.
    *
    * @generated from field: uint32 last_cmd_sequence = 14;
    */
   lastCmdSequence = 0;
 
   /**
-   * ── Command verdicts from the firmware itself (additive; fields 15-18) ──
-   * Only the firmware knows these; the edge forwards them to clients as
-   * CommandRefused/CommandApplied (menlo.edge) and uses mode_override to
-   * stop re-asserting a mode the firmware will not take.
-   *
-   * sequence of the command the policy thread actually
+   * Sequence of the command the policy thread actually executed most recently
+   * (0 = none yet).
    *
    * @generated from field: uint32 last_applied_cmd_sequence = 15;
    */
   lastAppliedCmdSequence = 0;
 
   /**
-   * executed most recently (0 = none yet)
-   *
-   * most recent command NOT applied as sent (0 = none)
+   * Most recent command NOT applied as sent (0 = none).
    *
    * @generated from field: uint32 last_refused_cmd_sequence = 16;
    */
   lastRefusedCmdSequence = 0;
 
   /**
-   * why field 16 was refused; CMD_REFUSAL_NONE when 16 is 0
+   * Why field 16 was refused; CMD_REFUSAL_NONE when field 16 is 0.
    *
    * @generated from field: asimov.io.CommandRefusal last_refusal_reason = 17;
    */
   lastRefusalReason = CommandRefusal.CMD_REFUSAL_NONE;
 
   /**
-   * bitmask, every frame: why current_mode differs from
+   * Bitmask, sent every frame: why current_mode differs from the requested
+   * mode. Bit meanings are documented at the ModeOverride comment below.
    *
    * @generated from field: uint32 mode_override = 18;
    */

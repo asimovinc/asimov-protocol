@@ -194,17 +194,16 @@ export enum RefusalReason {
 
   /**
    * Authority — something else holds control, or the caller has none.
-   *
-   * RSL gate rejected it; the gate's own token (REPLAY, EXPIRED,
+   * RSL gate rejected it; the gate's own token (REPLAY, EXPIRED, BAD_SIG,
+   * CAPABILITY_NOT_GRANTED, ...) travels in CommandRefused.sub_reason.
    *
    * @generated from enum value: REFUSAL_GATE = 3;
    */
   REFUSAL_GATE = 3,
 
   /**
-   * BAD_SIG, CAPABILITY_NOT_GRANTED, ...) travels in sub_reason
-   *
-   * this source may not command this robot (reserved: edge main
+   * This source may not command this robot. Reserved: edge main does not produce
+   * it today (every connector has an arbiter priority).
    *
    * @generated from enum value: REFUSAL_UNSUPPORTED_SOURCE = 4;
    */
@@ -257,54 +256,47 @@ export enum RefusalReason {
 
   /**
    * Unsupported — this robot cannot do this at all.
-   *
-   * reserved for a camera command; no CloudCommand/RobotCommand
+   * Reserved for a camera command; no CloudCommand/RobotCommand carries one today,
+   * so the edge does not produce it.
    *
    * @generated from enum value: REFUSAL_NO_CAMERA = 12;
    */
   REFUSAL_NO_CAMERA = 12,
 
   /**
-   * Added after auditing asimov-edge main (fbb581b): drops the edge performs
-   * today that had no name in this enum.
-   *
-   * Authority: another controller holds the body (arbiter
+   * Authority: another controller holds the body (arbiter "not_active");
+   * CommandRefused.current_controller says who.
    *
    * @generated from enum value: REFUSAL_NOT_ACTIVE_SOURCE = 13;
    */
   REFUSAL_NOT_ACTIVE_SOURCE = 13,
 
   /**
-   * "not_active"); current_controller says who
-   *
-   * Authority: sender has no live presence/lease on the edge
+   * Authority: the sender has no live presence or lease on the edge (arbiter
+   * "disconnected", e.g. its UDP lease expired).
    *
    * @generated from enum value: REFUSAL_DISCONNECTED_SOURCE = 14;
    */
   REFUSAL_DISCONNECTED_SOURCE = 14,
 
   /**
-   * (arbiter "disconnected", e.g. UDP lease expired)
-   *
-   * Transient: inner timestamp outside the freshness window
+   * Transient: inner timestamp outside the freshness window (more than 5 s old or
+   * 2 s ahead). Resend with a fresh clock.
    *
    * @generated from enum value: REFUSAL_STALE = 15;
    */
   REFUSAL_STALE = 15,
 
   /**
-   * (>5 s old or >2 s ahead); resend with a fresh clock
-   *
-   * Safety: STAND vetoed because the firmware fault-DAMPed
+   * Safety: STAND vetoed because the firmware fault-DAMPed itself. Finer than
+   * FAULT_DAMPED: the refused request was the STAND.
    *
    * @generated from enum value: REFUSAL_STAND_SUPPRESSED = 16;
    */
   REFUSAL_STAND_SUPPRESSED = 16,
 
   /**
-   * itself (finer than FAULT_DAMPED: the request was STAND)
-   *
-   * Transient: relay or edge shed it (queue full, rate/size cap)
+   * Transient: the relay or the edge shed it (queue full, rate or size cap).
    *
    * @generated from enum value: REFUSAL_RATE_LIMITED = 17;
    */
@@ -1133,7 +1125,8 @@ export class CommandRefused extends Message<CommandRefused> {
   recvUs = protoInt64.zero;
 
   /**
-   * finer token from the refusing layer, e.g. RSL "REPLAY",
+   * Finer token from the refusing layer, e.g. the RSL gate's "REPLAY", "EXPIRED",
+   * "CAPABILITY_NOT_GRANTED". Diagnostic only; never branch on it.
    *
    * @generated from field: string sub_reason = 11;
    */
