@@ -53,6 +53,113 @@ proto3.util.setEnumType(FirmwareMode, "menlo.edge.FirmwareMode", [
 ]);
 
 /**
+ * Which connector a command came through. Mirrors asimov-edge ControlSource.
+ *
+ * @generated from enum menlo.edge.ControlSourceKind
+ */
+export enum ControlSourceKind {
+  /**
+   * never sent; a zero here is a bug
+   *
+   * @generated from enum value: SOURCE_UNSPECIFIED = 0;
+   */
+  SOURCE_UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: SOURCE_CLOUD = 1;
+   */
+  SOURCE_CLOUD = 1,
+
+  /**
+   * @generated from enum value: SOURCE_BLE = 2;
+   */
+  SOURCE_BLE = 2,
+
+  /**
+   * @generated from enum value: SOURCE_UDP = 3;
+   */
+  SOURCE_UDP = 3,
+
+  /**
+   * @generated from enum value: SOURCE_RF = 4;
+   */
+  SOURCE_RF = 4,
+
+  /**
+   * @generated from enum value: SOURCE_MANAGER = 5;
+   */
+  SOURCE_MANAGER = 5,
+}
+// Retrieve enum metadata with: proto3.getEnumType(ControlSourceKind)
+proto3.util.setEnumType(ControlSourceKind, "menlo.edge.ControlSourceKind", [
+  { no: 0, name: "SOURCE_UNSPECIFIED" },
+  { no: 1, name: "SOURCE_CLOUD" },
+  { no: 2, name: "SOURCE_BLE" },
+  { no: 3, name: "SOURCE_UDP" },
+  { no: 4, name: "SOURCE_RF" },
+  { no: 5, name: "SOURCE_MANAGER" },
+]);
+
+/**
+ * Coarse class of a refusal, decided by the edge so every client acts the same
+ * way without each re-deriving a table from RefusalReason.
+ *
+ * @generated from enum menlo.edge.RefusalFamily
+ */
+export enum RefusalFamily {
+  /**
+   * never sent; a zero here is a bug
+   *
+   * @generated from enum value: FAMILY_UNSPECIFIED = 0;
+   */
+  FAMILY_UNSPECIFIED = 0,
+
+  /**
+   * robot state forbids it; retry after the state changes
+   *
+   * @generated from enum value: FAMILY_SAFETY = 1;
+   */
+  FAMILY_SAFETY = 1,
+
+  /**
+   * someone else holds control, or the caller is not granted
+   *
+   * @generated from enum value: FAMILY_AUTHORITY = 2;
+   */
+  FAMILY_AUTHORITY = 2,
+
+  /**
+   * malformed; retrying unchanged will not help
+   *
+   * @generated from enum value: FAMILY_INVALID = 3;
+   */
+  FAMILY_INVALID = 3,
+
+  /**
+   * may succeed on retry
+   *
+   * @generated from enum value: FAMILY_TRANSIENT = 4;
+   */
+  FAMILY_TRANSIENT = 4,
+
+  /**
+   * this robot cannot do this at all
+   *
+   * @generated from enum value: FAMILY_UNSUPPORTED = 5;
+   */
+  FAMILY_UNSUPPORTED = 5,
+}
+// Retrieve enum metadata with: proto3.getEnumType(RefusalFamily)
+proto3.util.setEnumType(RefusalFamily, "menlo.edge.RefusalFamily", [
+  { no: 0, name: "FAMILY_UNSPECIFIED" },
+  { no: 1, name: "FAMILY_SAFETY" },
+  { no: 2, name: "FAMILY_AUTHORITY" },
+  { no: 3, name: "FAMILY_INVALID" },
+  { no: 4, name: "FAMILY_TRANSIENT" },
+  { no: 5, name: "FAMILY_UNSUPPORTED" },
+]);
+
+/**
  * Why a command was refused. Closed set: a client can match exhaustively.
  *
  * REFUSAL_UNSPECIFIED is deliberately the zero value so a CommandRefused built
@@ -88,14 +195,16 @@ export enum RefusalReason {
   /**
    * Authority — something else holds control, or the caller has none.
    *
-   * RSL gate: unsigned, bad signature, or not granted
+   * RSL gate rejected it; the gate's own token (REPLAY, EXPIRED,
    *
    * @generated from enum value: REFUSAL_GATE = 3;
    */
   REFUSAL_GATE = 3,
 
   /**
-   * this source may not command this robot
+   * BAD_SIG, CAPABILITY_NOT_GRANTED, ...) travels in sub_reason
+   *
+   * this source may not command this robot (reserved: edge main
    *
    * @generated from enum value: REFUSAL_UNSUPPORTED_SOURCE = 4;
    */
@@ -149,9 +258,57 @@ export enum RefusalReason {
   /**
    * Unsupported — this robot cannot do this at all.
    *
+   * reserved for a camera command; no CloudCommand/RobotCommand
+   *
    * @generated from enum value: REFUSAL_NO_CAMERA = 12;
    */
   REFUSAL_NO_CAMERA = 12,
+
+  /**
+   * Added after auditing asimov-edge main (fbb581b): drops the edge performs
+   * today that had no name in this enum.
+   *
+   * Authority: another controller holds the body (arbiter
+   *
+   * @generated from enum value: REFUSAL_NOT_ACTIVE_SOURCE = 13;
+   */
+  REFUSAL_NOT_ACTIVE_SOURCE = 13,
+
+  /**
+   * "not_active"); current_controller says who
+   *
+   * Authority: sender has no live presence/lease on the edge
+   *
+   * @generated from enum value: REFUSAL_DISCONNECTED_SOURCE = 14;
+   */
+  REFUSAL_DISCONNECTED_SOURCE = 14,
+
+  /**
+   * (arbiter "disconnected", e.g. UDP lease expired)
+   *
+   * Transient: inner timestamp outside the freshness window
+   *
+   * @generated from enum value: REFUSAL_STALE = 15;
+   */
+  REFUSAL_STALE = 15,
+
+  /**
+   * (>5 s old or >2 s ahead); resend with a fresh clock
+   *
+   * Safety: STAND vetoed because the firmware fault-DAMPed
+   *
+   * @generated from enum value: REFUSAL_STAND_SUPPRESSED = 16;
+   */
+  REFUSAL_STAND_SUPPRESSED = 16,
+
+  /**
+   * itself (finer than FAULT_DAMPED: the request was STAND)
+   *
+   * Transient: relay or edge shed it (queue full, rate/size cap)
+   *
+   * @generated from enum value: REFUSAL_RATE_LIMITED = 17;
+   */
+  REFUSAL_RATE_LIMITED = 17,
 }
 // Retrieve enum metadata with: proto3.getEnumType(RefusalReason)
 proto3.util.setEnumType(RefusalReason, "menlo.edge.RefusalReason", [
@@ -168,6 +325,11 @@ proto3.util.setEnumType(RefusalReason, "menlo.edge.RefusalReason", [
   { no: 10, name: "REFUSAL_UNKNOWN_MODE" },
   { no: 11, name: "REFUSAL_SHUTTING_DOWN" },
   { no: 12, name: "REFUSAL_NO_CAMERA" },
+  { no: 13, name: "REFUSAL_NOT_ACTIVE_SOURCE" },
+  { no: 14, name: "REFUSAL_DISCONNECTED_SOURCE" },
+  { no: 15, name: "REFUSAL_STALE" },
+  { no: 16, name: "REFUSAL_STAND_SUPPRESSED" },
+  { no: 17, name: "REFUSAL_RATE_LIMITED" },
 ]);
 
 /**
@@ -843,6 +1005,12 @@ export class EdgeEvent extends Message<EdgeEvent> {
      */
     value: CommandRefused;
     case: "refused";
+  } | {
+    /**
+     * @generated from field: menlo.edge.CommandApplied applied = 14;
+     */
+    value: CommandApplied;
+    case: "applied";
   } | { case: undefined; value?: undefined } = { case: undefined };
 
   constructor(data?: PartialMessage<EdgeEvent>) {
@@ -859,6 +1027,7 @@ export class EdgeEvent extends Message<EdgeEvent> {
     { no: 11, name: "diagnostics", kind: "message", T: EdgeDiagnostics, oneof: "event" },
     { no: 12, name: "controller", kind: "message", T: ControllerEvent, oneof: "event" },
     { no: 13, name: "refused", kind: "message", T: CommandRefused, oneof: "event" },
+    { no: 14, name: "applied", kind: "message", T: CommandApplied, oneof: "event" },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): EdgeEvent {
@@ -887,11 +1056,16 @@ export class EdgeEvent extends Message<EdgeEvent> {
  * EdgeError is not a substitute — it reports SUBSYSTEM health ("CAMERA_OPEN_FAILED"),
  * not the verdict on a specific command.
  *
+ * A verdict is emitted for EVERY command the edge drops or alters, on the lane the
+ * command arrived on, AFTER the arbiter and safety layer have ruled (never before —
+ * see CommandApplied). Sequences are per source and per signer, so `source` and
+ * `issuer` are what make `command_sequence` unambiguous on a broadcast channel.
+ *
  * @generated from message menlo.edge.CommandRefused
  */
 export class CommandRefused extends Message<CommandRefused> {
   /**
-   * echoes CloudCommand.sequence
+   * CloudCommand.sequence (cloud) or RobotCommand.sequence (UDP)
    *
    * @generated from field: uint32 command_sequence = 1;
    */
@@ -909,6 +1083,62 @@ export class CommandRefused extends Message<CommandRefused> {
    */
   detail = "";
 
+  /**
+   * lane the refused command arrived on
+   *
+   * @generated from field: menlo.edge.ControlSourceKind source = 4;
+   */
+  source = ControlSourceKind.SOURCE_UNSPECIFIED;
+
+  /**
+   * RSL issuer key id / LiveKit identity; "" when unknown
+   *
+   * @generated from field: string issuer = 5;
+   */
+  issuer = "";
+
+  /**
+   * authoritative classification — clients must not re-derive it
+   *
+   * @generated from field: menlo.edge.RefusalFamily family = 6;
+   */
+  family = RefusalFamily.FAMILY_UNSPECIFIED;
+
+  /**
+   * true only for FAMILY_TRANSIENT; explicit for thin clients
+   *
+   * @generated from field: bool retryable = 7;
+   */
+  retryable = false;
+
+  /**
+   * who holds control at verdict time (arbiter active source)
+   *
+   * @generated from field: menlo.edge.ControlSourceKind current_controller = 8;
+   */
+  currentController = ControlSourceKind.SOURCE_UNSPECIFIED;
+
+  /**
+   * firmware mode at verdict time (lets a UI say "press STAND")
+   *
+   * @generated from field: menlo.edge.FirmwareMode fw_mode = 9;
+   */
+  fwMode = FirmwareMode.FW_MODE_DAMP;
+
+  /**
+   * edge receipt, wall-clock (same clock as AppliedCommandTiming)
+   *
+   * @generated from field: uint64 recv_us = 10;
+   */
+  recvUs = protoInt64.zero;
+
+  /**
+   * finer token from the refusing layer, e.g. RSL "REPLAY",
+   *
+   * @generated from field: string sub_reason = 11;
+   */
+  subReason = "";
+
   constructor(data?: PartialMessage<CommandRefused>) {
     super();
     proto3.util.initPartial(data, this);
@@ -920,6 +1150,14 @@ export class CommandRefused extends Message<CommandRefused> {
     { no: 1, name: "command_sequence", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
     { no: 2, name: "reason", kind: "enum", T: proto3.getEnumType(RefusalReason) },
     { no: 3, name: "detail", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "source", kind: "enum", T: proto3.getEnumType(ControlSourceKind) },
+    { no: 5, name: "issuer", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 6, name: "family", kind: "enum", T: proto3.getEnumType(RefusalFamily) },
+    { no: 7, name: "retryable", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
+    { no: 8, name: "current_controller", kind: "enum", T: proto3.getEnumType(ControlSourceKind) },
+    { no: 9, name: "fw_mode", kind: "enum", T: proto3.getEnumType(FirmwareMode) },
+    { no: 10, name: "recv_us", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
+    { no: 11, name: "sub_reason", kind: "scalar", T: 9 /* ScalarType.STRING */ },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): CommandRefused {
@@ -936,6 +1174,79 @@ export class CommandRefused extends Message<CommandRefused> {
 
   static equals(a: CommandRefused | PlainMessage<CommandRefused> | undefined, b: CommandRefused | PlainMessage<CommandRefused> | undefined): boolean {
     return proto3.util.equals(CommandRefused, a, b);
+  }
+}
+
+/**
+ * A command the edge admitted and forwarded to firmware. Emitted from the arbiter's
+ * applied-command path, i.e. AFTER the safety layer said yes — never from the
+ * transport on receipt. Velocity receipts may be rate-limited (they stream at
+ * 10-50 Hz); mode and trajectory receipts are one-for-one.
+ *
+ * Absence of a receipt is NOT a refusal: UDP and LiveKit can drop it. A client
+ * treats "no verdict" as Unknown and reads effect from telemetry.
+ *
+ * @generated from message menlo.edge.CommandApplied
+ */
+export class CommandApplied extends Message<CommandApplied> {
+  /**
+   * @generated from field: uint32 command_sequence = 1;
+   */
+  commandSequence = 0;
+
+  /**
+   * @generated from field: menlo.edge.ControlSourceKind source = 2;
+   */
+  source = ControlSourceKind.SOURCE_UNSPECIFIED;
+
+  /**
+   * @generated from field: string issuer = 3;
+   */
+  issuer = "";
+
+  /**
+   * edge receipt, wall-clock
+   *
+   * @generated from field: uint64 recv_us = 4;
+   */
+  recvUs = protoInt64.zero;
+
+  /**
+   * receipt → forwarded to firmware
+   *
+   * @generated from field: uint32 proc_us = 5;
+   */
+  procUs = 0;
+
+  constructor(data?: PartialMessage<CommandApplied>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "menlo.edge.CommandApplied";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "command_sequence", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+    { no: 2, name: "source", kind: "enum", T: proto3.getEnumType(ControlSourceKind) },
+    { no: 3, name: "issuer", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "recv_us", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
+    { no: 5, name: "proc_us", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): CommandApplied {
+    return new CommandApplied().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): CommandApplied {
+    return new CommandApplied().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): CommandApplied {
+    return new CommandApplied().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: CommandApplied | PlainMessage<CommandApplied> | undefined, b: CommandApplied | PlainMessage<CommandApplied> | undefined): boolean {
+    return proto3.util.equals(CommandApplied, a, b);
   }
 }
 
