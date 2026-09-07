@@ -30,20 +30,26 @@ message RobotState {
 
     // Status
     uint32 error_flags = 13;
-    uint32 last_cmd_sequence = 14;  // Echoes the last DECODED command sequence. Set before
-                                    // finiteness checks, the mode gate and the fault latch, so
-                                    // it means "received", not "applied" — see fields 15-18.
+    // Echoes the last DECODED command sequence. Set before finiteness checks, the
+    // mode gate and the fault latch, so it means "received", not "applied" —
+    // see fields 15-18 for verdicts.
+    uint32 last_cmd_sequence = 14;
 
     // ── Command verdicts from the firmware itself (additive; fields 15-18) ──
     // Only the firmware knows these; the edge forwards them to clients as
     // CommandRefused/CommandApplied (menlo.edge) and uses mode_override to
     // stop re-asserting a mode the firmware will not take.
-    uint32 last_applied_cmd_sequence = 15;  // sequence of the command the policy thread actually
-                                            // executed most recently (0 = none yet)
-    uint32 last_refused_cmd_sequence = 16;  // most recent command NOT applied as sent (0 = none)
-    CommandRefusal last_refusal_reason = 17; // why field 16 was refused; CMD_REFUSAL_NONE when 16 is 0
-    uint32 mode_override = 18;              // bitmask, every frame: why current_mode differs from
-                                            // the requested mode. See ModeOverride bits below.
+
+    // Sequence of the command the policy thread actually executed most recently
+    // (0 = none yet).
+    uint32 last_applied_cmd_sequence = 15;
+    // Most recent command NOT applied as sent (0 = none).
+    uint32 last_refused_cmd_sequence = 16;
+    // Why field 16 was refused; CMD_REFUSAL_NONE when field 16 is 0.
+    CommandRefusal last_refusal_reason = 17;
+    // Bitmask, sent every frame: why current_mode differs from the requested
+    // mode. Bit meanings are documented at the ModeOverride comment below.
+    uint32 mode_override = 18;
 
     // Diagnostics (optional, sent periodically)
     repeated Alert active_alerts = 20    [(nanopb).max_count = 48];  // Currently active alerts
