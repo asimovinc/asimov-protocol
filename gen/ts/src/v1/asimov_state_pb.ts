@@ -9,89 +9,6 @@ import { ControlMode } from "./asimov_common_pb";
 import { Alert, CanMetrics, OnnxMetrics, ThreadMetrics } from "./asimov_diagnostics_pb";
 
 /**
- * Why the firmware refused or altered a command (RobotState.last_refusal_reason).
- * C enum values must be globally unique (nanopb), hence the CMD_REFUSAL_ prefix.
- *
- * @generated from enum asimov.io.CommandRefusal
- */
-export enum CommandRefusal {
-  /**
-   * no refusal recorded
-   *
-   * @generated from enum value: CMD_REFUSAL_NONE = 0;
-   */
-  CMD_REFUSAL_NONE = 0,
-
-  /**
-   * RobotCommand.protocol_version not accepted
-   *
-   * @generated from enum value: CMD_REFUSAL_VERSION_MISMATCH = 1;
-   */
-  CMD_REFUSAL_VERSION_MISMATCH = 1,
-
-  /**
-   * NaN/Inf in velocity or trajectory (dropped)
-   *
-   * @generated from enum value: CMD_REFUSAL_NON_FINITE = 2;
-   */
-  CMD_REFUSAL_NON_FINITE = 2,
-
-  /**
-   * e.g. POLICY on a profile without a policy
-   *
-   * @generated from enum value: CMD_REFUSAL_UNSUPPORTED_ON_ROBOT = 3;
-   */
-  CMD_REFUSAL_UNSUPPORTED_ON_ROBOT = 3,
-
-  /**
-   * mode/command_control out of range (coerced)
-   *
-   * @generated from enum value: CMD_REFUSAL_INVALID_ENUM = 4;
-   */
-  CMD_REFUSAL_INVALID_ENUM = 4,
-
-  /**
-   * trajectory shorter than motor_count
-   *
-   * @generated from enum value: CMD_REFUSAL_DOF_MISMATCH = 5;
-   */
-  CMD_REFUSAL_DOF_MISMATCH = 5,
-
-  /**
-   * overwritten in the single-slot mailbox before it ran
-   *
-   * @generated from enum value: CMD_REFUSAL_SUPERSEDED = 6;
-   */
-  CMD_REFUSAL_SUPERSEDED = 6,
-
-  /**
-   * EOL payload outside EOL mode (or vice versa)
-   *
-   * @generated from enum value: CMD_REFUSAL_EOL_ONLY = 7;
-   */
-  CMD_REFUSAL_EOL_ONLY = 7,
-
-  /**
-   * STAND/MOVE forced to DAMP by the fault latch
-   *
-   * @generated from enum value: CMD_REFUSAL_FAULT_LATCHED = 8;
-   */
-  CMD_REFUSAL_FAULT_LATCHED = 8,
-}
-// Retrieve enum metadata with: proto3.getEnumType(CommandRefusal)
-proto3.util.setEnumType(CommandRefusal, "asimov.io.CommandRefusal", [
-  { no: 0, name: "CMD_REFUSAL_NONE" },
-  { no: 1, name: "CMD_REFUSAL_VERSION_MISMATCH" },
-  { no: 2, name: "CMD_REFUSAL_NON_FINITE" },
-  { no: 3, name: "CMD_REFUSAL_UNSUPPORTED_ON_ROBOT" },
-  { no: 4, name: "CMD_REFUSAL_INVALID_ENUM" },
-  { no: 5, name: "CMD_REFUSAL_DOF_MISMATCH" },
-  { no: 6, name: "CMD_REFUSAL_SUPERSEDED" },
-  { no: 7, name: "CMD_REFUSAL_EOL_ONLY" },
-  { no: 8, name: "CMD_REFUSAL_FAULT_LATCHED" },
-]);
-
-/**
  * @generated from message asimov.io.RobotState
  */
 export class RobotState extends Message<RobotState> {
@@ -173,43 +90,11 @@ export class RobotState extends Message<RobotState> {
   errorFlags = 0;
 
   /**
-   * Echoes the last DECODED command sequence. Set before finiteness checks, the
-   * mode gate and the fault latch, so it means "received", not "applied" —
-   * see fields 15-18 for verdicts.
+   * Echoes last received command sequence
    *
    * @generated from field: uint32 last_cmd_sequence = 14;
    */
   lastCmdSequence = 0;
-
-  /**
-   * Sequence of the command the policy thread actually executed most recently
-   * (0 = none yet).
-   *
-   * @generated from field: uint32 last_applied_cmd_sequence = 15;
-   */
-  lastAppliedCmdSequence = 0;
-
-  /**
-   * Most recent command NOT applied as sent (0 = none).
-   *
-   * @generated from field: uint32 last_refused_cmd_sequence = 16;
-   */
-  lastRefusedCmdSequence = 0;
-
-  /**
-   * Why field 16 was refused; CMD_REFUSAL_NONE when field 16 is 0.
-   *
-   * @generated from field: asimov.io.CommandRefusal last_refusal_reason = 17;
-   */
-  lastRefusalReason = CommandRefusal.CMD_REFUSAL_NONE;
-
-  /**
-   * Bitmask, sent every frame: why current_mode differs from the requested
-   * mode. Bit meanings are documented at the ModeOverride comment below.
-   *
-   * @generated from field: uint32 mode_override = 18;
-   */
-  modeOverride = 0;
 
   /**
    * Diagnostics (optional, sent periodically)
@@ -297,10 +182,6 @@ export class RobotState extends Message<RobotState> {
     { no: 12, name: "base_quat", kind: "scalar", T: 2 /* ScalarType.FLOAT */, repeated: true },
     { no: 13, name: "error_flags", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
     { no: 14, name: "last_cmd_sequence", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
-    { no: 15, name: "last_applied_cmd_sequence", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
-    { no: 16, name: "last_refused_cmd_sequence", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
-    { no: 17, name: "last_refusal_reason", kind: "enum", T: proto3.getEnumType(CommandRefusal) },
-    { no: 18, name: "mode_override", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
     { no: 20, name: "active_alerts", kind: "message", T: Alert, repeated: true },
     { no: 21, name: "policy_timing", kind: "message", T: ThreadMetrics },
     { no: 22, name: "onnx_metrics", kind: "message", T: OnnxMetrics },
