@@ -2,14 +2,36 @@ from . import asimov_common_pb2 as _asimov_common_pb2
 from . import asimov_diagnostics_pb2 as _asimov_diagnostics_pb2
 from . import nanopb_pb2 as _nanopb_pb2
 from google.protobuf.internal import containers as _containers
+from google.protobuf.internal import enum_type_wrapper as _enum_type_wrapper
 from google.protobuf import descriptor as _descriptor
 from google.protobuf import message as _message
 from typing import ClassVar as _ClassVar, Iterable as _Iterable, Mapping as _Mapping, Optional as _Optional, Union as _Union
 
 DESCRIPTOR: _descriptor.FileDescriptor
 
+class CommandRefusal(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    CMD_REFUSAL_NONE: _ClassVar[CommandRefusal]
+    CMD_REFUSAL_VERSION_MISMATCH: _ClassVar[CommandRefusal]
+    CMD_REFUSAL_NON_FINITE: _ClassVar[CommandRefusal]
+    CMD_REFUSAL_UNSUPPORTED_ON_ROBOT: _ClassVar[CommandRefusal]
+    CMD_REFUSAL_INVALID_ENUM: _ClassVar[CommandRefusal]
+    CMD_REFUSAL_DOF_MISMATCH: _ClassVar[CommandRefusal]
+    CMD_REFUSAL_SUPERSEDED: _ClassVar[CommandRefusal]
+    CMD_REFUSAL_EOL_ONLY: _ClassVar[CommandRefusal]
+    CMD_REFUSAL_FAULT_LATCHED: _ClassVar[CommandRefusal]
+CMD_REFUSAL_NONE: CommandRefusal
+CMD_REFUSAL_VERSION_MISMATCH: CommandRefusal
+CMD_REFUSAL_NON_FINITE: CommandRefusal
+CMD_REFUSAL_UNSUPPORTED_ON_ROBOT: CommandRefusal
+CMD_REFUSAL_INVALID_ENUM: CommandRefusal
+CMD_REFUSAL_DOF_MISMATCH: CommandRefusal
+CMD_REFUSAL_SUPERSEDED: CommandRefusal
+CMD_REFUSAL_EOL_ONLY: CommandRefusal
+CMD_REFUSAL_FAULT_LATCHED: CommandRefusal
+
 class RobotState(_message.Message):
-    __slots__ = ("timestamp_us", "sequence", "current_mode", "joint_pos", "joint_vel", "joint_current", "joint_temp", "base_ang_vel", "projected_gravity", "base_quat", "error_flags", "last_cmd_sequence", "active_alerts", "policy_timing", "onnx_metrics", "can_health", "protocol_version", "eol_mode", "eol_status", "eol_complete", "battery")
+    __slots__ = ("timestamp_us", "sequence", "current_mode", "joint_pos", "joint_vel", "joint_current", "joint_temp", "base_ang_vel", "projected_gravity", "base_quat", "error_flags", "last_cmd_sequence", "last_applied_cmd_sequence", "last_refused_cmd_sequence", "last_refusal_reason", "mode_override", "active_alerts", "policy_timing", "onnx_metrics", "can_health", "protocol_version", "eol_mode", "eol_status", "eol_complete", "battery")
     TIMESTAMP_US_FIELD_NUMBER: _ClassVar[int]
     SEQUENCE_FIELD_NUMBER: _ClassVar[int]
     CURRENT_MODE_FIELD_NUMBER: _ClassVar[int]
@@ -22,6 +44,10 @@ class RobotState(_message.Message):
     BASE_QUAT_FIELD_NUMBER: _ClassVar[int]
     ERROR_FLAGS_FIELD_NUMBER: _ClassVar[int]
     LAST_CMD_SEQUENCE_FIELD_NUMBER: _ClassVar[int]
+    LAST_APPLIED_CMD_SEQUENCE_FIELD_NUMBER: _ClassVar[int]
+    LAST_REFUSED_CMD_SEQUENCE_FIELD_NUMBER: _ClassVar[int]
+    LAST_REFUSAL_REASON_FIELD_NUMBER: _ClassVar[int]
+    MODE_OVERRIDE_FIELD_NUMBER: _ClassVar[int]
     ACTIVE_ALERTS_FIELD_NUMBER: _ClassVar[int]
     POLICY_TIMING_FIELD_NUMBER: _ClassVar[int]
     ONNX_METRICS_FIELD_NUMBER: _ClassVar[int]
@@ -43,6 +69,10 @@ class RobotState(_message.Message):
     base_quat: _containers.RepeatedScalarFieldContainer[float]
     error_flags: int
     last_cmd_sequence: int
+    last_applied_cmd_sequence: int
+    last_refused_cmd_sequence: int
+    last_refusal_reason: CommandRefusal
+    mode_override: int
     active_alerts: _containers.RepeatedCompositeFieldContainer[_asimov_diagnostics_pb2.Alert]
     policy_timing: _asimov_diagnostics_pb2.ThreadMetrics
     onnx_metrics: _asimov_diagnostics_pb2.OnnxMetrics
@@ -52,7 +82,7 @@ class RobotState(_message.Message):
     eol_status: EolMotorStatus
     eol_complete: bool
     battery: BatteryState
-    def __init__(self, timestamp_us: _Optional[int] = ..., sequence: _Optional[int] = ..., current_mode: _Optional[_Union[_asimov_common_pb2.ControlMode, str]] = ..., joint_pos: _Optional[_Iterable[float]] = ..., joint_vel: _Optional[_Iterable[float]] = ..., joint_current: _Optional[_Iterable[float]] = ..., joint_temp: _Optional[_Iterable[float]] = ..., base_ang_vel: _Optional[_Iterable[float]] = ..., projected_gravity: _Optional[_Iterable[float]] = ..., base_quat: _Optional[_Iterable[float]] = ..., error_flags: _Optional[int] = ..., last_cmd_sequence: _Optional[int] = ..., active_alerts: _Optional[_Iterable[_Union[_asimov_diagnostics_pb2.Alert, _Mapping]]] = ..., policy_timing: _Optional[_Union[_asimov_diagnostics_pb2.ThreadMetrics, _Mapping]] = ..., onnx_metrics: _Optional[_Union[_asimov_diagnostics_pb2.OnnxMetrics, _Mapping]] = ..., can_health: _Optional[_Iterable[_Union[_asimov_diagnostics_pb2.CanMetrics, _Mapping]]] = ..., protocol_version: _Optional[int] = ..., eol_mode: bool = ..., eol_status: _Optional[_Union[EolMotorStatus, _Mapping]] = ..., eol_complete: bool = ..., battery: _Optional[_Union[BatteryState, _Mapping]] = ...) -> None: ...
+    def __init__(self, timestamp_us: _Optional[int] = ..., sequence: _Optional[int] = ..., current_mode: _Optional[_Union[_asimov_common_pb2.ControlMode, str]] = ..., joint_pos: _Optional[_Iterable[float]] = ..., joint_vel: _Optional[_Iterable[float]] = ..., joint_current: _Optional[_Iterable[float]] = ..., joint_temp: _Optional[_Iterable[float]] = ..., base_ang_vel: _Optional[_Iterable[float]] = ..., projected_gravity: _Optional[_Iterable[float]] = ..., base_quat: _Optional[_Iterable[float]] = ..., error_flags: _Optional[int] = ..., last_cmd_sequence: _Optional[int] = ..., last_applied_cmd_sequence: _Optional[int] = ..., last_refused_cmd_sequence: _Optional[int] = ..., last_refusal_reason: _Optional[_Union[CommandRefusal, str]] = ..., mode_override: _Optional[int] = ..., active_alerts: _Optional[_Iterable[_Union[_asimov_diagnostics_pb2.Alert, _Mapping]]] = ..., policy_timing: _Optional[_Union[_asimov_diagnostics_pb2.ThreadMetrics, _Mapping]] = ..., onnx_metrics: _Optional[_Union[_asimov_diagnostics_pb2.OnnxMetrics, _Mapping]] = ..., can_health: _Optional[_Iterable[_Union[_asimov_diagnostics_pb2.CanMetrics, _Mapping]]] = ..., protocol_version: _Optional[int] = ..., eol_mode: bool = ..., eol_status: _Optional[_Union[EolMotorStatus, _Mapping]] = ..., eol_complete: bool = ..., battery: _Optional[_Union[BatteryState, _Mapping]] = ...) -> None: ...
 
 class BatteryState(_message.Message):
     __slots__ = ("voltage_v", "current_a", "soc_percent", "max_cell_temp_c", "protection_flags")

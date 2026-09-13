@@ -7,7 +7,12 @@ package menlo.edge;
 //
 // DataChannels (reliable, ordered):
 //   "commands" — CloudCommand  (cloud → edge)
-//   "system"   — EdgeEvent     (edge → cloud)
+//   "system"   — EdgeEvent     (edge → cloud; broadcast to every participant)
+//
+// The direct LAN lane (asimov-edge UdpConnector) carries the SAME EdgeEvent bytes
+// on its events port, so an SDK on the LAN and a cockpit over LiveKit read one
+// vocabulary. Commands on that lane are asimov.io.RobotCommand; their `sequence`
+// is what CommandRefused/CommandApplied echo there.
 //
 // Data tracks (lossy, DataTrackFrame):
 //   "telemetry" — EdgeTelemetry (edge → cloud, ~10 Hz)
@@ -138,7 +143,128 @@ message EdgeEvent {
     EdgeError       error       = 10;
     EdgeDiagnostics diagnostics = 11;
     ControllerEvent controller  = 12;
+    CommandRefused  refused     = 13;
+    CommandApplied  applied     = 14;
   }
+}
+
+// A command the robot received and would not carry out.
+//
+// Without this, a refused command is indistinguishable from one that never
+// arrived: the edge previously dropped commands with a log line and published
+// only the ones it ALLOWED, so the reason existed solely in the edge's stderr.
+// EdgeError is not a substitute — it reports SUBSYSTEM health ("CAMERA_OPEN_FAILED"),
+// not the verdict on a specific command.
+//
+// A verdict is emitted for EVERY command the edge drops or alters, on the lane the
+// command arrived on, AFTER the arbiter and safety layer have ruled (never before —
+// see CommandApplied). Sequences are per source and per signer, so `source` and
+// `issuer` are what make `command_sequence` unambiguous on a broadcast channel.
+message CommandRefused {
+  uint32            command_sequence   = 1;  // CloudCommand.sequence (cloud) or RobotCommand.sequence (UDP)
+  RefusalReason     reason             = 2;
+  string            detail             = 3;  // human-readable; NEVER branch on this
+  ControlSourceKind source             = 4;  // lane the refused command arrived on
+  string            issuer             = 5;  // RSL issuer key id / LiveKit identity; "" when unknown
+  RefusalFamily     family             = 6;  // authoritative classification — clients must not re-derive it
+  bool              retryable          = 7;  // true only for FAMILY_TRANSIENT; explicit for thin clients
+  ControlSourceKind current_controller = 8;  // who holds control at verdict time (arbiter active source)
+  FirmwareMode      fw_mode            = 9;  // firmware mode at verdict time (lets a UI say "press STAND")
+  uint64            recv_us            = 10; // edge receipt, wall-clock (same clock as AppliedCommandTiming)
+  // Finer token from the refusing layer, e.g. the RSL gate's "REPLAY", "EXPIRED",
+  // "CAPABILITY_NOT_GRANTED". Diagnostic only; never branch on it.
+  string            sub_reason         = 11;
+}
+
+// A command the edge admitted and forwarded to firmware. Emitted from the arbiter's
+// applied-command path, i.e. AFTER the safety layer said yes — never from the
+// transport on receipt. Velocity receipts may be rate-limited (they stream at
+// 10-50 Hz); mode and trajectory receipts are one-for-one.
+//
+// Absence of a receipt is NOT a refusal: UDP and LiveKit can drop it. A client
+// treats "no verdict" as Unknown and reads effect from telemetry.
+message CommandApplied {
+  uint32            command_sequence = 1;
+  ControlSourceKind source           = 2;
+  string            issuer           = 3;
+  uint64            recv_us          = 4;  // edge receipt, wall-clock
+  uint32            proc_us          = 5;  // receipt → forwarded to firmware
+}
+
+// Which connector a command came through. Mirrors asimov-edge ControlSource.
+enum ControlSourceKind {
+  SOURCE_UNSPECIFIED = 0;  // never sent; a zero here is a bug
+  SOURCE_CLOUD       = 1;
+  SOURCE_BLE         = 2;
+  SOURCE_UDP         = 3;
+  SOURCE_RF          = 4;
+  SOURCE_MANAGER     = 5;
+}
+
+// Coarse class of a refusal, decided by the edge so every client acts the same
+// way without each re-deriving a table from RefusalReason.
+enum RefusalFamily {
+  FAMILY_UNSPECIFIED = 0;  // never sent; a zero here is a bug
+  FAMILY_SAFETY      = 1;  // robot state forbids it; retry after the state changes
+  FAMILY_AUTHORITY   = 2;  // someone else holds control, or the caller is not granted
+  FAMILY_INVALID     = 3;  // malformed; retrying unchanged will not help
+  FAMILY_TRANSIENT   = 4;  // may succeed on retry
+  FAMILY_UNSUPPORTED = 5;  // this robot cannot do this at all
+}
+
+// Why a command was refused. Closed set: a client can match exhaustively.
+//
+// REFUSAL_UNSPECIFIED is deliberately the zero value so a CommandRefused built
+// without setting `reason` is obviously wrong rather than quietly claiming the
+// first real reason in the list.
+enum RefusalReason {
+  REFUSAL_UNSPECIFIED        = 0;   // never sent; a zero here is a bug
+
+  // Safety — the robot's physical state forbids it. Retrying will not help.
+  REFUSAL_FW_DAMPED          = 1;   // firmware is DAMPed
+  REFUSAL_FAULT_DAMPED       = 2;   // firmware DAMPed ITSELF; a STAND will not clear it
+
+  // Authority — something else holds control, or the caller has none.
+  // RSL gate rejected it; the gate's own token (REPLAY, EXPIRED, BAD_SIG,
+  // CAPABILITY_NOT_GRANTED, ...) travels in CommandRefused.sub_reason.
+  REFUSAL_GATE               = 3;
+  // This source may not command this robot. Reserved: edge main does not produce
+  // it today (every connector has an arbiter priority).
+  REFUSAL_UNSUPPORTED_SOURCE = 4;
+
+  // Invalid — the command is malformed. Retrying it unchanged will not help.
+  REFUSAL_BAD_LENGTH         = 5;   // vector length is not the robot's DOF
+  REFUSAL_EMPTY_TRAJECTORY   = 6;
+  REFUSAL_NON_FINITE         = 7;   // a NaN or infinity reached the wire
+  REFUSAL_PARSE              = 8;   // undecodable; usually a protocol skew
+  REFUSAL_UNKNOWN_COMMAND    = 9;
+  REFUSAL_UNKNOWN_MODE       = 10;
+
+  // Transient — a passing condition. Retrying MAY work.
+  REFUSAL_SHUTTING_DOWN      = 11;
+
+  // Unsupported — this robot cannot do this at all.
+  // Reserved for a camera command; no CloudCommand/RobotCommand carries one today,
+  // so the edge does not produce it.
+  REFUSAL_NO_CAMERA          = 12;
+
+  // Added after auditing asimov-edge main (fbb581b): drops the edge performs
+  // today that had no name in this enum.
+
+  // Authority: another controller holds the body (arbiter "not_active");
+  // CommandRefused.current_controller says who.
+  REFUSAL_NOT_ACTIVE_SOURCE   = 13;
+  // Authority: the sender has no live presence or lease on the edge (arbiter
+  // "disconnected", e.g. its UDP lease expired).
+  REFUSAL_DISCONNECTED_SOURCE = 14;
+  // Transient: inner timestamp outside the freshness window (more than 5 s old or
+  // 2 s ahead). Resend with a fresh clock.
+  REFUSAL_STALE               = 15;
+  // Safety: STAND vetoed because the firmware fault-DAMPed itself. Finer than
+  // FAULT_DAMPED: the refused request was the STAND.
+  REFUSAL_STAND_SUPPRESSED    = 16;
+  // Transient: the relay or the edge shed it (queue full, rate or size cap).
+  REFUSAL_RATE_LIMITED        = 17;
 }
 
 message EdgeError {
