@@ -17,6 +17,45 @@ class FirmwareMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     FW_MODE_STAND: _ClassVar[FirmwareMode]
     FW_MODE_MOVE: _ClassVar[FirmwareMode]
 
+class ControlSourceKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    SOURCE_UNSPECIFIED: _ClassVar[ControlSourceKind]
+    SOURCE_CLOUD: _ClassVar[ControlSourceKind]
+    SOURCE_BLE: _ClassVar[ControlSourceKind]
+    SOURCE_UDP: _ClassVar[ControlSourceKind]
+    SOURCE_RF: _ClassVar[ControlSourceKind]
+    SOURCE_MANAGER: _ClassVar[ControlSourceKind]
+
+class RefusalFamily(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    FAMILY_UNSPECIFIED: _ClassVar[RefusalFamily]
+    FAMILY_SAFETY: _ClassVar[RefusalFamily]
+    FAMILY_AUTHORITY: _ClassVar[RefusalFamily]
+    FAMILY_INVALID: _ClassVar[RefusalFamily]
+    FAMILY_TRANSIENT: _ClassVar[RefusalFamily]
+    FAMILY_UNSUPPORTED: _ClassVar[RefusalFamily]
+
+class RefusalReason(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    REFUSAL_UNSPECIFIED: _ClassVar[RefusalReason]
+    REFUSAL_FW_DAMPED: _ClassVar[RefusalReason]
+    REFUSAL_FAULT_DAMPED: _ClassVar[RefusalReason]
+    REFUSAL_GATE: _ClassVar[RefusalReason]
+    REFUSAL_UNSUPPORTED_SOURCE: _ClassVar[RefusalReason]
+    REFUSAL_BAD_LENGTH: _ClassVar[RefusalReason]
+    REFUSAL_EMPTY_TRAJECTORY: _ClassVar[RefusalReason]
+    REFUSAL_NON_FINITE: _ClassVar[RefusalReason]
+    REFUSAL_PARSE: _ClassVar[RefusalReason]
+    REFUSAL_UNKNOWN_COMMAND: _ClassVar[RefusalReason]
+    REFUSAL_UNKNOWN_MODE: _ClassVar[RefusalReason]
+    REFUSAL_SHUTTING_DOWN: _ClassVar[RefusalReason]
+    REFUSAL_NO_CAMERA: _ClassVar[RefusalReason]
+    REFUSAL_NOT_ACTIVE_SOURCE: _ClassVar[RefusalReason]
+    REFUSAL_DISCONNECTED_SOURCE: _ClassVar[RefusalReason]
+    REFUSAL_STALE: _ClassVar[RefusalReason]
+    REFUSAL_STAND_SUPPRESSED: _ClassVar[RefusalReason]
+    REFUSAL_RATE_LIMITED: _ClassVar[RefusalReason]
+
 class Subsystem(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     SUBSYSTEM_FW_LINK: _ClassVar[Subsystem]
@@ -31,6 +70,36 @@ MODE_DAMP: Mode
 FW_MODE_DAMP: FirmwareMode
 FW_MODE_STAND: FirmwareMode
 FW_MODE_MOVE: FirmwareMode
+SOURCE_UNSPECIFIED: ControlSourceKind
+SOURCE_CLOUD: ControlSourceKind
+SOURCE_BLE: ControlSourceKind
+SOURCE_UDP: ControlSourceKind
+SOURCE_RF: ControlSourceKind
+SOURCE_MANAGER: ControlSourceKind
+FAMILY_UNSPECIFIED: RefusalFamily
+FAMILY_SAFETY: RefusalFamily
+FAMILY_AUTHORITY: RefusalFamily
+FAMILY_INVALID: RefusalFamily
+FAMILY_TRANSIENT: RefusalFamily
+FAMILY_UNSUPPORTED: RefusalFamily
+REFUSAL_UNSPECIFIED: RefusalReason
+REFUSAL_FW_DAMPED: RefusalReason
+REFUSAL_FAULT_DAMPED: RefusalReason
+REFUSAL_GATE: RefusalReason
+REFUSAL_UNSUPPORTED_SOURCE: RefusalReason
+REFUSAL_BAD_LENGTH: RefusalReason
+REFUSAL_EMPTY_TRAJECTORY: RefusalReason
+REFUSAL_NON_FINITE: RefusalReason
+REFUSAL_PARSE: RefusalReason
+REFUSAL_UNKNOWN_COMMAND: RefusalReason
+REFUSAL_UNKNOWN_MODE: RefusalReason
+REFUSAL_SHUTTING_DOWN: RefusalReason
+REFUSAL_NO_CAMERA: RefusalReason
+REFUSAL_NOT_ACTIVE_SOURCE: RefusalReason
+REFUSAL_DISCONNECTED_SOURCE: RefusalReason
+REFUSAL_STALE: RefusalReason
+REFUSAL_STAND_SUPPRESSED: RefusalReason
+REFUSAL_RATE_LIMITED: RefusalReason
 SUBSYSTEM_FW_LINK: Subsystem
 SUBSYSTEM_CAMERA: Subsystem
 SUBSYSTEM_MIC: Subsystem
@@ -150,18 +219,62 @@ class AppliedCommandTiming(_message.Message):
     def __init__(self, seq: _Optional[int] = ..., recv_us: _Optional[int] = ..., proc_us: _Optional[int] = ..., age_us: _Optional[int] = ...) -> None: ...
 
 class EdgeEvent(_message.Message):
-    __slots__ = ("timestamp_us", "sequence", "error", "diagnostics", "controller")
+    __slots__ = ("timestamp_us", "sequence", "error", "diagnostics", "controller", "refused", "applied")
     TIMESTAMP_US_FIELD_NUMBER: _ClassVar[int]
     SEQUENCE_FIELD_NUMBER: _ClassVar[int]
     ERROR_FIELD_NUMBER: _ClassVar[int]
     DIAGNOSTICS_FIELD_NUMBER: _ClassVar[int]
     CONTROLLER_FIELD_NUMBER: _ClassVar[int]
+    REFUSED_FIELD_NUMBER: _ClassVar[int]
+    APPLIED_FIELD_NUMBER: _ClassVar[int]
     timestamp_us: int
     sequence: int
     error: EdgeError
     diagnostics: EdgeDiagnostics
     controller: ControllerEvent
-    def __init__(self, timestamp_us: _Optional[int] = ..., sequence: _Optional[int] = ..., error: _Optional[_Union[EdgeError, _Mapping]] = ..., diagnostics: _Optional[_Union[EdgeDiagnostics, _Mapping]] = ..., controller: _Optional[_Union[ControllerEvent, _Mapping]] = ...) -> None: ...
+    refused: CommandRefused
+    applied: CommandApplied
+    def __init__(self, timestamp_us: _Optional[int] = ..., sequence: _Optional[int] = ..., error: _Optional[_Union[EdgeError, _Mapping]] = ..., diagnostics: _Optional[_Union[EdgeDiagnostics, _Mapping]] = ..., controller: _Optional[_Union[ControllerEvent, _Mapping]] = ..., refused: _Optional[_Union[CommandRefused, _Mapping]] = ..., applied: _Optional[_Union[CommandApplied, _Mapping]] = ...) -> None: ...
+
+class CommandRefused(_message.Message):
+    __slots__ = ("command_sequence", "reason", "detail", "source", "issuer", "family", "retryable", "current_controller", "fw_mode", "recv_us", "sub_reason")
+    COMMAND_SEQUENCE_FIELD_NUMBER: _ClassVar[int]
+    REASON_FIELD_NUMBER: _ClassVar[int]
+    DETAIL_FIELD_NUMBER: _ClassVar[int]
+    SOURCE_FIELD_NUMBER: _ClassVar[int]
+    ISSUER_FIELD_NUMBER: _ClassVar[int]
+    FAMILY_FIELD_NUMBER: _ClassVar[int]
+    RETRYABLE_FIELD_NUMBER: _ClassVar[int]
+    CURRENT_CONTROLLER_FIELD_NUMBER: _ClassVar[int]
+    FW_MODE_FIELD_NUMBER: _ClassVar[int]
+    RECV_US_FIELD_NUMBER: _ClassVar[int]
+    SUB_REASON_FIELD_NUMBER: _ClassVar[int]
+    command_sequence: int
+    reason: RefusalReason
+    detail: str
+    source: ControlSourceKind
+    issuer: str
+    family: RefusalFamily
+    retryable: bool
+    current_controller: ControlSourceKind
+    fw_mode: FirmwareMode
+    recv_us: int
+    sub_reason: str
+    def __init__(self, command_sequence: _Optional[int] = ..., reason: _Optional[_Union[RefusalReason, str]] = ..., detail: _Optional[str] = ..., source: _Optional[_Union[ControlSourceKind, str]] = ..., issuer: _Optional[str] = ..., family: _Optional[_Union[RefusalFamily, str]] = ..., retryable: bool = ..., current_controller: _Optional[_Union[ControlSourceKind, str]] = ..., fw_mode: _Optional[_Union[FirmwareMode, str]] = ..., recv_us: _Optional[int] = ..., sub_reason: _Optional[str] = ...) -> None: ...
+
+class CommandApplied(_message.Message):
+    __slots__ = ("command_sequence", "source", "issuer", "recv_us", "proc_us")
+    COMMAND_SEQUENCE_FIELD_NUMBER: _ClassVar[int]
+    SOURCE_FIELD_NUMBER: _ClassVar[int]
+    ISSUER_FIELD_NUMBER: _ClassVar[int]
+    RECV_US_FIELD_NUMBER: _ClassVar[int]
+    PROC_US_FIELD_NUMBER: _ClassVar[int]
+    command_sequence: int
+    source: ControlSourceKind
+    issuer: str
+    recv_us: int
+    proc_us: int
+    def __init__(self, command_sequence: _Optional[int] = ..., source: _Optional[_Union[ControlSourceKind, str]] = ..., issuer: _Optional[str] = ..., recv_us: _Optional[int] = ..., proc_us: _Optional[int] = ...) -> None: ...
 
 class EdgeError(_message.Message):
     __slots__ = ("subsystem", "code", "message")
