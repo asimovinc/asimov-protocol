@@ -30,26 +30,7 @@ message RobotState {
 
     // Status
     uint32 error_flags = 13;
-    // Echoes the last DECODED command sequence. Set before finiteness checks, the
-    // mode gate and the fault latch, so it means "received", not "applied" —
-    // see fields 15-18 for verdicts.
-    uint32 last_cmd_sequence = 14;
-
-    // ── Command verdicts from the firmware itself (additive; fields 15-18) ──
-    // Only the firmware knows these; the edge forwards them to clients as
-    // CommandRefused/CommandApplied (menlo.edge) and uses mode_override to
-    // stop re-asserting a mode the firmware will not take.
-
-    // Sequence of the command the policy thread actually executed most recently
-    // (0 = none yet).
-    uint32 last_applied_cmd_sequence = 15;
-    // Most recent command NOT applied as sent (0 = none).
-    uint32 last_refused_cmd_sequence = 16;
-    // Why field 16 was refused; CMD_REFUSAL_NONE when field 16 is 0.
-    CommandRefusal last_refusal_reason = 17;
-    // Bitmask, sent every frame: why current_mode differs from the requested
-    // mode. Bit meanings are documented at the ModeOverride comment below.
-    uint32 mode_override = 18;
+    uint32 last_cmd_sequence = 14;  // Echoes last received command sequence
 
     // Diagnostics (optional, sent periodically)
     repeated Alert active_alerts = 20    [(nanopb).max_count = 48];  // Currently active alerts
@@ -75,30 +56,6 @@ message RobotState {
     // not yet ported here). Reserved so no other field can collide with it.
     reserved 29;
 }
-
-// Why the firmware refused or altered a command (RobotState.last_refusal_reason).
-// C enum values must be globally unique (nanopb), hence the CMD_REFUSAL_ prefix.
-enum CommandRefusal {
-    CMD_REFUSAL_NONE                 = 0;  // no refusal recorded
-    CMD_REFUSAL_VERSION_MISMATCH     = 1;  // RobotCommand.protocol_version not accepted
-    CMD_REFUSAL_NON_FINITE           = 2;  // NaN/Inf in velocity or trajectory (dropped)
-    CMD_REFUSAL_UNSUPPORTED_ON_ROBOT = 3;  // e.g. POLICY on a profile without a policy
-    CMD_REFUSAL_INVALID_ENUM         = 4;  // mode/command_control out of range (coerced)
-    CMD_REFUSAL_DOF_MISMATCH         = 5;  // trajectory shorter than motor_count
-    CMD_REFUSAL_SUPERSEDED           = 6;  // overwritten in the single-slot mailbox before it ran
-    CMD_REFUSAL_EOL_ONLY             = 7;  // EOL payload outside EOL mode (or vice versa)
-    CMD_REFUSAL_FAULT_LATCHED        = 8;  // STAND/MOVE forced to DAMP by the fault latch
-}
-
-// Bits of RobotState.mode_override (documented here; plain uint32 on the wire so nanopb
-// needs no options). Zero means current_mode is exactly what was requested.
-//   0x01 FAULT_LATCHED       — watchdog_force_damp is set; every STAND/MOVE becomes DAMP until
-//                              the firmware restarts. Outlives the alert that caused it.
-//   0x02 DEADMAN             — no command within the deadman window (500 ms): velocity zeroed
-//                              (MOVE held) or mode forced to DAMP, per the retained mode
-//   0x04 MODE_GATE_TO_STAND  — MOVE requested from DAMP; firmware went to STAND instead
-//   0x08 UNSUPPORTED_POLICY  — MOVE+POLICY refused on this profile; previous command replayed
-//   0x10 INFERENCE_FAIL_DAMP — policy inference failed repeatedly; DAMP forced for this tick
 
 // Battery management system summary
 message BatteryState {

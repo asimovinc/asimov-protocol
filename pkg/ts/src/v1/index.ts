@@ -51,10 +51,4 @@ export type {
   CloudCommand,
   EdgeTelemetry,
   Subsystem,
-  EdgeEvent,
-  CommandRefused,
-  CommandApplied,
-  RefusalReason,
-  RefusalFamily,
-  ControlSourceKind,
 } from './edge_cloud_pb.js';
