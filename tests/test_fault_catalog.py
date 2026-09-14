@@ -4,10 +4,25 @@ import json
 from pathlib import Path
 import unittest
 
-from asimov_protocol import decode_error_flags
+from asimov_protocol import (
+    ERROR_FLAGS_WORD_BITS,
+    FAULT_DAMP_LATCHED_FLAG,
+    KNOWN_ERROR_FLAGS_MASK,
+    KNOWN_SAFETY_FAULTS,
+    decode_error_flags,
+)
 
 
 class FaultCatalogTests(unittest.TestCase):
+    def test_catalog_constants_are_available_from_the_package_root(self):
+        self.assertEqual(ERROR_FLAGS_WORD_BITS, 32)
+        self.assertEqual(FAULT_DAMP_LATCHED_FLAG, 1)
+        self.assertEqual(
+            KNOWN_ERROR_FLAGS_MASK,
+            FAULT_DAMP_LATCHED_FLAG |
+            sum(fault.flag for fault in KNOWN_SAFETY_FAULTS),
+        )
+
     def test_zero_is_not_latched(self):
         report = decode_error_flags(0)
 

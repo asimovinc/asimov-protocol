@@ -35,6 +35,13 @@ invalid.faults.push({
 });
 assert.throws(() => validateFaultCatalog(invalid), /expected 0\.\.15/);
 
+const reservedIdentity = structuredClone(catalog);
+reservedIdentity.faults[0].identity = "unknown_bit_7";
+assert.throws(
+  () => validateFaultCatalog(reservedIdentity),
+  /reserved fault identity: unknown_bit_7/,
+);
+
 const reservedFlags = Array.from(
   { length: 15 },
   (_unused, index) => 2 ** (17 + index),

@@ -41,6 +41,11 @@ export function validateFaultCatalog(catalog) {
     if (!/^[a-z][a-z0-9_]*$/.test(fault.identity)) {
       throw new Error(`invalid fault identity: ${fault.identity}`);
     }
+    // Decoders synthesize this namespace for wire bits absent from the catalog.
+    // Reserving it keeps one identity from meaning both a known and future fault.
+    if (/^unknown_bit_\d+$/.test(fault.identity)) {
+      throw new Error(`reserved fault identity: ${fault.identity}`);
+    }
     if (!fault.operator_copy || typeof fault.operator_copy !== "string") {
       throw new Error(`missing operator copy for ${fault.identity}`);
     }
