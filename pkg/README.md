@@ -8,6 +8,10 @@ that).
 
 ```
 pkg/
+├── faults/
+│   ├── catalog.json            # error_flags layout, identities + operator copy
+│   ├── schema.mjs              # validates Firmware's reserved-bit boundary
+│   └── generate.mjs            # emits matching Python/TS catalog constants
 ├── python/                     → copied into gen/python/
 │   ├── pyproject.toml          # package metadata; protobuf floor MUST match
 │   │                           #   the gencode pin in buf.gen.yaml (see CLAUDE.md)

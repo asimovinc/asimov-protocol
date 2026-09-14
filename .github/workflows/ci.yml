@@ -232,6 +232,7 @@ jobs:
           assert (pkg.parent / "py.typed").exists(), "py.typed marker missing from install"
           print("python package OK (installed via git+subdirectory, stubs present)")
           EOF
+          PYTHONPATH=gen/python/src python tests/test_fault_catalog.py
 
       # ── 8. TS smoke: does the package COMPILE as consumers build it? ─────
       # tsc compiles the curated public API (index.ts re-exports) against the
@@ -242,3 +243,4 @@ jobs:
         run: |
           docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
             -v "$PWD:/work" -w /work/gen/ts --entrypoint pnpm asimov-protocol-gen run build
+          node tests/test_fault_catalog.mjs

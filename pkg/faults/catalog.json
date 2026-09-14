@@ -1,0 +1,78 @@
+{
+  "word_bits": 32,
+  "latch_bit": 0,
+  "alert_shift": 1,
+  "critical_alert_slots": 16,
+  "faults": [
+    {
+      "alert_id": 0,
+      "identity": "motor_comm_loss",
+      "operator_copy": "Motor communication was lost."
+    },
+    {
+      "alert_id": 1,
+      "identity": "motor_overcurrent",
+      "operator_copy": "A motor drew too much current."
+    },
+    {
+      "alert_id": 2,
+      "identity": "motor_overtemp",
+      "operator_copy": "A motor became too hot."
+    },
+    {
+      "alert_id": 3,
+      "identity": "imu_failure",
+      "operator_copy": "The IMU stopped reporting correctly."
+    },
+    {
+      "alert_id": 4,
+      "identity": "watchdog_timeout",
+      "operator_copy": "A firmware thread stopped responding."
+    },
+    {
+      "alert_id": 5,
+      "identity": "motor_encoder_error",
+      "operator_copy": "A motor encoder reported an error."
+    },
+    {
+      "alert_id": 7,
+      "identity": "fall_detected",
+      "operator_copy": "A fall was detected."
+    },
+    {
+      "alert_id": 8,
+      "identity": "policy_spaz",
+      "operator_copy": "The motion policy became unstable."
+    },
+    {
+      "alert_id": 9,
+      "identity": "tumble_detected",
+      "operator_copy": "A tumble was detected."
+    },
+    {
+      "alert_id": 10,
+      "identity": "motor_partial_loss",
+      "operator_copy": "Some motors stopped responding."
+    },
+    {
+      "alert_id": 11,
+      "identity": "joint_out_of_range",
+      "operator_copy": "A joint moved outside its configured limit."
+    },
+    {
+      "alert_id": 12,
+      "identity": "bms_comm_loss",
+      "operator_copy": "Battery management communication was lost."
+    },
+    {
+      "alert_id": 13,
+      "identity": "bms_protection",
+      "operator_copy": "The battery management system reported a protection condition."
+    },
+    {
+      "alert_id": 14,
+      "identity": "inference_failure",
+      "operator_copy": "The motion policy stopped producing valid results."
+    }
+  ]
+}

@@ -8,6 +8,16 @@ Usage:
 """
 
 from . import v1
+from .faults import (
+    ErrorFlagsReport,
+    SafetyFault,
+    decode_error_flags,
+)
 
-__version__ = "1.2.1rc2"
-__all__ = ["v1"]
+__version__ = "1.0.0"
+__all__ = [
+    "ErrorFlagsReport",
+    "SafetyFault",
+    "decode_error_flags",
+    "v1",
+]

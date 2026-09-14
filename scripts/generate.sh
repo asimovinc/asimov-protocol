@@ -47,6 +47,10 @@ mkdir -p gen/python/src/asimov_protocol/v1 gen/ts/src/v1
 cp -R pkg/python/. gen/python/
 cp -R pkg/ts/. gen/ts/
 
+# One hand-maintained fault catalog produces matching Python and TypeScript APIs.
+# Clients can decode RobotState.error_flags without copying firmware's bit layout.
+node pkg/faults/generate.mjs
+
 # protoc-gen-es (version pinned by pkg/ts's package.json + lockfile).
 # --ignore-scripts: we only need the plugin binary — the package's own
 # `prepare` (tsc) runs at CONSUME time, after generation exists.
