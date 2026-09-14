@@ -25,6 +25,15 @@ const command = new asimovIo.RobotCommand();
 command.mode = asimovIoCommon.ControlMode.MOVE;
 ```
 
+```ts
+import { decodeErrorFlags } from "@menlo/asimov-protocol";
+
+const report = decodeErrorFlags(robotState.errorFlags);
+report.faults.forEach(({ identity, operatorCopy }) => {
+  console.log(identity, operatorCopy);
+});
+```
+
 Peer dependency: `@bufbuild/protobuf` (same major as the pinned
 `@bufbuild/protoc-gen-es` in devDependencies — bump together).
 

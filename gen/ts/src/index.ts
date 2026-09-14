@@ -22,3 +22,6 @@
 
 // Re-export v1 as the default
 export * as v1 from './v1/index.js';
+
+// RobotState.errorFlags identities and operator-facing explanations.
+export * from './faults.js';

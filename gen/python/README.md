@@ -24,37 +24,16 @@ state = asimov_state_pb2.RobotState()
 state.ParseFromString(payload_from_the_robot)
 ```
 
-Ships `.pyi` stubs and `py.typed`, so mypy and pyright work out of the box. The only
-dependency is `protobuf`.
+Decode the firmware's sticky safety-fault word through the shared catalog:
 
-## Versioning
+```python
+from asimov_protocol import decode_error_flags
 
-- **MAJOR** follows the wire directory: `1.x` is `asimov_protocol.v1`. A breaking wire
-  change is a new `v2/` and a `2.0`, never an edit to `v1/`.
-- **MINOR** is an additive schema change (a new field, message or enum value); **PATCH** is
-  regenerated code or packaging with no schema change.
-- Pin `asimov-protocol>=1.2,<2` and you get every compatible release of the wire you speak.
+report = decode_error_flags(robot_state.error_flags)
+for fault in report.faults:
+    print(fault.identity, fault.operator_copy)
+```
 
-Pre-releases use PEP 440 spelling (`1.2.1rc2`) and install only with `pip install --pre`
-or an explicit pin.
-
-## Modules
-
-| Module | What is in it |
-|---|---|
-| `asimov_common_pb2` | `ControlMode` and the other shared enums |
-| `asimov_command_pb2` | `RobotCommand`: mode, policy velocity, joint setpoints |
-| `asimov_state_pb2` | `RobotState`: mode, joints, IMU, alerts, battery, `protocol_version` |
-| `asimov_diagnostics_pb2` | diagnostics frames |
-| `edge_pb2` | the edge's controller-facing observation lane (`EdgeMessage`, `EdgeState`) |
-| `edge_cloud_pb2`, `edge_eol_pb2` | edge to cloud, and end-of-line test |
-
-## Source
-
-Generated from the `.proto` files in
-[menloresearch/asimov-protocol](https://github.com/menloresearch/asimov-protocol) by that
-repository's toolchain; do not edit the installed modules. Higher-level Python clients:
-[`menlo-sdk`](https://pypi.org/project/menlo-sdk/) drives the robot,
-[`menlo-robot-sdk`](https://pypi.org/project/menlo-robot-sdk/) talks to the Robot Control Service.
-
-MIT.
+Ships `.pyi` stubs + `py.typed` (mypy/pyright work out of the box). The
+`protobuf` dependency floor tracks the generator version pinned in
+`buf.gen.yaml` (repo root) — bump both together.
