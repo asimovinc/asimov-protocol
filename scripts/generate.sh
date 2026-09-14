@@ -11,6 +11,7 @@
 # Requirements:
 #   * buf $BUF_VERSION on PATH (exact version — codegen output differs across
 #     versions, which would break the drift gate)
+#   * node (generates the shared fault catalog before package scaffolding is copied)
 #   * pnpm (installs the pinned protoc-gen-es from pkg/ts's lockfile)
 set -euo pipefail
 cd "$(dirname "$0")/.."
