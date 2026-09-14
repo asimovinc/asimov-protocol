@@ -9,14 +9,22 @@ Usage:
 
 from . import v1
 from .faults import (
+    ERROR_FLAGS_WORD_BITS,
     ErrorFlagsReport,
+    FAULT_DAMP_LATCHED_FLAG,
+    KNOWN_ERROR_FLAGS_MASK,
+    KNOWN_SAFETY_FAULTS,
     SafetyFault,
     decode_error_flags,
 )
 
 __version__ = "1.0.0"
 __all__ = [
+    "ERROR_FLAGS_WORD_BITS",
     "ErrorFlagsReport",
+    "FAULT_DAMP_LATCHED_FLAG",
+    "KNOWN_ERROR_FLAGS_MASK",
+    "KNOWN_SAFETY_FAULTS",
     "SafetyFault",
     "decode_error_flags",
     "v1",
