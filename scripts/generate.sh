@@ -11,7 +11,7 @@
 # Requirements:
 #   * buf $BUF_VERSION on PATH (exact version — codegen output differs across
 #     versions, which would break the drift gate)
-#   * node (generates the shared fault catalog before package scaffolding is copied)
+#   * node (generates the shared alert catalog and Firmware C header)
 #   * pnpm (installs the pinned protoc-gen-es from pkg/ts's lockfile)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -48,9 +48,10 @@ mkdir -p gen/python/src/asimov_protocol/v1 gen/ts/src/v1
 cp -R pkg/python/. gen/python/
 cp -R pkg/ts/. gen/ts/
 
-# One hand-maintained fault catalog produces matching Python and TypeScript APIs.
-# Clients can decode RobotState.error_flags without copying firmware's bit layout.
-node pkg/faults/generate.mjs
+# One hand-maintained alert catalog produces matching Python, TypeScript, and C
+# contracts. Clients can name active_alerts and decode error_flags without
+# copying Firmware's wire identifiers.
+node pkg/alerts/generate.mjs
 
 # protoc-gen-es (version pinned by pkg/ts's package.json + lockfile).
 # --ignore-scripts: we only need the plugin binary — the package's own
@@ -108,6 +109,7 @@ merge. See ../CLAUDE.md for the full rules.
 Installable packages:
   * `python/` → pip/uv, `#subdirectory=gen/python`
   * `ts/`     → pnpm,  `#…&path:gen/ts`
+  * `c/`      → generated alert ID/severity header consumed by Firmware
 EOF
 
 # ── Post-generation assertions ──────────────────────────────────────────────
@@ -136,4 +138,4 @@ if [ -z "$py_ver" ] || [ "$py_ver" != "$ts_ver" ] || [ "$py_ver" != "$init_ver" 
     exit 1
 fi
 
-echo "OK: rebuilt gen/ (python + ts) from v1/*.proto + pkg/ (version $py_ver)"
+echo "OK: rebuilt gen/ (python + ts + c) from v1/*.proto + pkg/ (version $py_ver)"

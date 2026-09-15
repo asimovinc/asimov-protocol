@@ -24,7 +24,17 @@ state = asimov_state_pb2.RobotState()
 state.ParseFromString(payload_from_the_robot)
 ```
 
-Decode the firmware's sticky safety-fault word through the shared catalog:
+Resolve any critical, warning, or info alert through the shared catalog:
+
+```python
+from asimov_protocol import get_alert_definition
+
+definition = get_alert_definition(robot_state.active_alerts[0].id)
+if definition is not None:
+    print(definition.severity.name, definition.operator_copy)
+```
+
+Decode the firmware's critical-only sticky safety-fault word separately:
 
 ```python
 from asimov_protocol import decode_error_flags

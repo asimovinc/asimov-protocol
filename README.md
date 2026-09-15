@@ -23,7 +23,7 @@ asimov-protocol/
 ├── pkg/                # HAND-MAINTAINED package scaffolding + curated API
 │   ├── python/         #   pyproject, README, package __init__
 │   └── ts/             #   package.json, tsconfig, curated index re-exports
-├── gen/                # GENERATED — never hand-edit ANYTHING here
+├── gen/                # GENERATED Python, TS, and Firmware C contracts
 │   ├── python/         #   installable pip package: asimov-protocol
 │   └── ts/             #   installable pnpm package: @menlo/asimov-protocol
 ├── scripts/generate.sh        # the ONLY writer of gen/
@@ -48,6 +48,17 @@ pip install "asimov-protocol @ git+https://github.com/menloresearch/asimov-proto
 ```bash
 pnpm add "menloresearch/asimov-protocol#v1.0.0&path:gen/ts"
 ```
+
+**Firmware C header** (through the pinned Protocol submodule):
+
+```c
+#include "asimov_protocol/alert_catalog.generated.h"
+```
+
+The catalog is the source of truth for all 48 wire-visible alert slots. It
+generates the Python/TypeScript lookup tables and the C `AlertId_E` /
+`AlertSeverity_E` definitions together, so Firmware cannot assign a different
+number without changing Protocol first.
 
 pnpm ≥10 blocks dependency build scripts by default; the package builds its
 `dist/` via `prepare` on install, so whitelist it once in your

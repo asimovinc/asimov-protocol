@@ -1,7 +1,8 @@
 # scripts/ — the generation entrypoints
 
-Two scripts, one job: rebuild `gen/` (the committed, installable language
-packages) from `v1/*.proto` + `pkg/`. They are the ONLY writers of `gen/`.
+Two scripts, one job: rebuild `gen/` (the committed language packages and C
+contract headers) from `v1/*.proto` + `pkg/`. They are the ONLY writers of
+`gen/`.
 (A third, `ci-push-regen.sh`, is CI-only: it pushes the auto-fix regeneration
 commit as a GitHub-SIGNED commit via the `createCommitOnBranch` API — see the
 drift-gate step in `.github/workflows/ci.yml`.)
@@ -31,15 +32,17 @@ What it does, in order (the "generation flow" — same list as CLAUDE.md):
    destroying them would be worse.
 2. **`rm -rf gen/`** — clean slate so deletions in protos/`pkg/` propagate.
 3. **Copy `pkg/` → `gen/`** verbatim (scaffolding + curated API files).
-4. **Pinned plugin install** (`pnpm install --frozen-lockfile` in `gen/ts`) —
+4. **Alert catalog generation** — validates all 48 slots and emits matching
+   Python/TS data plus the Firmware C header.
+5. **Pinned plugin install** (`pnpm install --frozen-lockfile` in `gen/ts`) —
    the exact `protoc-gen-es` from the lockfile.
-5. **`buf generate`** — Python/`.pyi` via version+revision-pinned REMOTE
+6. **`buf generate`** — Python/`.pyi` via version+revision-pinned REMOTE
    plugins (machine-independent bytes), TS via the local protoc-gen-es.
-6. **Python import rewrite** — protoc's bare sibling imports → relative
+7. **Python import rewrite** — protoc's bare sibling imports → relative
    (`from . import x_pb2`), so no `sys.path` tricks.
-7. **Regenerate `v1/__init__.py`** (auto-exports every module) + `py.typed`.
-8. **Emit `gen/README.md`** (the do-not-edit guide, itself generated).
-9. **Assertions**: curated TS index exports every generated module; version
+8. **Regenerate `v1/__init__.py`** (auto-exports every module) + `py.typed`.
+9. **Emit `gen/README.md`** (the do-not-edit guide, itself generated).
+10. **Assertions**: curated TS index exports every generated module; version
    agrees across pyproject / package.json / `__version__`. Exit 1 on any miss.
 
 Deterministic by construction — same inputs give the same bytes on any
@@ -48,4 +51,4 @@ protoc-gen-es lockfile-pinned, `LC_ALL=C`). CI re-runs this and byte-diffs;
 see `.github/workflows/ci.yml`.
 
 Direct use requires the pinned buf version (the script tells you what to
-install) and pnpm — the docker wrapper needs neither.
+install), Node, and pnpm — the docker wrapper needs none of them.

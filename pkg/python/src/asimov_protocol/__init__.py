@@ -8,6 +8,15 @@ Usage:
 """
 
 from . import v1
+from .alerts import (
+    ALERT_CATALOG,
+    ALERT_COUNT,
+    ALERTS_PER_SEVERITY,
+    KNOWN_ALERTS,
+    AlertDefinition,
+    AlertSeverity,
+    get_alert_definition,
+)
 from .faults import (
     ERROR_FLAGS_WORD_BITS,
     ErrorFlagsReport,
@@ -20,6 +29,12 @@ from .faults import (
 
 __version__ = "1.0.0"
 __all__ = [
+    "ALERT_CATALOG",
+    "ALERT_COUNT",
+    "ALERTS_PER_SEVERITY",
+    "KNOWN_ALERTS",
+    "AlertDefinition",
+    "AlertSeverity",
     "ERROR_FLAGS_WORD_BITS",
     "ErrorFlagsReport",
     "FAULT_DAMP_LATCHED_FLAG",
@@ -27,5 +42,6 @@ __all__ = [
     "KNOWN_SAFETY_FAULTS",
     "SafetyFault",
     "decode_error_flags",
+    "get_alert_definition",
     "v1",
 ]

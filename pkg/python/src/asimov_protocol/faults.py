@@ -1,15 +1,14 @@
-"""Stable identities and operator copy for ``RobotState.error_flags``."""
+"""Critical-only decoder for the sticky ``RobotState.error_flags`` word."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ._fault_catalog import (
+from ._alert_catalog import (
     ERROR_FLAGS_WORD_BITS,
-    FAULT_CATALOG,
     FAULT_DAMP_LATCHED_FLAG,
-    KNOWN_ERROR_FLAGS_MASK,
 )
+from .alerts import ALERT_CATALOG, AlertSeverity
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,16 +36,20 @@ class ErrorFlagsReport:
 
 KNOWN_SAFETY_FAULTS = tuple(
     SafetyFault(
-        bit=entry["bit"],
-        flag=entry["flag"],
-        identity=entry["identity"],
-        operator_copy=entry["operator_copy"],
-        alert_id=entry["alert_id"],
+        bit=1 + alert.alert_id,
+        flag=2 ** (1 + alert.alert_id),
+        identity=alert.identity,
+        operator_copy=alert.operator_copy,
+        alert_id=alert.alert_id,
         known=True,
     )
-    for entry in FAULT_CATALOG
+    for alert in ALERT_CATALOG
+    if alert.severity is AlertSeverity.CRITICAL and not alert.reserved
 )
 _KNOWN_FAULT_BY_FLAG = {fault.flag: fault for fault in KNOWN_SAFETY_FAULTS}
+KNOWN_ERROR_FLAGS_MASK = FAULT_DAMP_LATCHED_FLAG | sum(
+    fault.flag for fault in KNOWN_SAFETY_FAULTS
+)
 
 
 def decode_error_flags(value: int) -> ErrorFlagsReport:

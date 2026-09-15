@@ -8,15 +8,17 @@ that).
 
 ```
 pkg/
-├── faults/
-│   ├── catalog.json            # error_flags layout, identities + operator copy
-│   ├── schema.mjs              # validates Firmware's reserved-bit boundary
-│   └── generate.mjs            # emits matching Python/TS catalog constants
+├── alerts/
+│   ├── catalog.json            # all 48 alert slots + error_flags layout
+│   ├── schema.mjs              # validates IDs, tiers, reservations, and latch bits
+│   └── generate.mjs            # emits matching Python/TS data + Firmware C header
 ├── python/                     → copied into gen/python/
 │   ├── pyproject.toml          # package metadata; protobuf floor MUST match
 │   │                           #   the gencode pin in buf.gen.yaml (see CLAUDE.md)
 │   ├── README.md               # the installable package's own README
 │   └── src/asimov_protocol/
+│       ├── alerts.py           # language-native active-alert lookup API
+│       ├── faults.py           # critical-only sticky error_flags decoder
 │       └── __init__.py         # curated top-level API (+ __version__)
 └── ts/                         → copied into gen/ts/
     ├── package.json            # name/version/exports; protoc-gen-es devDep pin
@@ -24,6 +26,8 @@ pkg/
     ├── tsconfig.json
     ├── README.md               # the installable package's own README
     └── src/
+        ├── alerts.ts           # language-native active-alert lookup API
+        ├── faults.ts           # critical-only sticky errorFlags decoder
         ├── index.ts            # curated public API (re-exports ./v1)
         └── v1/index.ts         # curated per-module re-exports + convenience
                                 #   types — generate.sh ASSERTS this exports

@@ -1,19 +1,41 @@
-"""Installed Python package checks for the shared safety-fault catalog."""
+"""Installed Python package checks for the shared alert catalog."""
 
 import json
 from pathlib import Path
 import unittest
 
 from asimov_protocol import (
+    ALERT_CATALOG,
+    ALERT_COUNT,
+    ALERTS_PER_SEVERITY,
     ERROR_FLAGS_WORD_BITS,
     FAULT_DAMP_LATCHED_FLAG,
+    KNOWN_ALERTS,
     KNOWN_ERROR_FLAGS_MASK,
     KNOWN_SAFETY_FAULTS,
+    AlertSeverity,
     decode_error_flags,
+    get_alert_definition,
 )
 
 
 class FaultCatalogTests(unittest.TestCase):
+    def test_catalog_covers_every_wire_slot_and_severity(self):
+        self.assertEqual(ALERT_COUNT, 48)
+        self.assertEqual(ALERTS_PER_SEVERITY, 16)
+        self.assertEqual([alert.alert_id for alert in ALERT_CATALOG], list(range(48)))
+        self.assertEqual(len(KNOWN_ALERTS), 36)
+        self.assertEqual(get_alert_definition(0).severity, AlertSeverity.CRITICAL)
+        self.assertEqual(get_alert_definition(16).severity, AlertSeverity.WARNING)
+        self.assertEqual(get_alert_definition(32).severity, AlertSeverity.INFO)
+
+    def test_reserved_and_unknown_alerts_are_distinct(self):
+        reserved = get_alert_definition(6)
+
+        self.assertTrue(reserved.reserved)
+        self.assertEqual(reserved.identity, "reserved_critical_6")
+        self.assertIsNone(get_alert_definition(48))
+
     def test_catalog_constants_are_available_from_the_package_root(self):
         self.assertEqual(ERROR_FLAGS_WORD_BITS, 32)
         self.assertEqual(FAULT_DAMP_LATCHED_FLAG, 1)
@@ -49,10 +71,10 @@ class FaultCatalogTests(unittest.TestCase):
 
     def test_critical_alert_boundary_and_reserved_bits_stay_visible(self):
         catalog = json.loads(
-            (Path(__file__).parents[1] / "pkg/faults/catalog.json").read_text()
+            (Path(__file__).parents[1] / "pkg/alerts/catalog.json").read_text()
         )
-        self.assertEqual(catalog["critical_alert_slots"], 16)
-        self.assertEqual(catalog["alert_shift"] + 15, 16)
+        self.assertEqual(catalog["error_flags"]["critical_alert_slots"], 16)
+        self.assertEqual(catalog["error_flags"]["alert_shift"] + 15, 16)
 
         reserved_flags = sum(1 << bit for bit in range(17, 32))
         report = decode_error_flags(1 | (1 << 16) | reserved_flags)

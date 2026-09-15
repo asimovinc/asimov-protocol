@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+import {
+  ALERT_CATALOG,
+  AlertSeverity,
+  getAlertDefinition,
+} from "../gen/ts/dist/alerts.js";
 import { decodeErrorFlags } from "../gen/ts/dist/faults.js";
-import { validateFaultCatalog } from "../pkg/faults/schema.mjs";
+import { validateAlertCatalog } from "../pkg/alerts/schema.mjs";
 
 
 const clear = decodeErrorFlags(0);
@@ -20,27 +25,46 @@ assert.deepEqual(
 );
 
 const catalog = JSON.parse(readFileSync(
-  new URL("../pkg/faults/catalog.json", import.meta.url),
+  new URL("../pkg/alerts/catalog.json", import.meta.url),
   "utf8",
 ));
-const layout = validateFaultCatalog(catalog);
+const layout = validateAlertCatalog(catalog);
+assert.equal(ALERT_CATALOG.length, 48);
+assert.deepEqual(ALERT_CATALOG.map((alert) => alert.alertId),
+  Array.from({ length: 48 }, (_unused, index) => index));
+assert.equal(getAlertDefinition(0).severityValue, AlertSeverity.Critical);
+assert.equal(getAlertDefinition(16).severityValue, AlertSeverity.Warning);
+assert.equal(getAlertDefinition(32).severityValue, AlertSeverity.Info);
+assert.equal(getAlertDefinition(6).reserved, true);
+assert.equal(getAlertDefinition(48), undefined);
 assert.equal(layout.criticalAlertSlots, 16);
 assert.equal(layout.alertShift + 15, 16);
 
 const invalid = structuredClone(catalog);
-invalid.faults.push({
-  alert_id: 16,
-  identity: "reserved_wire_bit",
-  operator_copy: "This entry must be rejected.",
-});
-assert.throws(() => validateFaultCatalog(invalid), /expected 0\.\.15/);
+invalid.alerts.splice(15, 1);
+assert.throws(() => validateAlertCatalog(invalid), /explicitly define all 48 slots/);
 
 const reservedIdentity = structuredClone(catalog);
-reservedIdentity.faults[0].identity = "unknown_bit_7";
+reservedIdentity.alerts[0].identity = "unknown_alert_7";
 assert.throws(
-  () => validateFaultCatalog(reservedIdentity),
-  /reserved fault identity: unknown_bit_7/,
+  () => validateAlertCatalog(reservedIdentity),
+  /reserved alert identity: unknown_alert_7/,
 );
+
+const wrongSeverity = structuredClone(catalog);
+wrongSeverity.alerts[16].severity = "critical";
+assert.throws(
+  () => validateAlertCatalog(wrongSeverity),
+  /alert 16 must have severity warning/,
+);
+
+const generatedHeader = readFileSync(
+  new URL("../gen/c/include/asimov_protocol/alert_catalog.generated.h", import.meta.url),
+  "utf8",
+);
+assert.match(generatedHeader, /ALERT_MOTOR_COMM_LOSS = 0/);
+assert.match(generatedHeader, /ALERT_BMS_CELL_TEMP_HIGH = 41/);
+assert.match(generatedHeader, /ALERT_COUNT = 48/);
 
 const reservedFlags = Array.from(
   { length: 15 },
