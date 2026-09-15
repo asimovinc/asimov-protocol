@@ -8,8 +8,8 @@ slots: critical `0..15`, warning `16..31`, and info `32..47`.
 
 - Python and TypeScript lookup APIs for `RobotState.active_alerts`;
 - the existing critical-only `RobotState.error_flags` decoder APIs; and
-- `gen/c/include/asimov_protocol/alert_catalog.generated.h`, consumed by
-  Firmware for `AlertId_E` and `AlertSeverity_E`.
+- a Bazel `//proto/gen/c:alert_catalog` target exposing the generated C header,
+  consumed by Firmware for `AlertId_E` and `AlertSeverity_E`.
 
 Protocol owns the wire-visible ID, severity, reservation, stable identity, and
 operator copy. Firmware still owns the conditions, thresholds, debounce,

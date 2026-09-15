@@ -55,6 +55,9 @@ pnpm add "menloresearch/asimov-protocol#v1.0.0&path:gen/ts"
 #include "asimov_protocol/alert_catalog.generated.h"
 ```
 
+The generated Bazel target is `//proto/gen/c:alert_catalog` when the repository
+is mounted as Firmware's `proto/` submodule.
+
 The catalog is the source of truth for all 48 wire-visible alert slots. It
 generates the Python/TypeScript lookup tables and the C `AlertId_E` /
 `AlertSeverity_E` definitions together, so Firmware cannot assign a different
