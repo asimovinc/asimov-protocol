@@ -2,10 +2,9 @@
 
 import {
   ERROR_FLAGS_WORD_BITS,
-  FAULT_CATALOG,
   FAULT_DAMP_LATCHED_FLAG,
-  KNOWN_ERROR_FLAGS_MASK,
-} from "./_fault_catalog.generated.js";
+} from "./_alert_catalog.generated.js";
+import { ALERT_CATALOG, AlertSeverity } from "./alerts.js";
 
 
 export interface SafetyFault {
@@ -25,10 +24,24 @@ export interface ErrorFlagsReport {
   readonly unknownFlags: number;
 }
 
-export { ERROR_FLAGS_WORD_BITS, FAULT_DAMP_LATCHED_FLAG, KNOWN_ERROR_FLAGS_MASK };
+export { ERROR_FLAGS_WORD_BITS, FAULT_DAMP_LATCHED_FLAG };
 
-export const KNOWN_SAFETY_FAULTS: readonly SafetyFault[] = FAULT_CATALOG.map(
-  (entry) => ({ ...entry, known: true }),
+export const KNOWN_SAFETY_FAULTS: readonly SafetyFault[] = ALERT_CATALOG
+  .filter(
+    (alert) => alert.severityValue === AlertSeverity.Critical && !alert.reserved,
+  )
+  .map((alert) => ({
+    bit: 1 + alert.alertId,
+    flag: 2 ** (1 + alert.alertId),
+    identity: alert.identity,
+    operatorCopy: alert.operatorCopy,
+    alertId: alert.alertId,
+    known: true,
+  }));
+
+export const KNOWN_ERROR_FLAGS_MASK = KNOWN_SAFETY_FAULTS.reduce(
+  (mask, fault) => mask + fault.flag,
+  FAULT_DAMP_LATCHED_FLAG,
 );
 
 const knownFaultByFlag = new Map(

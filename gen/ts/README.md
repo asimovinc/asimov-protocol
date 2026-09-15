@@ -26,6 +26,15 @@ command.mode = asimovIoCommon.ControlMode.MOVE;
 ```
 
 ```ts
+import { getAlertDefinition } from "@menlo/asimov-protocol";
+
+const definition = getAlertDefinition(robotState.activeAlerts[0].id);
+if (definition) console.log(definition.severity, definition.operatorCopy);
+```
+
+The sticky safety word is a separate, critical-only contract:
+
+```ts
 import { decodeErrorFlags } from "@menlo/asimov-protocol";
 
 const report = decodeErrorFlags(robotState.errorFlags);
