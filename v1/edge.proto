@@ -25,9 +25,11 @@ message EdgeState {
     // labels (for example "manager" or "ble_gamepad"), not a closed set that
     // should require a Protocol release whenever Edge gains a connector.
     string active_controller = 3 [(nanopb).max_size = 32];
-    EdgeControlIntent control_intent = 4;
-    EdgeControllerSyncState controller_sync_state = 5;
-    EdgeControllerSyncReason controller_sync_reason = 6;
+    EdgeControllerSyncState controller_sync_state = 4;
+
+    // Human-readable diagnostics only. Clients must branch on
+    // controller_sync_state, not this text.
+    string controller_sync_detail = 5 [(nanopb).max_size = 128];
 }
 
 // A typed Edge transition that is not inherently tied to one command. This is
@@ -37,11 +39,9 @@ message EdgeEvent {
     uint64 timestamp_us = 1;  // Edge wall-clock when the event occurred
     EdgeEventType type = 2;
     string source = 3 [(nanopb).max_size = 32];
-    string previous_controller = 4 [(nanopb).max_size = 32];
-    string active_controller = 5 [(nanopb).max_size = 32];
 
     // Human-readable diagnostics only. Clients must branch on type, not text.
-    string detail = 6 [(nanopb).max_size = 128];
+    string detail = 4 [(nanopb).max_size = 128];
 }
 
 // Edge's disposition of one controller command. This reports what Edge decided;
@@ -63,24 +63,11 @@ message FirmwareObservation {
     uint32 state_sequence = 2;  // RobotState.sequence used for this decision
 }
 
-enum EdgeControlIntent {
-    EDGE_CONTROL_INTENT_UNSPECIFIED = 0;
-    EDGE_CONTROL_INTENT_VELOCITY = 1;
-    EDGE_CONTROL_INTENT_TRAJECTORY = 2;
-}
-
 enum EdgeControllerSyncState {
     EDGE_CONTROLLER_SYNC_STATE_UNSPECIFIED = 0;
-    EDGE_CONTROLLER_SYNC_STATE_NO_ACTIVE_CONTROLLER = 1;
-    EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_FIRMWARE_STATE = 2;
-    EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_MATCHING_COMMAND = 3;
-    EDGE_CONTROLLER_SYNC_STATE_SYNCHRONIZED = 4;
-}
-
-enum EdgeControllerSyncReason {
-    EDGE_CONTROLLER_SYNC_REASON_UNSPECIFIED = 0;
-    EDGE_CONTROLLER_SYNC_REASON_CONTROLLER_ACTIVATED = 1;
-    EDGE_CONTROLLER_SYNC_REASON_FIRMWARE_STATE_DIVERGED = 2;
+    EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_FIRMWARE_STATE = 1;
+    EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_MATCHING_COMMAND = 2;
+    EDGE_CONTROLLER_SYNC_STATE_SYNCHRONIZED = 3;
 }
 
 enum EdgeEventType {
@@ -91,41 +78,22 @@ enum EdgeEventType {
     EDGE_EVENT_CONTROLLER_SYNCHRONIZED = 3;
     EDGE_EVENT_CONNECTOR_CONNECTED = 4;
     EDGE_EVENT_CONNECTOR_DISCONNECTED = 5;
-    EDGE_EVENT_FIRMWARE_STATE_DIVERGED = 6;
-
-    EDGE_EVENT_COMMAND_DROPPED_DISCONNECTED = 10;
-    EDGE_EVENT_COMMAND_DROPPED_NOT_ACTIVE = 11;
-    EDGE_EVENT_COMMAND_DROPPED_CONTROLLER_UNSYNCHRONIZED = 12;
-    EDGE_EVENT_COMMAND_DROPPED_FIRMWARE_STATE_UNKNOWN = 13;
-    EDGE_EVENT_COMMAND_DROPPED_FIRMWARE_DAMPED = 14;
-    EDGE_EVENT_COMMAND_DROPPED_INVALID_COMMAND = 15;
-    EDGE_EVENT_STAND_SUPPRESSED = 16;
-
-    EDGE_EVENT_SAFE_STOP = 20;
-    EDGE_EVENT_TRAJECTORY_LOST = 21;
-    EDGE_EVENT_OPERATOR_LOST = 22;
-    EDGE_EVENT_SHUTDOWN = 23;
+    EDGE_EVENT_SAFETY_STOP = 6;
+    EDGE_EVENT_SHUTDOWN = 7;
 }
 
 enum EdgeRobotCommandResultCode {
     EDGE_ROBOT_COMMAND_RESULT_UNSPECIFIED = 0;
 
     // Edge accepted the command or consumed it as the controller handshake.
-    EDGE_ROBOT_COMMAND_RESULT_EDGE_ACCEPTED = 1;
+    EDGE_ROBOT_COMMAND_RESULT_ACCEPTED = 1;
     EDGE_ROBOT_COMMAND_RESULT_CONTROLLER_SYNCHRONIZED = 2;
 
     // Edge rejected the command before it could become firmware input.
-    EDGE_ROBOT_COMMAND_RESULT_REJECTED_DISCONNECTED = 10;
-    EDGE_ROBOT_COMMAND_RESULT_REJECTED_NOT_ACTIVE = 11;
-    EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_UNSYNCHRONIZED = 12;
-    EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_STATE_UNKNOWN = 13;
-    EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_DAMPED = 14;
-    EDGE_ROBOT_COMMAND_RESULT_REJECTED_INVALID_COMMAND = 15;
-    EDGE_ROBOT_COMMAND_RESULT_REJECTED_STAND_SUPPRESSED = 16;
-    EDGE_ROBOT_COMMAND_RESULT_REJECTED_SHUTTING_DOWN = 17;
-
-    // Reserved lifecycle stages. Edge must not emit these until firmware
-    // provides explicit evidence for receipt and downstream queue acceptance.
-    EDGE_ROBOT_COMMAND_RESULT_FIRMWARE_RECEIVED = 20;
-    EDGE_ROBOT_COMMAND_RESULT_FIRMWARE_ACCEPTED = 21;
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_INACTIVE = 3;
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_UNSYNCHRONIZED = 4;
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_STATE_UNKNOWN = 5;
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_DAMPED = 6;
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_INVALID_COMMAND = 7;
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_SHUTTING_DOWN = 8;
 }
