@@ -9,25 +9,35 @@ import { RobotState } from "./asimov_state_pb";
 import { ControlMode } from "./asimov_common_pb";
 
 /**
+ * Controller synchronization state for the current Edge control owner.
+ *
  * @generated from enum asimov.io.EdgeControllerSyncState
  */
 export enum EdgeControllerSyncState {
   /**
+   * No controller is active
+   *
    * @generated from enum value: EDGE_CONTROLLER_SYNC_STATE_UNSPECIFIED = 0;
    */
   UNSPECIFIED = 0,
 
   /**
+   * Firmware state is not known yet
+   *
    * @generated from enum value: EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_FIRMWARE_STATE = 1;
    */
   WAITING_FOR_FIRMWARE_STATE = 1,
 
   /**
+   * Controller must mirror firmware mode
+   *
    * @generated from enum value: EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_MATCHING_COMMAND = 2;
    */
   WAITING_FOR_MATCHING_COMMAND = 2,
 
   /**
+   * Controller and firmware modes agree
+   *
    * @generated from enum value: EDGE_CONTROLLER_SYNC_STATE_SYNCHRONIZED = 3;
    */
   SYNCHRONIZED = 3,
@@ -41,45 +51,63 @@ proto3.util.setEnumType(EdgeControllerSyncState, "asimov.io.EdgeControllerSyncSt
 ]);
 
 /**
+ * Asynchronous Edge lifecycle and safety transitions broadcast to controllers.
+ *
  * @generated from enum asimov.io.EdgeEventType
  */
 export enum EdgeEventType {
   /**
+   * No event type was provided
+   *
    * @generated from enum value: EDGE_EVENT_UNSPECIFIED = 0;
    */
   EDGE_EVENT_UNSPECIFIED = 0,
 
   /**
+   * Active controller ownership changed
+   *
    * @generated from enum value: EDGE_EVENT_CONTROLLER_CHANGE = 1;
    */
   EDGE_EVENT_CONTROLLER_CHANGE = 1,
 
   /**
+   * Active controller must mirror firmware mode
+   *
    * @generated from enum value: EDGE_EVENT_CONTROLLER_SYNC_REQUIRED = 2;
    */
   EDGE_EVENT_CONTROLLER_SYNC_REQUIRED = 2,
 
   /**
+   * Active controller matched firmware mode
+   *
    * @generated from enum value: EDGE_EVENT_CONTROLLER_SYNCHRONIZED = 3;
    */
   EDGE_EVENT_CONTROLLER_SYNCHRONIZED = 3,
 
   /**
-   * @generated from enum value: EDGE_EVENT_CONNECTOR_CONNECTED = 4;
+   * A controller became available to Edge
+   *
+   * @generated from enum value: EDGE_EVENT_CONTROLLER_CONNECTED = 4;
    */
-  EDGE_EVENT_CONNECTOR_CONNECTED = 4,
+  EDGE_EVENT_CONTROLLER_CONNECTED = 4,
 
   /**
-   * @generated from enum value: EDGE_EVENT_CONNECTOR_DISCONNECTED = 5;
+   * A controller became unavailable to Edge
+   *
+   * @generated from enum value: EDGE_EVENT_CONTROLLER_DISCONNECTED = 5;
    */
-  EDGE_EVENT_CONNECTOR_DISCONNECTED = 5,
+  EDGE_EVENT_CONTROLLER_DISCONNECTED = 5,
 
   /**
+   * Edge stopped motion for safety
+   *
    * @generated from enum value: EDGE_EVENT_SAFETY_STOP = 6;
    */
   EDGE_EVENT_SAFETY_STOP = 6,
 
   /**
+   * Edge began shutting down
+   *
    * @generated from enum value: EDGE_EVENT_SHUTDOWN = 7;
    */
   EDGE_EVENT_SHUTDOWN = 7,
@@ -90,61 +118,77 @@ proto3.util.setEnumType(EdgeEventType, "asimov.io.EdgeEventType", [
   { no: 1, name: "EDGE_EVENT_CONTROLLER_CHANGE" },
   { no: 2, name: "EDGE_EVENT_CONTROLLER_SYNC_REQUIRED" },
   { no: 3, name: "EDGE_EVENT_CONTROLLER_SYNCHRONIZED" },
-  { no: 4, name: "EDGE_EVENT_CONNECTOR_CONNECTED" },
-  { no: 5, name: "EDGE_EVENT_CONNECTOR_DISCONNECTED" },
+  { no: 4, name: "EDGE_EVENT_CONTROLLER_CONNECTED" },
+  { no: 5, name: "EDGE_EVENT_CONTROLLER_DISCONNECTED" },
   { no: 6, name: "EDGE_EVENT_SAFETY_STOP" },
   { no: 7, name: "EDGE_EVENT_SHUTDOWN" },
 ]);
 
 /**
+ * Edge's disposition of one controller command before firmware processing.
+ *
  * @generated from enum asimov.io.EdgeRobotCommandResultCode
  */
 export enum EdgeRobotCommandResultCode {
   /**
+   * No result code was provided
+   *
    * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_UNSPECIFIED = 0;
    */
   EDGE_ROBOT_COMMAND_RESULT_UNSPECIFIED = 0,
 
   /**
-   * Edge accepted the command or consumed it as the controller handshake.
+   * Edge accepted the command
    *
    * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_ACCEPTED = 1;
    */
   EDGE_ROBOT_COMMAND_RESULT_ACCEPTED = 1,
 
   /**
+   * Command completed controller synchronization
+   *
    * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_CONTROLLER_SYNCHRONIZED = 2;
    */
   EDGE_ROBOT_COMMAND_RESULT_CONTROLLER_SYNCHRONIZED = 2,
 
   /**
-   * Edge rejected the command before it could become firmware input.
+   * Source is not the active controller
    *
    * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_INACTIVE = 3;
    */
   EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_INACTIVE = 3,
 
   /**
+   * Controller must mirror firmware first
+   *
    * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_UNSYNCHRONIZED = 4;
    */
   EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_UNSYNCHRONIZED = 4,
 
   /**
+   * Edge has no current firmware state
+   *
    * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_STATE_UNKNOWN = 5;
    */
   EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_STATE_UNKNOWN = 5,
 
   /**
+   * Firmware DAMP state blocks the command
+   *
    * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_DAMPED = 6;
    */
   EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_DAMPED = 6,
 
   /**
+   * Command payload or mode is invalid
+   *
    * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_INVALID_COMMAND = 7;
    */
   EDGE_ROBOT_COMMAND_RESULT_REJECTED_INVALID_COMMAND = 7,
 
   /**
+   * Edge is shutting down
+   *
    * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_SHUTTING_DOWN = 8;
    */
   EDGE_ROBOT_COMMAND_RESULT_REJECTED_SHUTTING_DOWN = 8,
