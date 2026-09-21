@@ -15,6 +15,7 @@ asimov-protocol/
 │   ├── asimov_common.proto      # shared enums/types (robot ↔ firmware)
 │   ├── asimov_state.proto       # robot state
 │   ├── asimov_command.proto     # robot commands
+│   ├── edge.proto               # Edge state, events, and command results
 │   ├── asimov_diagnostics.proto # diagnostics
 │   ├── edge_cloud.proto         # edge ↔ cloud
 │   ├── edge_eol.proto           # end-of-line / calibration

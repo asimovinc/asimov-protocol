@@ -13,6 +13,7 @@ export * as asimovIo from './asimov_command_pb.js';
 export * as asimovIoCommon from './asimov_common_pb.js';
 export * as asimovIoDiagnostics from './asimov_diagnostics_pb.js';
 export * as asimovIoState from './asimov_state_pb.js';
+export * as asimovIoEdge from './edge_pb.js';
 
 // menlo.edge package - edge EOL and cloud protocol
 export * as menloEdgeCloud from './edge_cloud_pb.js';
@@ -39,6 +40,18 @@ export type {
   VelocityCommand,
   EolCommand,
 } from './asimov_command_pb.js';
+
+export type {
+  EdgeMessage,
+  EdgeState,
+  EdgeEvent,
+  EdgeControlIntent,
+  EdgeControllerSyncState,
+  EdgeEventType,
+  EdgeRobotCommandResult,
+  EdgeRobotCommandResultCode,
+  FirmwareObservation,
+} from './edge_pb.js';
 
 export type {
   Alert,
