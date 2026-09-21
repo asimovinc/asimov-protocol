@@ -7,6 +7,7 @@
  * - asimov_common: Common types and enums
  * - asimov_state: Robot state messages
  * - asimov_command: Robot command messages
+ * - edge: Edge-owned state, events, and command results
  * - asimov_diagnostics: Diagnostic messages
  * - edge_cloud: Cloud ↔ Edge communication
  *
