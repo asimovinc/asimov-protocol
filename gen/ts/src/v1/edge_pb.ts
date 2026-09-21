@@ -9,32 +9,6 @@ import { RobotState } from "./asimov_state_pb";
 import { ControlMode } from "./asimov_common_pb";
 
 /**
- * @generated from enum asimov.io.EdgeControlIntent
- */
-export enum EdgeControlIntent {
-  /**
-   * @generated from enum value: EDGE_CONTROL_INTENT_UNSPECIFIED = 0;
-   */
-  UNSPECIFIED = 0,
-
-  /**
-   * @generated from enum value: EDGE_CONTROL_INTENT_VELOCITY = 1;
-   */
-  VELOCITY = 1,
-
-  /**
-   * @generated from enum value: EDGE_CONTROL_INTENT_TRAJECTORY = 2;
-   */
-  TRAJECTORY = 2,
-}
-// Retrieve enum metadata with: proto3.getEnumType(EdgeControlIntent)
-proto3.util.setEnumType(EdgeControlIntent, "asimov.io.EdgeControlIntent", [
-  { no: 0, name: "EDGE_CONTROL_INTENT_UNSPECIFIED" },
-  { no: 1, name: "EDGE_CONTROL_INTENT_VELOCITY" },
-  { no: 2, name: "EDGE_CONTROL_INTENT_TRAJECTORY" },
-]);
-
-/**
  * @generated from enum asimov.io.EdgeControllerSyncState
  */
 export enum EdgeControllerSyncState {
@@ -44,58 +18,26 @@ export enum EdgeControllerSyncState {
   UNSPECIFIED = 0,
 
   /**
-   * @generated from enum value: EDGE_CONTROLLER_SYNC_STATE_NO_ACTIVE_CONTROLLER = 1;
+   * @generated from enum value: EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_FIRMWARE_STATE = 1;
    */
-  NO_ACTIVE_CONTROLLER = 1,
+  WAITING_FOR_FIRMWARE_STATE = 1,
 
   /**
-   * @generated from enum value: EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_FIRMWARE_STATE = 2;
+   * @generated from enum value: EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_MATCHING_COMMAND = 2;
    */
-  WAITING_FOR_FIRMWARE_STATE = 2,
+  WAITING_FOR_MATCHING_COMMAND = 2,
 
   /**
-   * @generated from enum value: EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_MATCHING_COMMAND = 3;
+   * @generated from enum value: EDGE_CONTROLLER_SYNC_STATE_SYNCHRONIZED = 3;
    */
-  WAITING_FOR_MATCHING_COMMAND = 3,
-
-  /**
-   * @generated from enum value: EDGE_CONTROLLER_SYNC_STATE_SYNCHRONIZED = 4;
-   */
-  SYNCHRONIZED = 4,
+  SYNCHRONIZED = 3,
 }
 // Retrieve enum metadata with: proto3.getEnumType(EdgeControllerSyncState)
 proto3.util.setEnumType(EdgeControllerSyncState, "asimov.io.EdgeControllerSyncState", [
   { no: 0, name: "EDGE_CONTROLLER_SYNC_STATE_UNSPECIFIED" },
-  { no: 1, name: "EDGE_CONTROLLER_SYNC_STATE_NO_ACTIVE_CONTROLLER" },
-  { no: 2, name: "EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_FIRMWARE_STATE" },
-  { no: 3, name: "EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_MATCHING_COMMAND" },
-  { no: 4, name: "EDGE_CONTROLLER_SYNC_STATE_SYNCHRONIZED" },
-]);
-
-/**
- * @generated from enum asimov.io.EdgeControllerSyncReason
- */
-export enum EdgeControllerSyncReason {
-  /**
-   * @generated from enum value: EDGE_CONTROLLER_SYNC_REASON_UNSPECIFIED = 0;
-   */
-  UNSPECIFIED = 0,
-
-  /**
-   * @generated from enum value: EDGE_CONTROLLER_SYNC_REASON_CONTROLLER_ACTIVATED = 1;
-   */
-  CONTROLLER_ACTIVATED = 1,
-
-  /**
-   * @generated from enum value: EDGE_CONTROLLER_SYNC_REASON_FIRMWARE_STATE_DIVERGED = 2;
-   */
-  FIRMWARE_STATE_DIVERGED = 2,
-}
-// Retrieve enum metadata with: proto3.getEnumType(EdgeControllerSyncReason)
-proto3.util.setEnumType(EdgeControllerSyncReason, "asimov.io.EdgeControllerSyncReason", [
-  { no: 0, name: "EDGE_CONTROLLER_SYNC_REASON_UNSPECIFIED" },
-  { no: 1, name: "EDGE_CONTROLLER_SYNC_REASON_CONTROLLER_ACTIVATED" },
-  { no: 2, name: "EDGE_CONTROLLER_SYNC_REASON_FIRMWARE_STATE_DIVERGED" },
+  { no: 1, name: "EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_FIRMWARE_STATE" },
+  { no: 2, name: "EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_MATCHING_COMMAND" },
+  { no: 3, name: "EDGE_CONTROLLER_SYNC_STATE_SYNCHRONIZED" },
 ]);
 
 /**
@@ -133,64 +75,14 @@ export enum EdgeEventType {
   EDGE_EVENT_CONNECTOR_DISCONNECTED = 5,
 
   /**
-   * @generated from enum value: EDGE_EVENT_FIRMWARE_STATE_DIVERGED = 6;
+   * @generated from enum value: EDGE_EVENT_SAFETY_STOP = 6;
    */
-  EDGE_EVENT_FIRMWARE_STATE_DIVERGED = 6,
+  EDGE_EVENT_SAFETY_STOP = 6,
 
   /**
-   * @generated from enum value: EDGE_EVENT_COMMAND_DROPPED_DISCONNECTED = 10;
+   * @generated from enum value: EDGE_EVENT_SHUTDOWN = 7;
    */
-  EDGE_EVENT_COMMAND_DROPPED_DISCONNECTED = 10,
-
-  /**
-   * @generated from enum value: EDGE_EVENT_COMMAND_DROPPED_NOT_ACTIVE = 11;
-   */
-  EDGE_EVENT_COMMAND_DROPPED_NOT_ACTIVE = 11,
-
-  /**
-   * @generated from enum value: EDGE_EVENT_COMMAND_DROPPED_CONTROLLER_UNSYNCHRONIZED = 12;
-   */
-  EDGE_EVENT_COMMAND_DROPPED_CONTROLLER_UNSYNCHRONIZED = 12,
-
-  /**
-   * @generated from enum value: EDGE_EVENT_COMMAND_DROPPED_FIRMWARE_STATE_UNKNOWN = 13;
-   */
-  EDGE_EVENT_COMMAND_DROPPED_FIRMWARE_STATE_UNKNOWN = 13,
-
-  /**
-   * @generated from enum value: EDGE_EVENT_COMMAND_DROPPED_FIRMWARE_DAMPED = 14;
-   */
-  EDGE_EVENT_COMMAND_DROPPED_FIRMWARE_DAMPED = 14,
-
-  /**
-   * @generated from enum value: EDGE_EVENT_COMMAND_DROPPED_INVALID_COMMAND = 15;
-   */
-  EDGE_EVENT_COMMAND_DROPPED_INVALID_COMMAND = 15,
-
-  /**
-   * @generated from enum value: EDGE_EVENT_STAND_SUPPRESSED = 16;
-   */
-  EDGE_EVENT_STAND_SUPPRESSED = 16,
-
-  /**
-   * @generated from enum value: EDGE_EVENT_SAFE_STOP = 20;
-   */
-  EDGE_EVENT_SAFE_STOP = 20,
-
-  /**
-   * @generated from enum value: EDGE_EVENT_TRAJECTORY_LOST = 21;
-   */
-  EDGE_EVENT_TRAJECTORY_LOST = 21,
-
-  /**
-   * @generated from enum value: EDGE_EVENT_OPERATOR_LOST = 22;
-   */
-  EDGE_EVENT_OPERATOR_LOST = 22,
-
-  /**
-   * @generated from enum value: EDGE_EVENT_SHUTDOWN = 23;
-   */
-  EDGE_EVENT_SHUTDOWN = 23,
+  EDGE_EVENT_SHUTDOWN = 7,
 }
 // Retrieve enum metadata with: proto3.getEnumType(EdgeEventType)
 proto3.util.setEnumType(EdgeEventType, "asimov.io.EdgeEventType", [
@@ -200,18 +92,8 @@ proto3.util.setEnumType(EdgeEventType, "asimov.io.EdgeEventType", [
   { no: 3, name: "EDGE_EVENT_CONTROLLER_SYNCHRONIZED" },
   { no: 4, name: "EDGE_EVENT_CONNECTOR_CONNECTED" },
   { no: 5, name: "EDGE_EVENT_CONNECTOR_DISCONNECTED" },
-  { no: 6, name: "EDGE_EVENT_FIRMWARE_STATE_DIVERGED" },
-  { no: 10, name: "EDGE_EVENT_COMMAND_DROPPED_DISCONNECTED" },
-  { no: 11, name: "EDGE_EVENT_COMMAND_DROPPED_NOT_ACTIVE" },
-  { no: 12, name: "EDGE_EVENT_COMMAND_DROPPED_CONTROLLER_UNSYNCHRONIZED" },
-  { no: 13, name: "EDGE_EVENT_COMMAND_DROPPED_FIRMWARE_STATE_UNKNOWN" },
-  { no: 14, name: "EDGE_EVENT_COMMAND_DROPPED_FIRMWARE_DAMPED" },
-  { no: 15, name: "EDGE_EVENT_COMMAND_DROPPED_INVALID_COMMAND" },
-  { no: 16, name: "EDGE_EVENT_STAND_SUPPRESSED" },
-  { no: 20, name: "EDGE_EVENT_SAFE_STOP" },
-  { no: 21, name: "EDGE_EVENT_TRAJECTORY_LOST" },
-  { no: 22, name: "EDGE_EVENT_OPERATOR_LOST" },
-  { no: 23, name: "EDGE_EVENT_SHUTDOWN" },
+  { no: 6, name: "EDGE_EVENT_SAFETY_STOP" },
+  { no: 7, name: "EDGE_EVENT_SHUTDOWN" },
 ]);
 
 /**
@@ -226,9 +108,9 @@ export enum EdgeRobotCommandResultCode {
   /**
    * Edge accepted the command or consumed it as the controller handshake.
    *
-   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_EDGE_ACCEPTED = 1;
+   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_ACCEPTED = 1;
    */
-  EDGE_ROBOT_COMMAND_RESULT_EDGE_ACCEPTED = 1,
+  EDGE_ROBOT_COMMAND_RESULT_ACCEPTED = 1,
 
   /**
    * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_CONTROLLER_SYNCHRONIZED = 2;
@@ -238,73 +120,46 @@ export enum EdgeRobotCommandResultCode {
   /**
    * Edge rejected the command before it could become firmware input.
    *
-   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_DISCONNECTED = 10;
+   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_INACTIVE = 3;
    */
-  EDGE_ROBOT_COMMAND_RESULT_REJECTED_DISCONNECTED = 10,
+  EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_INACTIVE = 3,
 
   /**
-   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_NOT_ACTIVE = 11;
+   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_UNSYNCHRONIZED = 4;
    */
-  EDGE_ROBOT_COMMAND_RESULT_REJECTED_NOT_ACTIVE = 11,
+  EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_UNSYNCHRONIZED = 4,
 
   /**
-   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_UNSYNCHRONIZED = 12;
+   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_STATE_UNKNOWN = 5;
    */
-  EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_UNSYNCHRONIZED = 12,
+  EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_STATE_UNKNOWN = 5,
 
   /**
-   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_STATE_UNKNOWN = 13;
+   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_DAMPED = 6;
    */
-  EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_STATE_UNKNOWN = 13,
+  EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_DAMPED = 6,
 
   /**
-   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_DAMPED = 14;
+   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_INVALID_COMMAND = 7;
    */
-  EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_DAMPED = 14,
+  EDGE_ROBOT_COMMAND_RESULT_REJECTED_INVALID_COMMAND = 7,
 
   /**
-   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_INVALID_COMMAND = 15;
+   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_SHUTTING_DOWN = 8;
    */
-  EDGE_ROBOT_COMMAND_RESULT_REJECTED_INVALID_COMMAND = 15,
-
-  /**
-   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_STAND_SUPPRESSED = 16;
-   */
-  EDGE_ROBOT_COMMAND_RESULT_REJECTED_STAND_SUPPRESSED = 16,
-
-  /**
-   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_REJECTED_SHUTTING_DOWN = 17;
-   */
-  EDGE_ROBOT_COMMAND_RESULT_REJECTED_SHUTTING_DOWN = 17,
-
-  /**
-   * Reserved lifecycle stages. Edge must not emit these until firmware
-   * provides explicit evidence for receipt and downstream queue acceptance.
-   *
-   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_FIRMWARE_RECEIVED = 20;
-   */
-  EDGE_ROBOT_COMMAND_RESULT_FIRMWARE_RECEIVED = 20,
-
-  /**
-   * @generated from enum value: EDGE_ROBOT_COMMAND_RESULT_FIRMWARE_ACCEPTED = 21;
-   */
-  EDGE_ROBOT_COMMAND_RESULT_FIRMWARE_ACCEPTED = 21,
+  EDGE_ROBOT_COMMAND_RESULT_REJECTED_SHUTTING_DOWN = 8,
 }
 // Retrieve enum metadata with: proto3.getEnumType(EdgeRobotCommandResultCode)
 proto3.util.setEnumType(EdgeRobotCommandResultCode, "asimov.io.EdgeRobotCommandResultCode", [
   { no: 0, name: "EDGE_ROBOT_COMMAND_RESULT_UNSPECIFIED" },
-  { no: 1, name: "EDGE_ROBOT_COMMAND_RESULT_EDGE_ACCEPTED" },
+  { no: 1, name: "EDGE_ROBOT_COMMAND_RESULT_ACCEPTED" },
   { no: 2, name: "EDGE_ROBOT_COMMAND_RESULT_CONTROLLER_SYNCHRONIZED" },
-  { no: 10, name: "EDGE_ROBOT_COMMAND_RESULT_REJECTED_DISCONNECTED" },
-  { no: 11, name: "EDGE_ROBOT_COMMAND_RESULT_REJECTED_NOT_ACTIVE" },
-  { no: 12, name: "EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_UNSYNCHRONIZED" },
-  { no: 13, name: "EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_STATE_UNKNOWN" },
-  { no: 14, name: "EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_DAMPED" },
-  { no: 15, name: "EDGE_ROBOT_COMMAND_RESULT_REJECTED_INVALID_COMMAND" },
-  { no: 16, name: "EDGE_ROBOT_COMMAND_RESULT_REJECTED_STAND_SUPPRESSED" },
-  { no: 17, name: "EDGE_ROBOT_COMMAND_RESULT_REJECTED_SHUTTING_DOWN" },
-  { no: 20, name: "EDGE_ROBOT_COMMAND_RESULT_FIRMWARE_RECEIVED" },
-  { no: 21, name: "EDGE_ROBOT_COMMAND_RESULT_FIRMWARE_ACCEPTED" },
+  { no: 3, name: "EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_INACTIVE" },
+  { no: 4, name: "EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_UNSYNCHRONIZED" },
+  { no: 5, name: "EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_STATE_UNKNOWN" },
+  { no: 6, name: "EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_DAMPED" },
+  { no: 7, name: "EDGE_ROBOT_COMMAND_RESULT_REJECTED_INVALID_COMMAND" },
+  { no: 8, name: "EDGE_ROBOT_COMMAND_RESULT_REJECTED_SHUTTING_DOWN" },
 ]);
 
 /**
@@ -396,19 +251,17 @@ export class EdgeState extends Message<EdgeState> {
   activeController = "";
 
   /**
-   * @generated from field: asimov.io.EdgeControlIntent control_intent = 4;
-   */
-  controlIntent = EdgeControlIntent.UNSPECIFIED;
-
-  /**
-   * @generated from field: asimov.io.EdgeControllerSyncState controller_sync_state = 5;
+   * @generated from field: asimov.io.EdgeControllerSyncState controller_sync_state = 4;
    */
   controllerSyncState = EdgeControllerSyncState.UNSPECIFIED;
 
   /**
-   * @generated from field: asimov.io.EdgeControllerSyncReason controller_sync_reason = 6;
+   * Human-readable diagnostics only. Clients must branch on
+   * controller_sync_state, not this text.
+   *
+   * @generated from field: string controller_sync_detail = 5;
    */
-  controllerSyncReason = EdgeControllerSyncReason.UNSPECIFIED;
+  controllerSyncDetail = "";
 
   constructor(data?: PartialMessage<EdgeState>) {
     super();
@@ -421,9 +274,8 @@ export class EdgeState extends Message<EdgeState> {
     { no: 1, name: "timestamp_us", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
     { no: 2, name: "robot_state", kind: "message", T: RobotState },
     { no: 3, name: "active_controller", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 4, name: "control_intent", kind: "enum", T: proto3.getEnumType(EdgeControlIntent) },
-    { no: 5, name: "controller_sync_state", kind: "enum", T: proto3.getEnumType(EdgeControllerSyncState) },
-    { no: 6, name: "controller_sync_reason", kind: "enum", T: proto3.getEnumType(EdgeControllerSyncReason) },
+    { no: 4, name: "controller_sync_state", kind: "enum", T: proto3.getEnumType(EdgeControllerSyncState) },
+    { no: 5, name: "controller_sync_detail", kind: "scalar", T: 9 /* ScalarType.STRING */ },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): EdgeState {
@@ -469,19 +321,9 @@ export class EdgeEvent extends Message<EdgeEvent> {
   source = "";
 
   /**
-   * @generated from field: string previous_controller = 4;
-   */
-  previousController = "";
-
-  /**
-   * @generated from field: string active_controller = 5;
-   */
-  activeController = "";
-
-  /**
    * Human-readable diagnostics only. Clients must branch on type, not text.
    *
-   * @generated from field: string detail = 6;
+   * @generated from field: string detail = 4;
    */
   detail = "";
 
@@ -496,9 +338,7 @@ export class EdgeEvent extends Message<EdgeEvent> {
     { no: 1, name: "timestamp_us", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
     { no: 2, name: "type", kind: "enum", T: proto3.getEnumType(EdgeEventType) },
     { no: 3, name: "source", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 4, name: "previous_controller", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 5, name: "active_controller", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 6, name: "detail", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "detail", kind: "scalar", T: 9 /* ScalarType.STRING */ },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): EdgeEvent {
