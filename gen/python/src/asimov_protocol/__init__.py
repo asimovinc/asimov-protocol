@@ -17,7 +17,8 @@ from .alerts import (
     AlertSeverity,
     get_alert_definition,
 )
-from .faults import (
+from .error_flags import (
+    ERROR_FLAGS_FIRST_ALERT_BIT,
     ERROR_FLAGS_WORD_BITS,
     ErrorFlagsReport,
     FAULT_DAMP_LATCHED_FLAG,
@@ -35,6 +36,7 @@ __all__ = [
     "KNOWN_ALERTS",
     "AlertDefinition",
     "AlertSeverity",
+    "ERROR_FLAGS_FIRST_ALERT_BIT",
     "ERROR_FLAGS_WORD_BITS",
     "ErrorFlagsReport",
     "FAULT_DAMP_LATCHED_FLAG",

@@ -3,6 +3,7 @@
 export const ALERT_COUNT = 48;
 export const ALERTS_PER_SEVERITY = 16;
 export const ERROR_FLAGS_WORD_BITS = 32;
+export const ERROR_FLAGS_FIRST_ALERT_BIT = 1;
 export const FAULT_DAMP_LATCHED_FLAG = 1;
 
 export const ALERT_CATALOG_DATA = [
