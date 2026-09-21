@@ -1,6 +1,7 @@
 /** Stable identities and operator copy for RobotState.errorFlags. */
 
 import {
+  ERROR_FLAGS_FIRST_ALERT_BIT,
   ERROR_FLAGS_WORD_BITS,
   FAULT_DAMP_LATCHED_FLAG,
 } from "./_alert_catalog.generated.js";
@@ -24,15 +25,19 @@ export interface ErrorFlagsReport {
   readonly unknownFlags: number;
 }
 
-export { ERROR_FLAGS_WORD_BITS, FAULT_DAMP_LATCHED_FLAG };
+export {
+  ERROR_FLAGS_FIRST_ALERT_BIT,
+  ERROR_FLAGS_WORD_BITS,
+  FAULT_DAMP_LATCHED_FLAG,
+};
 
 export const KNOWN_SAFETY_FAULTS: readonly SafetyFault[] = ALERT_CATALOG
   .filter(
     (alert) => alert.severityValue === AlertSeverity.Critical && !alert.reserved,
   )
   .map((alert) => ({
-    bit: 1 + alert.alertId,
-    flag: 2 ** (1 + alert.alertId),
+    bit: ERROR_FLAGS_FIRST_ALERT_BIT + alert.alertId,
+    flag: 2 ** (ERROR_FLAGS_FIRST_ALERT_BIT + alert.alertId),
     identity: alert.identity,
     operatorCopy: alert.operatorCopy,
     alertId: alert.alertId,

@@ -25,4 +25,4 @@ export * as v1 from './v1/index.js';
 
 // Complete active-alert vocabulary plus the critical-only errorFlags decoder.
 export * from './alerts.js';
-export * from './faults.js';
+export * from './error_flags.js';

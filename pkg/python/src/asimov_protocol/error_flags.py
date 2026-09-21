@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ._alert_catalog import (
+    ERROR_FLAGS_FIRST_ALERT_BIT,
     ERROR_FLAGS_WORD_BITS,
     FAULT_DAMP_LATCHED_FLAG,
 )
@@ -36,8 +37,8 @@ class ErrorFlagsReport:
 
 KNOWN_SAFETY_FAULTS = tuple(
     SafetyFault(
-        bit=1 + alert.alert_id,
-        flag=2 ** (1 + alert.alert_id),
+        bit=ERROR_FLAGS_FIRST_ALERT_BIT + alert.alert_id,
+        flag=2 ** (ERROR_FLAGS_FIRST_ALERT_BIT + alert.alert_id),
         identity=alert.identity,
         operator_copy=alert.operator_copy,
         alert_id=alert.alert_id,
@@ -95,6 +96,7 @@ def decode_error_flags(value: int) -> ErrorFlagsReport:
 
 
 __all__ = [
+    "ERROR_FLAGS_FIRST_ALERT_BIT",
     "ERROR_FLAGS_WORD_BITS",
     "ErrorFlagsReport",
     "FAULT_DAMP_LATCHED_FLAG",

@@ -8,13 +8,13 @@ const catalog = JSON.parse(readFileSync(catalogPath, "utf8"));
 const layout = validateAlertCatalog(catalog);
 const json = (value) => JSON.stringify(value);
 
-const pythonAlerts = catalog.alerts.map((alert) => [
+const pythonAlerts = layout.alerts.map((alert) => [
   "    {",
   `        "alert_id": ${alert.alert_id},`,
   `        "enum_name": ${json(alert.enum_name)},`,
   `        "identity": ${json(alert.identity)},`,
   `        "severity": ${json(alert.severity)},`,
-  `        "severity_value": ${layout.severities.find((item) => item.name === alert.severity).value},`,
+  `        "severity_value": ${alert.severity_value},`,
   `        "operator_copy": ${json(alert.operator_copy)},`,
   `        "reserved": ${alert.reserved ? "True" : "False"},`,
   "    },",
@@ -26,17 +26,18 @@ writeFileSync(
   `ALERT_COUNT = ${layout.alertCount}\n` +
   `ALERTS_PER_SEVERITY = ${layout.alertsPerSeverity}\n` +
   `ERROR_FLAGS_WORD_BITS = ${layout.wordBits}\n` +
+  `ERROR_FLAGS_FIRST_ALERT_BIT = ${layout.firstAlertBit}\n` +
   `FAULT_DAMP_LATCHED_FLAG = ${2 ** layout.latchBit}\n\n` +
   `ALERT_CATALOG_DATA = (\n${pythonAlerts}\n)\n`,
 );
 
-const typescriptAlerts = catalog.alerts.map((alert) => [
+const typescriptAlerts = layout.alerts.map((alert) => [
   "  {",
   `    alertId: ${alert.alert_id},`,
   `    enumName: ${json(alert.enum_name)},`,
   `    identity: ${json(alert.identity)},`,
   `    severity: ${json(alert.severity)},`,
-  `    severityValue: ${layout.severities.find((item) => item.name === alert.severity).value},`,
+  `    severityValue: ${alert.severity_value},`,
   `    operatorCopy: ${json(alert.operator_copy)},`,
   `    reserved: ${alert.reserved},`,
   "  },",
@@ -48,11 +49,16 @@ writeFileSync(
   `export const ALERT_COUNT = ${layout.alertCount};\n` +
   `export const ALERTS_PER_SEVERITY = ${layout.alertsPerSeverity};\n` +
   `export const ERROR_FLAGS_WORD_BITS = ${layout.wordBits};\n` +
+  `export const ERROR_FLAGS_FIRST_ALERT_BIT = ${layout.firstAlertBit};\n` +
   `export const FAULT_DAMP_LATCHED_FLAG = ${2 ** layout.latchBit};\n\n` +
   `export const ALERT_CATALOG_DATA = [\n${typescriptAlerts}\n] as const;\n`,
 );
 
-const cAlerts = catalog.alerts.map((alert) =>
+const cSeverities = layout.severities.map((severity, index) => {
+  const suffix = index === layout.severities.length - 1 ? "" : ",";
+  return `    ALERT_SEVERITY_${severity.name.toUpperCase()} = ${severity.value}${suffix}`;
+}).join("\n");
+const cAlerts = layout.alerts.map((alert) =>
   `    ${alert.enum_name} = ${alert.alert_id},  /**< ${alert.operator_copy} */`
 ).join("\n");
 const cHeaderDir = new URL("../../gen/c/include/asimov_protocol/", import.meta.url);
@@ -63,9 +69,7 @@ writeFileSync(
   "#ifndef ASIMOV_PROTOCOL_ALERT_CATALOG_GENERATED_H\n" +
   "#define ASIMOV_PROTOCOL_ALERT_CATALOG_GENERATED_H\n\n" +
   "typedef enum {\n" +
-  "    ALERT_SEVERITY_CRITICAL = 0,\n" +
-  "    ALERT_SEVERITY_WARNING = 1,\n" +
-  "    ALERT_SEVERITY_INFO = 2\n" +
+  `${cSeverities}\n` +
   "} AlertSeverity_E;\n\n" +
   `#define ALERTS_PER_SEVERITY ${layout.alertsPerSeverity}\n\n` +
   "typedef enum {\n" +

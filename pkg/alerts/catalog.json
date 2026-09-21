@@ -1,68 +1,75 @@
 {
   "catalog_version": 1,
-  "alert_count": 48,
-  "alerts_per_severity": 16,
-  "severities": [
-    { "name": "critical", "value": 0, "first_alert_id": 0 },
-    { "name": "warning", "value": 1, "first_alert_id": 16 },
-    { "name": "info", "value": 2, "first_alert_id": 32 }
-  ],
-  "error_flags": {
-    "word_bits": 32,
+  "error_flags_layout": {
     "latch_bit": 0,
-    "alert_shift": 1,
-    "critical_alert_slots": 16
+    "first_alert_bit": 1
   },
-  "alerts": [
-    { "alert_id": 0, "enum_name": "ALERT_MOTOR_COMM_LOSS", "identity": "motor_comm_loss", "severity": "critical", "operator_copy": "Motor communication was lost.", "reserved": false },
-    { "alert_id": 1, "enum_name": "ALERT_MOTOR_OVERCURRENT", "identity": "motor_overcurrent", "severity": "critical", "operator_copy": "A motor drew too much current.", "reserved": false },
-    { "alert_id": 2, "enum_name": "ALERT_MOTOR_OVERTEMP", "identity": "motor_overtemp", "severity": "critical", "operator_copy": "A motor became too hot.", "reserved": false },
-    { "alert_id": 3, "enum_name": "ALERT_IMU_FAILURE", "identity": "imu_failure", "severity": "critical", "operator_copy": "The IMU stopped reporting correctly.", "reserved": false },
-    { "alert_id": 4, "enum_name": "ALERT_WATCHDOG_TIMEOUT", "identity": "watchdog_timeout", "severity": "critical", "operator_copy": "A firmware thread stopped responding.", "reserved": false },
-    { "alert_id": 5, "enum_name": "ALERT_MOTOR_ENCODER_ERROR", "identity": "motor_encoder_error", "severity": "critical", "operator_copy": "A motor encoder reported an error.", "reserved": false },
-    { "alert_id": 6, "enum_name": "ALERT_RESERVED_CRITICAL_6", "identity": "reserved_critical_6", "severity": "critical", "operator_copy": "Reserved critical alert slot 6.", "reserved": true },
-    { "alert_id": 7, "enum_name": "ALERT_FALL_DETECTED", "identity": "fall_detected", "severity": "critical", "operator_copy": "A fall was detected.", "reserved": false },
-    { "alert_id": 8, "enum_name": "ALERT_POLICY_SPAZ", "identity": "policy_spaz", "severity": "critical", "operator_copy": "The motion policy became unstable.", "reserved": false },
-    { "alert_id": 9, "enum_name": "ALERT_TUMBLE_DETECTED", "identity": "tumble_detected", "severity": "critical", "operator_copy": "A tumble was detected.", "reserved": false },
-    { "alert_id": 10, "enum_name": "ALERT_MOTOR_PARTIAL_LOSS", "identity": "motor_partial_loss", "severity": "critical", "operator_copy": "Some motors stopped responding.", "reserved": false },
-    { "alert_id": 11, "enum_name": "ALERT_JOINT_OUT_OF_RANGE", "identity": "joint_out_of_range", "severity": "critical", "operator_copy": "A joint moved outside its configured limit.", "reserved": false },
-    { "alert_id": 12, "enum_name": "ALERT_BMS_COMM_LOSS", "identity": "bms_comm_loss", "severity": "critical", "operator_copy": "Battery management communication was lost.", "reserved": false },
-    { "alert_id": 13, "enum_name": "ALERT_BMS_PROTECTION", "identity": "bms_protection", "severity": "critical", "operator_copy": "The battery management system reported a protection condition.", "reserved": false },
-    { "alert_id": 14, "enum_name": "ALERT_INFERENCE_FAILURE", "identity": "inference_failure", "severity": "critical", "operator_copy": "The motion policy stopped producing valid results.", "reserved": false },
-    { "alert_id": 15, "enum_name": "ALERT_RESERVED_CRITICAL_15", "identity": "reserved_critical_15", "severity": "critical", "operator_copy": "Reserved critical alert slot 15.", "reserved": true },
-
-    { "alert_id": 16, "enum_name": "ALERT_MOTOR_DRV_FAULT", "identity": "motor_drv_fault", "severity": "warning", "operator_copy": "A motor driver reported a fault.", "reserved": false },
-    { "alert_id": 17, "enum_name": "ALERT_MOTOR_TEMP_HIGH", "identity": "motor_temp_high", "severity": "warning", "operator_copy": "A motor temperature is high.", "reserved": false },
-    { "alert_id": 18, "enum_name": "ALERT_IMU_DEGRADED", "identity": "imu_degraded", "severity": "warning", "operator_copy": "IMU accuracy is degraded.", "reserved": false },
-    { "alert_id": 19, "enum_name": "ALERT_CAN_ERRORS", "identity": "can_errors", "severity": "warning", "operator_copy": "The CAN bus is reporting errors.", "reserved": false },
-    { "alert_id": 20, "enum_name": "ALERT_POLICY_LATE", "identity": "policy_late", "severity": "warning", "operator_copy": "The motion policy loop is running late.", "reserved": false },
-    { "alert_id": 21, "enum_name": "ALERT_CAN_TIMEOUT", "identity": "can_timeout", "severity": "warning", "operator_copy": "A CAN response timed out.", "reserved": false },
-    { "alert_id": 22, "enum_name": "ALERT_CAN_BUS_OFF", "identity": "can_bus_off", "severity": "warning", "operator_copy": "The CAN bus entered bus-off state.", "reserved": false },
-    { "alert_id": 23, "enum_name": "ALERT_CAN_TX_FAILURE", "identity": "can_tx_failure", "severity": "warning", "operator_copy": "A CAN transmission failed.", "reserved": false },
-    { "alert_id": 24, "enum_name": "ALERT_MOTOR_UNDERVOLTAGE", "identity": "motor_undervoltage", "severity": "warning", "operator_copy": "A motor supply voltage is too low.", "reserved": false },
-    { "alert_id": 25, "enum_name": "ALERT_MOTOR_BRAKE_OVERVOLT", "identity": "motor_brake_overvolt", "severity": "warning", "operator_copy": "A motor brake voltage is too high.", "reserved": false },
-    { "alert_id": 26, "enum_name": "ALERT_CAN_UTILIZATION_HIGH", "identity": "can_utilization_high", "severity": "warning", "operator_copy": "CAN bus utilization is high.", "reserved": false },
-    { "alert_id": 27, "enum_name": "ALERT_BMS_LOW_SOC", "identity": "bms_low_soc", "severity": "warning", "operator_copy": "Battery state of charge is low.", "reserved": false },
-    { "alert_id": 28, "enum_name": "ALERT_INVALID_GAINS", "identity": "invalid_gains", "severity": "warning", "operator_copy": "Motor gains exceeded the physical range and were clamped.", "reserved": false },
-    { "alert_id": 29, "enum_name": "ALERT_RESERVED_WARNING_29", "identity": "reserved_warning_29", "severity": "warning", "operator_copy": "Reserved warning alert slot 29.", "reserved": true },
-    { "alert_id": 30, "enum_name": "ALERT_RESERVED_WARNING_30", "identity": "reserved_warning_30", "severity": "warning", "operator_copy": "Reserved warning alert slot 30.", "reserved": true },
-    { "alert_id": 31, "enum_name": "ALERT_RESERVED_WARNING_31", "identity": "reserved_warning_31", "severity": "warning", "operator_copy": "Reserved warning alert slot 31.", "reserved": true },
-
-    { "alert_id": 32, "enum_name": "ALERT_MODE_CHANGE", "identity": "mode_change", "severity": "info", "operator_copy": "The control mode changed.", "reserved": false },
-    { "alert_id": 33, "enum_name": "ALERT_RESERVED_INFO_33", "identity": "reserved_info_33", "severity": "info", "operator_copy": "Reserved info alert slot 33.", "reserved": true },
-    { "alert_id": 34, "enum_name": "ALERT_IMU_STALE", "identity": "imu_stale", "severity": "info", "operator_copy": "IMU data is stale.", "reserved": false },
-    { "alert_id": 35, "enum_name": "ALERT_IMU_CALIBRATION_LOW", "identity": "imu_calibration_low", "severity": "info", "operator_copy": "IMU calibration quality is low.", "reserved": false },
-    { "alert_id": 36, "enum_name": "ALERT_POLICY_INFERENCE_TIMEOUT", "identity": "policy_inference_timeout", "severity": "info", "operator_copy": "Motion policy inference exceeded its timeout.", "reserved": false },
-    { "alert_id": 37, "enum_name": "ALERT_POLICY_DEADLINE_MISS", "identity": "policy_deadline_miss", "severity": "info", "operator_copy": "The motion policy missed a deadline.", "reserved": false },
-    { "alert_id": 38, "enum_name": "ALERT_MOTOR_MISSING", "identity": "motor_missing", "severity": "info", "operator_copy": "A motor was missing during discovery.", "reserved": false },
-    { "alert_id": 39, "enum_name": "ALERT_INFERENCE_JITTER", "identity": "inference_jitter", "severity": "info", "operator_copy": "Motion policy inference timing is unstable.", "reserved": false },
-    { "alert_id": 40, "enum_name": "ALERT_IMU_RATE_DROP", "identity": "imu_rate_drop", "severity": "info", "operator_copy": "The IMU update rate dropped below the expected rate.", "reserved": false },
-    { "alert_id": 41, "enum_name": "ALERT_BMS_CELL_TEMP_HIGH", "identity": "bms_cell_temp_high", "severity": "info", "operator_copy": "A battery cell temperature is high.", "reserved": false },
-    { "alert_id": 42, "enum_name": "ALERT_RESERVED_INFO_42", "identity": "reserved_info_42", "severity": "info", "operator_copy": "Reserved info alert slot 42.", "reserved": true },
-    { "alert_id": 43, "enum_name": "ALERT_RESERVED_INFO_43", "identity": "reserved_info_43", "severity": "info", "operator_copy": "Reserved info alert slot 43.", "reserved": true },
-    { "alert_id": 44, "enum_name": "ALERT_RESERVED_INFO_44", "identity": "reserved_info_44", "severity": "info", "operator_copy": "Reserved info alert slot 44.", "reserved": true },
-    { "alert_id": 45, "enum_name": "ALERT_RESERVED_INFO_45", "identity": "reserved_info_45", "severity": "info", "operator_copy": "Reserved info alert slot 45.", "reserved": true },
-    { "alert_id": 46, "enum_name": "ALERT_RESERVED_INFO_46", "identity": "reserved_info_46", "severity": "info", "operator_copy": "Reserved info alert slot 46.", "reserved": true },
-    { "alert_id": 47, "enum_name": "ALERT_RESERVED_INFO_47", "identity": "reserved_info_47", "severity": "info", "operator_copy": "Reserved info alert slot 47.", "reserved": true }
-  ]
+  "alerts": {
+    "critical": {
+      "value": 0,
+      "first_alert_id": 0,
+      "alerts": [
+        { "alert_id": 0, "enum_name": "ALERT_MOTOR_COMM_LOSS", "identity": "motor_comm_loss", "operator_copy": "Motor communication was lost.", "reserved": false },
+        { "alert_id": 1, "enum_name": "ALERT_MOTOR_OVERCURRENT", "identity": "motor_overcurrent", "operator_copy": "A motor drew too much current.", "reserved": false },
+        { "alert_id": 2, "enum_name": "ALERT_MOTOR_OVERTEMP", "identity": "motor_overtemp", "operator_copy": "A motor became too hot.", "reserved": false },
+        { "alert_id": 3, "enum_name": "ALERT_IMU_FAILURE", "identity": "imu_failure", "operator_copy": "The IMU stopped reporting correctly.", "reserved": false },
+        { "alert_id": 4, "enum_name": "ALERT_WATCHDOG_TIMEOUT", "identity": "watchdog_timeout", "operator_copy": "A firmware thread stopped responding.", "reserved": false },
+        { "alert_id": 5, "enum_name": "ALERT_MOTOR_ENCODER_ERROR", "identity": "motor_encoder_error", "operator_copy": "A motor encoder reported an error.", "reserved": false },
+        { "alert_id": 6, "enum_name": "ALERT_RESERVED_CRITICAL_6", "identity": "reserved_critical_6", "operator_copy": "Reserved critical alert slot 6.", "reserved": true },
+        { "alert_id": 7, "enum_name": "ALERT_FALL_DETECTED", "identity": "fall_detected", "operator_copy": "A fall was detected.", "reserved": false },
+        { "alert_id": 8, "enum_name": "ALERT_POLICY_SPAZ", "identity": "policy_spaz", "operator_copy": "The motion policy became unstable.", "reserved": false },
+        { "alert_id": 9, "enum_name": "ALERT_TUMBLE_DETECTED", "identity": "tumble_detected", "operator_copy": "A tumble was detected.", "reserved": false },
+        { "alert_id": 10, "enum_name": "ALERT_MOTOR_PARTIAL_LOSS", "identity": "motor_partial_loss", "operator_copy": "Some motors stopped responding.", "reserved": false },
+        { "alert_id": 11, "enum_name": "ALERT_JOINT_OUT_OF_RANGE", "identity": "joint_out_of_range", "operator_copy": "A joint moved outside its configured limit.", "reserved": false },
+        { "alert_id": 12, "enum_name": "ALERT_BMS_COMM_LOSS", "identity": "bms_comm_loss", "operator_copy": "Battery management communication was lost.", "reserved": false },
+        { "alert_id": 13, "enum_name": "ALERT_BMS_PROTECTION", "identity": "bms_protection", "operator_copy": "The battery management system reported a protection condition.", "reserved": false },
+        { "alert_id": 14, "enum_name": "ALERT_INFERENCE_FAILURE", "identity": "inference_failure", "operator_copy": "The motion policy stopped producing valid results.", "reserved": false },
+        { "alert_id": 15, "enum_name": "ALERT_RESERVED_CRITICAL_15", "identity": "reserved_critical_15", "operator_copy": "Reserved critical alert slot 15.", "reserved": true }
+      ]
+    },
+    "warning": {
+      "value": 1,
+      "first_alert_id": 16,
+      "alerts": [
+        { "alert_id": 16, "enum_name": "ALERT_MOTOR_DRV_FAULT", "identity": "motor_drv_fault", "operator_copy": "A motor driver reported a fault.", "reserved": false },
+        { "alert_id": 17, "enum_name": "ALERT_MOTOR_TEMP_HIGH", "identity": "motor_temp_high", "operator_copy": "A motor temperature is high.", "reserved": false },
+        { "alert_id": 18, "enum_name": "ALERT_IMU_DEGRADED", "identity": "imu_degraded", "operator_copy": "IMU accuracy is degraded.", "reserved": false },
+        { "alert_id": 19, "enum_name": "ALERT_CAN_ERRORS", "identity": "can_errors", "operator_copy": "The CAN bus is reporting errors.", "reserved": false },
+        { "alert_id": 20, "enum_name": "ALERT_POLICY_LATE", "identity": "policy_late", "operator_copy": "The motion policy loop is running late.", "reserved": false },
+        { "alert_id": 21, "enum_name": "ALERT_CAN_TIMEOUT", "identity": "can_timeout", "operator_copy": "A CAN response timed out.", "reserved": false },
+        { "alert_id": 22, "enum_name": "ALERT_CAN_BUS_OFF", "identity": "can_bus_off", "operator_copy": "The CAN bus entered bus-off state.", "reserved": false },
+        { "alert_id": 23, "enum_name": "ALERT_CAN_TX_FAILURE", "identity": "can_tx_failure", "operator_copy": "A CAN transmission failed.", "reserved": false },
+        { "alert_id": 24, "enum_name": "ALERT_MOTOR_UNDERVOLTAGE", "identity": "motor_undervoltage", "operator_copy": "A motor supply voltage is too low.", "reserved": false },
+        { "alert_id": 25, "enum_name": "ALERT_MOTOR_BRAKE_OVERVOLT", "identity": "motor_brake_overvolt", "operator_copy": "A motor brake voltage is too high.", "reserved": false },
+        { "alert_id": 26, "enum_name": "ALERT_CAN_UTILIZATION_HIGH", "identity": "can_utilization_high", "operator_copy": "CAN bus utilization is high.", "reserved": false },
+        { "alert_id": 27, "enum_name": "ALERT_BMS_LOW_SOC", "identity": "bms_low_soc", "operator_copy": "Battery state of charge is low.", "reserved": false },
+        { "alert_id": 28, "enum_name": "ALERT_INVALID_GAINS", "identity": "invalid_gains", "operator_copy": "Motor gains exceeded the physical range and were clamped.", "reserved": false },
+        { "alert_id": 29, "enum_name": "ALERT_RESERVED_WARNING_29", "identity": "reserved_warning_29", "operator_copy": "Reserved warning alert slot 29.", "reserved": true },
+        { "alert_id": 30, "enum_name": "ALERT_RESERVED_WARNING_30", "identity": "reserved_warning_30", "operator_copy": "Reserved warning alert slot 30.", "reserved": true },
+        { "alert_id": 31, "enum_name": "ALERT_RESERVED_WARNING_31", "identity": "reserved_warning_31", "operator_copy": "Reserved warning alert slot 31.", "reserved": true }
+      ]
+    },
+    "info": {
+      "value": 2,
+      "first_alert_id": 32,
+      "alerts": [
+        { "alert_id": 32, "enum_name": "ALERT_MODE_CHANGE", "identity": "mode_change", "operator_copy": "The control mode changed.", "reserved": false },
+        { "alert_id": 33, "enum_name": "ALERT_RESERVED_INFO_33", "identity": "reserved_info_33", "operator_copy": "Reserved info alert slot 33.", "reserved": true },
+        { "alert_id": 34, "enum_name": "ALERT_IMU_STALE", "identity": "imu_stale", "operator_copy": "IMU data is stale.", "reserved": false },
+        { "alert_id": 35, "enum_name": "ALERT_IMU_CALIBRATION_LOW", "identity": "imu_calibration_low", "operator_copy": "IMU calibration quality is low.", "reserved": false },
+        { "alert_id": 36, "enum_name": "ALERT_POLICY_INFERENCE_TIMEOUT", "identity": "policy_inference_timeout", "operator_copy": "Motion policy inference exceeded its timeout.", "reserved": false },
+        { "alert_id": 37, "enum_name": "ALERT_POLICY_DEADLINE_MISS", "identity": "policy_deadline_miss", "operator_copy": "The motion policy missed a deadline.", "reserved": false },
+        { "alert_id": 38, "enum_name": "ALERT_MOTOR_MISSING", "identity": "motor_missing", "operator_copy": "A motor was missing during discovery.", "reserved": false },
+        { "alert_id": 39, "enum_name": "ALERT_INFERENCE_JITTER", "identity": "inference_jitter", "operator_copy": "Motion policy inference timing is unstable.", "reserved": false },
+        { "alert_id": 40, "enum_name": "ALERT_IMU_RATE_DROP", "identity": "imu_rate_drop", "operator_copy": "The IMU update rate dropped below the expected rate.", "reserved": false },
+        { "alert_id": 41, "enum_name": "ALERT_BMS_CELL_TEMP_HIGH", "identity": "bms_cell_temp_high", "operator_copy": "A battery cell temperature is high.", "reserved": false },
+        { "alert_id": 42, "enum_name": "ALERT_RESERVED_INFO_42", "identity": "reserved_info_42", "operator_copy": "Reserved info alert slot 42.", "reserved": true },
+        { "alert_id": 43, "enum_name": "ALERT_RESERVED_INFO_43", "identity": "reserved_info_43", "operator_copy": "Reserved info alert slot 43.", "reserved": true },
+        { "alert_id": 44, "enum_name": "ALERT_RESERVED_INFO_44", "identity": "reserved_info_44", "operator_copy": "Reserved info alert slot 44.", "reserved": true },
+        { "alert_id": 45, "enum_name": "ALERT_RESERVED_INFO_45", "identity": "reserved_info_45", "operator_copy": "Reserved info alert slot 45.", "reserved": true },
+        { "alert_id": 46, "enum_name": "ALERT_RESERVED_INFO_46", "identity": "reserved_info_46", "operator_copy": "Reserved info alert slot 46.", "reserved": true },
+        { "alert_id": 47, "enum_name": "ALERT_RESERVED_INFO_47", "identity": "reserved_info_47", "operator_copy": "Reserved info alert slot 47.", "reserved": true }
+      ]
+    }
+  }
 }

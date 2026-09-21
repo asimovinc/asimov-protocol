@@ -1,8 +1,15 @@
 # Asimov alert catalog
 
 `catalog.json` is the canonical vocabulary for every alert ID carried across
-the Firmware/Edge/Manager boundary. It explicitly assigns or reserves all 48
-slots: critical `0..15`, warning `16..31`, and info `32..47`.
+the Firmware/Edge/Manager boundary. Its named severity sections explicitly
+assign or reserve all 48 slots: critical `0..15`, warning `16..31`, and info
+`32..47`. Each alert inherits severity from its section instead of repeating
+that property on every slot.
+
+`error_flags_layout` separately records the irreducible mapping for the sticky
+`RobotState.error_flags` word: the DAMP latch bit and the first critical-alert
+bit. The uint32 width comes from the protobuf field, and the critical slot count
+comes from the catalog section.
 
 `scripts/generate.sh` validates the catalog and emits:
 

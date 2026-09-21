@@ -6,7 +6,7 @@ import {
   AlertSeverity,
   getAlertDefinition,
 } from "../gen/ts/dist/alerts.js";
-import { decodeErrorFlags } from "../gen/ts/dist/faults.js";
+import { decodeErrorFlags } from "../gen/ts/dist/error_flags.js";
 import { validateAlertCatalog } from "../pkg/alerts/schema.mjs";
 
 
@@ -37,25 +37,37 @@ assert.equal(getAlertDefinition(16).severityValue, AlertSeverity.Warning);
 assert.equal(getAlertDefinition(32).severityValue, AlertSeverity.Info);
 assert.equal(getAlertDefinition(6).reserved, true);
 assert.equal(getAlertDefinition(48), undefined);
-assert.equal(layout.criticalAlertSlots, 16);
-assert.equal(layout.alertShift + 15, 16);
+assert.equal(layout.alertsPerSeverity, 16);
+assert.equal(layout.firstAlertBit, 1);
+assert.deepEqual(Object.keys(catalog.error_flags_layout).sort(),
+  ["first_alert_bit", "latch_bit"]);
 
 const invalid = structuredClone(catalog);
-invalid.alerts.splice(15, 1);
-assert.throws(() => validateAlertCatalog(invalid), /explicitly define all 48 slots/);
+invalid.alerts.critical.alerts.splice(15, 1);
+assert.throws(
+  () => validateAlertCatalog(invalid),
+  /critical must explicitly define 16 alert slots/,
+);
 
 const reservedIdentity = structuredClone(catalog);
-reservedIdentity.alerts[0].identity = "unknown_alert_7";
+reservedIdentity.alerts.critical.alerts[0].identity = "unknown_alert_7";
 assert.throws(
   () => validateAlertCatalog(reservedIdentity),
   /reserved alert identity: unknown_alert_7/,
 );
 
 const wrongSeverity = structuredClone(catalog);
-wrongSeverity.alerts[16].severity = "critical";
+wrongSeverity.alerts.warning.value = 0;
 assert.throws(
   () => validateAlertCatalog(wrongSeverity),
-  /alert 16 must have severity warning/,
+  /invalid warning severity boundary/,
+);
+
+const repeatedSeverity = structuredClone(catalog);
+repeatedSeverity.alerts.warning.alerts[0].severity = "warning";
+assert.throws(
+  () => validateAlertCatalog(repeatedSeverity),
+  /alert 16 severity belongs to its warning section/,
 );
 
 const generatedHeader = readFileSync(

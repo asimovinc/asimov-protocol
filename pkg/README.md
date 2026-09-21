@@ -9,7 +9,7 @@ that).
 ```
 pkg/
 ├── alerts/
-│   ├── catalog.json            # all 48 alert slots + error_flags layout
+│   ├── catalog.json            # severity-owned slots + error_flags bit layout
 │   ├── schema.mjs              # validates IDs, tiers, reservations, and latch bits
 │   └── generate.mjs            # emits matching Python/TS data + Firmware C header
 ├── python/                     → copied into gen/python/
@@ -18,7 +18,7 @@ pkg/
 │   ├── README.md               # the installable package's own README
 │   └── src/asimov_protocol/
 │       ├── alerts.py           # language-native active-alert lookup API
-│       ├── faults.py           # critical-only sticky error_flags decoder
+│       ├── error_flags.py      # critical-only sticky error_flags decoder
 │       └── __init__.py         # curated top-level API (+ __version__)
 └── ts/                         → copied into gen/ts/
     ├── package.json            # name/version/exports; protoc-gen-es devDep pin
@@ -27,7 +27,7 @@ pkg/
     ├── README.md               # the installable package's own README
     └── src/
         ├── alerts.ts           # language-native active-alert lookup API
-        ├── faults.ts           # critical-only sticky errorFlags decoder
+        ├── error_flags.ts      # critical-only sticky errorFlags decoder
         ├── index.ts            # curated public API (re-exports ./v1)
         └── v1/index.ts         # curated per-module re-exports + convenience
                                 #   types — generate.sh ASSERTS this exports
