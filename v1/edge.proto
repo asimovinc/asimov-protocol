@@ -63,37 +63,35 @@ message FirmwareObservation {
     uint32 state_sequence = 2;  // RobotState.sequence used for this decision
 }
 
+// Controller synchronization state for the current Edge control owner.
 enum EdgeControllerSyncState {
-    EDGE_CONTROLLER_SYNC_STATE_UNSPECIFIED = 0;
-    EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_FIRMWARE_STATE = 1;
-    EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_MATCHING_COMMAND = 2;
-    EDGE_CONTROLLER_SYNC_STATE_SYNCHRONIZED = 3;
+    EDGE_CONTROLLER_SYNC_STATE_UNSPECIFIED = 0;                  // No controller is active
+    EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_FIRMWARE_STATE = 1;  // Firmware state is not known yet
+    EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_MATCHING_COMMAND = 2; // Controller must mirror firmware mode
+    EDGE_CONTROLLER_SYNC_STATE_SYNCHRONIZED = 3;                 // Controller and firmware modes agree
 }
 
+// Asynchronous Edge lifecycle and safety transitions broadcast to controllers.
 enum EdgeEventType {
-    EDGE_EVENT_UNSPECIFIED = 0;
-
-    EDGE_EVENT_CONTROLLER_CHANGE = 1;
-    EDGE_EVENT_CONTROLLER_SYNC_REQUIRED = 2;
-    EDGE_EVENT_CONTROLLER_SYNCHRONIZED = 3;
-    EDGE_EVENT_CONNECTOR_CONNECTED = 4;
-    EDGE_EVENT_CONNECTOR_DISCONNECTED = 5;
-    EDGE_EVENT_SAFETY_STOP = 6;
-    EDGE_EVENT_SHUTDOWN = 7;
+    EDGE_EVENT_UNSPECIFIED = 0;             // No event type was provided
+    EDGE_EVENT_CONTROLLER_CHANGE = 1;       // Active controller ownership changed
+    EDGE_EVENT_CONTROLLER_SYNC_REQUIRED = 2; // Active controller must mirror firmware mode
+    EDGE_EVENT_CONTROLLER_SYNCHRONIZED = 3; // Active controller matched firmware mode
+    EDGE_EVENT_CONTROLLER_CONNECTED = 4;    // A controller became available to Edge
+    EDGE_EVENT_CONTROLLER_DISCONNECTED = 5; // A controller became unavailable to Edge
+    EDGE_EVENT_SAFETY_STOP = 6;             // Edge stopped motion for safety
+    EDGE_EVENT_SHUTDOWN = 7;                // Edge began shutting down
 }
 
+// Edge's disposition of one controller command before firmware processing.
 enum EdgeRobotCommandResultCode {
-    EDGE_ROBOT_COMMAND_RESULT_UNSPECIFIED = 0;
-
-    // Edge accepted the command or consumed it as the controller handshake.
-    EDGE_ROBOT_COMMAND_RESULT_ACCEPTED = 1;
-    EDGE_ROBOT_COMMAND_RESULT_CONTROLLER_SYNCHRONIZED = 2;
-
-    // Edge rejected the command before it could become firmware input.
-    EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_INACTIVE = 3;
-    EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_UNSYNCHRONIZED = 4;
-    EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_STATE_UNKNOWN = 5;
-    EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_DAMPED = 6;
-    EDGE_ROBOT_COMMAND_RESULT_REJECTED_INVALID_COMMAND = 7;
-    EDGE_ROBOT_COMMAND_RESULT_REJECTED_SHUTTING_DOWN = 8;
+    EDGE_ROBOT_COMMAND_RESULT_UNSPECIFIED = 0;                      // No result code was provided
+    EDGE_ROBOT_COMMAND_RESULT_ACCEPTED = 1;                         // Edge accepted the command
+    EDGE_ROBOT_COMMAND_RESULT_CONTROLLER_SYNCHRONIZED = 2;          // Command completed controller synchronization
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_INACTIVE = 3;     // Source is not the active controller
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_UNSYNCHRONIZED = 4; // Controller must mirror firmware first
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_STATE_UNKNOWN = 5;  // Edge has no current firmware state
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_DAMPED = 6;         // Firmware DAMP state blocks the command
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_INVALID_COMMAND = 7;         // Command payload or mode is invalid
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_SHUTTING_DOWN = 8;           // Edge is shutting down
 }
