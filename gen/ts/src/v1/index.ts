@@ -47,6 +47,7 @@ export type {
   EdgeEvent,
   EdgeControlIntent,
   EdgeControllerSyncState,
+  EdgeControllerSyncReason,
   EdgeEventType,
   EdgeRobotCommandResult,
   EdgeRobotCommandResultCode,
