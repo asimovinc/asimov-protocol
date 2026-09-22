@@ -94,7 +94,8 @@ output via the `protocols/asimov` submodule pin.
    The tag must equal the version in `pkg/python/pyproject.toml`; the publish
    workflow checks that, builds `gen/python` and uploads it to PyPI via
    trusted publishing (the `pypi` environment). Consumers upgrade by bumping
-   the version in their dependency line.
+   the version in their dependency line. Which number to pick, and why this
+   repo ships finals only: `RELEASING.md`.
 
 **Never hand-edit anything under `gen/`** — it is 100% script-produced
 (generated code and verbatim copies of `pkg/`), and the drift gate rejects any
