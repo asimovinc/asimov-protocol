@@ -5,7 +5,9 @@ the installed package's `v1/` modules — they are produced by `scripts/generate
 (repo root) into `gen/python/`, and CI rejects drift. Curated edits go in `pkg/python/`.
 
 ```bash
-uv add "asimov-protocol @ git+ssh://git@github.com/menloresearch/asimov-protocol@v1.0.0#subdirectory=gen/python"
+uv add asimov-protocol            # from PyPI (releases are the v* tags)
+# or straight from a tag / unreleased commit:
+uv add "asimov-protocol @ git+https://github.com/menloresearch/asimov-protocol@v1.1.1#subdirectory=gen/python"
 ```
 
 ```python
