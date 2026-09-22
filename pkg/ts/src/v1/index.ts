@@ -45,7 +45,6 @@ export type {
   EdgeMessage,
   EdgeState,
   EdgeEvent,
-  EdgeControllerSyncState,
   EdgeEventType,
   EdgeRobotCommandResult,
   EdgeRobotCommandResultCode,
