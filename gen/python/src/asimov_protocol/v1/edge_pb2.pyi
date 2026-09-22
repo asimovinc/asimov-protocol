@@ -69,35 +69,23 @@ class EdgeState(_message.Message):
     def __init__(self, timestamp_us: _Optional[int] = ..., robot_state: _Optional[_Union[_asimov_state_pb2.RobotState, _Mapping]] = ..., active_controller: _Optional[str] = ...) -> None: ...
 
 class EdgeEvent(_message.Message):
-    __slots__ = ("timestamp_us", "type", "source", "detail")
+    __slots__ = ("timestamp_us", "type", "source")
     TIMESTAMP_US_FIELD_NUMBER: _ClassVar[int]
     TYPE_FIELD_NUMBER: _ClassVar[int]
     SOURCE_FIELD_NUMBER: _ClassVar[int]
-    DETAIL_FIELD_NUMBER: _ClassVar[int]
     timestamp_us: int
     type: EdgeEventType
     source: str
-    detail: str
-    def __init__(self, timestamp_us: _Optional[int] = ..., type: _Optional[_Union[EdgeEventType, str]] = ..., source: _Optional[str] = ..., detail: _Optional[str] = ...) -> None: ...
+    def __init__(self, timestamp_us: _Optional[int] = ..., type: _Optional[_Union[EdgeEventType, str]] = ..., source: _Optional[str] = ...) -> None: ...
 
 class EdgeRobotCommandResult(_message.Message):
-    __slots__ = ("command_sequence", "timestamp_us", "code", "firmware_observation", "detail")
+    __slots__ = ("command_sequence", "timestamp_us", "code", "synchronization_mode")
     COMMAND_SEQUENCE_FIELD_NUMBER: _ClassVar[int]
     TIMESTAMP_US_FIELD_NUMBER: _ClassVar[int]
     CODE_FIELD_NUMBER: _ClassVar[int]
-    FIRMWARE_OBSERVATION_FIELD_NUMBER: _ClassVar[int]
-    DETAIL_FIELD_NUMBER: _ClassVar[int]
+    SYNCHRONIZATION_MODE_FIELD_NUMBER: _ClassVar[int]
     command_sequence: int
     timestamp_us: int
     code: EdgeRobotCommandResultCode
-    firmware_observation: FirmwareObservation
-    detail: str
-    def __init__(self, command_sequence: _Optional[int] = ..., timestamp_us: _Optional[int] = ..., code: _Optional[_Union[EdgeRobotCommandResultCode, str]] = ..., firmware_observation: _Optional[_Union[FirmwareObservation, _Mapping]] = ..., detail: _Optional[str] = ...) -> None: ...
-
-class FirmwareObservation(_message.Message):
-    __slots__ = ("mode", "state_sequence")
-    MODE_FIELD_NUMBER: _ClassVar[int]
-    STATE_SEQUENCE_FIELD_NUMBER: _ClassVar[int]
-    mode: _asimov_common_pb2.ControlMode
-    state_sequence: int
-    def __init__(self, mode: _Optional[_Union[_asimov_common_pb2.ControlMode, str]] = ..., state_sequence: _Optional[int] = ...) -> None: ...
+    synchronization_mode: _asimov_common_pb2.ControlMode
+    def __init__(self, command_sequence: _Optional[int] = ..., timestamp_us: _Optional[int] = ..., code: _Optional[_Union[EdgeRobotCommandResultCode, str]] = ..., synchronization_mode: _Optional[_Union[_asimov_common_pb2.ControlMode, str]] = ...) -> None: ...

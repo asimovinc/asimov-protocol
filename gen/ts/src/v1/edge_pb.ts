@@ -309,13 +309,6 @@ export class EdgeEvent extends Message<EdgeEvent> {
    */
   source = "";
 
-  /**
-   * Human-readable diagnostics only. Clients must branch on type, not text.
-   *
-   * @generated from field: string detail = 4;
-   */
-  detail = "";
-
   constructor(data?: PartialMessage<EdgeEvent>) {
     super();
     proto3.util.initPartial(data, this);
@@ -327,7 +320,6 @@ export class EdgeEvent extends Message<EdgeEvent> {
     { no: 1, name: "timestamp_us", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
     { no: 2, name: "type", kind: "enum", T: proto3.getEnumType(EdgeEventType) },
     { no: 3, name: "source", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 4, name: "detail", kind: "scalar", T: 9 /* ScalarType.STRING */ },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): EdgeEvent {
@@ -374,18 +366,12 @@ export class EdgeRobotCommandResult extends Message<EdgeRobotCommandResult> {
   code = EdgeRobotCommandResultCode.EDGE_ROBOT_COMMAND_RESULT_UNSPECIFIED;
 
   /**
-   * Present when Edge's latest firmware observation affected the decision.
+   * Present only when an unsynchronized controller must mirror this firmware
+   * mode before Edge can accept normal commands from it.
    *
-   * @generated from field: asimov.io.FirmwareObservation firmware_observation = 4;
+   * @generated from field: optional asimov.io.ControlMode synchronization_mode = 4;
    */
-  firmwareObservation?: FirmwareObservation;
-
-  /**
-   * Human-readable diagnostics only. Clients must branch on code, not this text.
-   *
-   * @generated from field: string detail = 5;
-   */
-  detail = "";
+  synchronizationMode?: ControlMode;
 
   constructor(data?: PartialMessage<EdgeRobotCommandResult>) {
     super();
@@ -398,8 +384,7 @@ export class EdgeRobotCommandResult extends Message<EdgeRobotCommandResult> {
     { no: 1, name: "command_sequence", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
     { no: 2, name: "timestamp_us", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
     { no: 3, name: "code", kind: "enum", T: proto3.getEnumType(EdgeRobotCommandResultCode) },
-    { no: 4, name: "firmware_observation", kind: "message", T: FirmwareObservation },
-    { no: 5, name: "detail", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "synchronization_mode", kind: "enum", T: proto3.getEnumType(ControlMode), opt: true },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): EdgeRobotCommandResult {
@@ -416,53 +401,6 @@ export class EdgeRobotCommandResult extends Message<EdgeRobotCommandResult> {
 
   static equals(a: EdgeRobotCommandResult | PlainMessage<EdgeRobotCommandResult> | undefined, b: EdgeRobotCommandResult | PlainMessage<EdgeRobotCommandResult> | undefined): boolean {
     return proto3.util.equals(EdgeRobotCommandResult, a, b);
-  }
-}
-
-/**
- * Firmware mode and RobotState sample that Edge used to decide a command result.
- *
- * @generated from message asimov.io.FirmwareObservation
- */
-export class FirmwareObservation extends Message<FirmwareObservation> {
-  /**
-   * @generated from field: asimov.io.ControlMode mode = 1;
-   */
-  mode = ControlMode.DAMP;
-
-  /**
-   * RobotState.sequence used for this decision
-   *
-   * @generated from field: uint32 state_sequence = 2;
-   */
-  stateSequence = 0;
-
-  constructor(data?: PartialMessage<FirmwareObservation>) {
-    super();
-    proto3.util.initPartial(data, this);
-  }
-
-  static readonly runtime: typeof proto3 = proto3;
-  static readonly typeName = "asimov.io.FirmwareObservation";
-  static readonly fields: FieldList = proto3.util.newFieldList(() => [
-    { no: 1, name: "mode", kind: "enum", T: proto3.getEnumType(ControlMode) },
-    { no: 2, name: "state_sequence", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
-  ]);
-
-  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): FirmwareObservation {
-    return new FirmwareObservation().fromBinary(bytes, options);
-  }
-
-  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): FirmwareObservation {
-    return new FirmwareObservation().fromJson(jsonValue, options);
-  }
-
-  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): FirmwareObservation {
-    return new FirmwareObservation().fromJsonString(jsonString, options);
-  }
-
-  static equals(a: FirmwareObservation | PlainMessage<FirmwareObservation> | undefined, b: FirmwareObservation | PlainMessage<FirmwareObservation> | undefined): boolean {
-    return proto3.util.equals(FirmwareObservation, a, b);
   }
 }
 
