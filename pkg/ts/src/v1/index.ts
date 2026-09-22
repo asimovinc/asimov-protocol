@@ -48,7 +48,6 @@ export type {
   EdgeEventType,
   EdgeRobotCommandResult,
   EdgeRobotCommandResultCode,
-  FirmwareObservation,
 } from './edge_pb.js';
 
 export type {
