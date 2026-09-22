@@ -1,0 +1,100 @@
+name: Publish Python package
+
+# Publishes gen/python to PyPI as `asimov-protocol` on every v* tag.
+#
+# Same shape as mono's menlo-robot-sdk-publish.yml: a build job that proves
+# the tag equals the package version and produces sdist + wheel, then a
+# separate publish job that only ever sees the built artifacts and uploads
+# them with PyPI trusted publishing (OIDC, no long-lived token). The publish
+# job runs in the `pypi` GitHub environment so a required reviewer can gate
+# it. workflow_dispatch builds without publishing (a dry run of the packaging).
+#
+# One-time setup, outside this file:
+#   * PyPI → project `asimov-protocol` → Publishing → add a trusted publisher:
+#     owner menloresearch, repo asimov-protocol, workflow publish-python.yml,
+#     environment pypi.
+#   * GitHub → Settings → Environments → create `pypi` (add a reviewer).
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+concurrency:
+  group: publish-python-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build distributions
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gen/python
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@cec208311dfd045dd5311c1add060b2062131d57 # v8.0.0
+        with:
+          enable-cache: false
+
+      # Tags are immutable on this repo, so a version/tag mismatch must fail
+      # here rather than publish the wrong number. (The generate script only
+      # checks the three version declarations agree with EACH OTHER.)
+      - name: Verify tag matches package version
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          tag_version="${REF#refs/tags/v}"
+          pkg_version="$(uv version --short)"
+          if [ "$tag_version" != "$pkg_version" ]; then
+            echo "::error::Tag version ($tag_version) does not match gen/python/pyproject.toml version ($pkg_version)"
+            exit 1
+          fi
+          echo "Tag and package version match: $pkg_version"
+
+      - name: Build sdist and wheel
+        run: uv build --out-dir dist
+
+      # The wheel must carry the stubs, the typing marker and the licence —
+      # the same contract ci.yml's install smoke checks on the git path.
+      - name: Check distributions
+        run: |
+          uvx twine check dist/*
+          python -m zipfile -l dist/*.whl | grep -E 'asimov_protocol/py.typed|asimov_protocol/v1/asimov_state_pb2.pyi|licenses/LICENSE'
+
+      - name: Upload distributions
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: asimov-protocol-dist
+          path: gen/python/dist/
+          retention-days: 1
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    environment:
+      name: pypi
+      url: https://pypi.org/p/asimov-protocol
+    permissions:
+      id-token: write # mandatory for trusted publishing
+    steps:
+      - name: Download distributions
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: asimov-protocol-dist
+          path: dist/
+
+      - name: Publish package distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b # v1.14.0
