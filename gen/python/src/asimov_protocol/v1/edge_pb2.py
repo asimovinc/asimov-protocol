@@ -27,7 +27,7 @@ from . import asimov_state_pb2 as asimov__state__pb2
 from . import nanopb_pb2 as nanopb__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\nedge.proto\x12\tasimov.io\x1a\x13\x61simov_common.proto\x1a\x12\x61simov_state.proto\x1a\x0cnanopb.proto\"\xc0\x01\n\x0b\x45\x64geMessage\x12,\n\x05state\x18\x01 \x01(\x0b\x32\x14.asimov.io.EdgeStateH\x00R\x05state\x12,\n\x05\x65vent\x18\x02 \x01(\x0b\x32\x14.asimov.io.EdgeEventH\x00R\x05\x65vent\x12J\n\x0e\x63ommand_result\x18\x03 \x01(\x0b\x32!.asimov.io.EdgeRobotCommandResultH\x00R\rcommandResultB\t\n\x07payload\"\xb0\x02\n\tEdgeState\x12!\n\x0ctimestamp_us\x18\x01 \x01(\x04R\x0btimestampUs\x12\x36\n\x0brobot_state\x18\x02 \x01(\x0b\x32\x15.asimov.io.RobotStateR\nrobotState\x12\x32\n\x11\x61\x63tive_controller\x18\x03 \x01(\tB\x05\x92?\x02\x08 R\x10\x61\x63tiveController\x12V\n\x15\x63ontroller_sync_state\x18\x04 \x01(\x0e\x32\".asimov.io.EdgeControllerSyncStateR\x13\x63ontrollerSyncState\x12<\n\x16\x63ontroller_sync_detail\x18\x05 \x01(\tB\x06\x92?\x03\x08\x80\x01R\x14\x63ontrollerSyncDetail\"\x9b\x01\n\tEdgeEvent\x12!\n\x0ctimestamp_us\x18\x01 \x01(\x04R\x0btimestampUs\x12,\n\x04type\x18\x02 \x01(\x0e\x32\x18.asimov.io.EdgeEventTypeR\x04type\x12\x1d\n\x06source\x18\x03 \x01(\tB\x05\x92?\x02\x08 R\x06source\x12\x1e\n\x06\x64\x65tail\x18\x04 \x01(\tB\x06\x92?\x03\x08\x80\x01R\x06\x64\x65tail\"\x94\x02\n\x16\x45\x64geRobotCommandResult\x12)\n\x10\x63ommand_sequence\x18\x01 \x01(\rR\x0f\x63ommandSequence\x12!\n\x0ctimestamp_us\x18\x02 \x01(\x04R\x0btimestampUs\x12\x39\n\x04\x63ode\x18\x03 \x01(\x0e\x32%.asimov.io.EdgeRobotCommandResultCodeR\x04\x63ode\x12Q\n\x14\x66irmware_observation\x18\x04 \x01(\x0b\x32\x1e.asimov.io.FirmwareObservationR\x13\x66irmwareObservation\x12\x1e\n\x06\x64\x65tail\x18\x05 \x01(\tB\x06\x92?\x03\x08\x80\x01R\x06\x64\x65tail\"h\n\x13\x46irmwareObservation\x12*\n\x04mode\x18\x01 \x01(\x0e\x32\x16.asimov.io.ControlModeR\x04mode\x12%\n\x0estate_sequence\x18\x02 \x01(\rR\rstateSequence*\xea\x01\n\x17\x45\x64geControllerSyncState\x12*\n&EDGE_CONTROLLER_SYNC_STATE_UNSPECIFIED\x10\x00\x12\x39\n5EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_FIRMWARE_STATE\x10\x01\x12;\n7EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_MATCHING_COMMAND\x10\x02\x12+\n\'EDGE_CONTROLLER_SYNC_STATE_SYNCHRONIZED\x10\x03*\xa0\x02\n\rEdgeEventType\x12\x1a\n\x16\x45\x44GE_EVENT_UNSPECIFIED\x10\x00\x12 \n\x1c\x45\x44GE_EVENT_CONTROLLER_CHANGE\x10\x01\x12\'\n#EDGE_EVENT_CONTROLLER_SYNC_REQUIRED\x10\x02\x12&\n\"EDGE_EVENT_CONTROLLER_SYNCHRONIZED\x10\x03\x12#\n\x1f\x45\x44GE_EVENT_CONTROLLER_CONNECTED\x10\x04\x12&\n\"EDGE_EVENT_CONTROLLER_DISCONNECTED\x10\x05\x12\x1a\n\x16\x45\x44GE_EVENT_SAFETY_STOP\x10\x06\x12\x17\n\x13\x45\x44GE_EVENT_SHUTDOWN\x10\x07*\x89\x04\n\x1a\x45\x64geRobotCommandResultCode\x12)\n%EDGE_ROBOT_COMMAND_RESULT_UNSPECIFIED\x10\x00\x12&\n\"EDGE_ROBOT_COMMAND_RESULT_ACCEPTED\x10\x01\x12\x35\n1EDGE_ROBOT_COMMAND_RESULT_CONTROLLER_SYNCHRONIZED\x10\x02\x12:\n6EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_INACTIVE\x10\x03\x12@\n<EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_UNSYNCHRONIZED\x10\x04\x12=\n9EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_STATE_UNKNOWN\x10\x05\x12\x36\n2EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_DAMPED\x10\x06\x12\x36\n2EDGE_ROBOT_COMMAND_RESULT_REJECTED_INVALID_COMMAND\x10\x07\x12\x34\n0EDGE_ROBOT_COMMAND_RESULT_REJECTED_SHUTTING_DOWN\x10\x08\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\nedge.proto\x12\tasimov.io\x1a\x13\x61simov_common.proto\x1a\x12\x61simov_state.proto\x1a\x0cnanopb.proto\"\xc0\x01\n\x0b\x45\x64geMessage\x12,\n\x05state\x18\x01 \x01(\x0b\x32\x14.asimov.io.EdgeStateH\x00R\x05state\x12,\n\x05\x65vent\x18\x02 \x01(\x0b\x32\x14.asimov.io.EdgeEventH\x00R\x05\x65vent\x12J\n\x0e\x63ommand_result\x18\x03 \x01(\x0b\x32!.asimov.io.EdgeRobotCommandResultH\x00R\rcommandResultB\t\n\x07payload\"\x9a\x01\n\tEdgeState\x12!\n\x0ctimestamp_us\x18\x01 \x01(\x04R\x0btimestampUs\x12\x36\n\x0brobot_state\x18\x02 \x01(\x0b\x32\x15.asimov.io.RobotStateR\nrobotState\x12\x32\n\x11\x61\x63tive_controller\x18\x03 \x01(\tB\x05\x92?\x02\x08 R\x10\x61\x63tiveController\"\x9b\x01\n\tEdgeEvent\x12!\n\x0ctimestamp_us\x18\x01 \x01(\x04R\x0btimestampUs\x12,\n\x04type\x18\x02 \x01(\x0e\x32\x18.asimov.io.EdgeEventTypeR\x04type\x12\x1d\n\x06source\x18\x03 \x01(\tB\x05\x92?\x02\x08 R\x06source\x12\x1e\n\x06\x64\x65tail\x18\x04 \x01(\tB\x06\x92?\x03\x08\x80\x01R\x06\x64\x65tail\"\x94\x02\n\x16\x45\x64geRobotCommandResult\x12)\n\x10\x63ommand_sequence\x18\x01 \x01(\rR\x0f\x63ommandSequence\x12!\n\x0ctimestamp_us\x18\x02 \x01(\x04R\x0btimestampUs\x12\x39\n\x04\x63ode\x18\x03 \x01(\x0e\x32%.asimov.io.EdgeRobotCommandResultCodeR\x04\x63ode\x12Q\n\x14\x66irmware_observation\x18\x04 \x01(\x0b\x32\x1e.asimov.io.FirmwareObservationR\x13\x66irmwareObservation\x12\x1e\n\x06\x64\x65tail\x18\x05 \x01(\tB\x06\x92?\x03\x08\x80\x01R\x06\x64\x65tail\"h\n\x13\x46irmwareObservation\x12*\n\x04mode\x18\x01 \x01(\x0e\x32\x16.asimov.io.ControlModeR\x04mode\x12%\n\x0estate_sequence\x18\x02 \x01(\rR\rstateSequence*\xa0\x02\n\rEdgeEventType\x12\x1a\n\x16\x45\x44GE_EVENT_UNSPECIFIED\x10\x00\x12 \n\x1c\x45\x44GE_EVENT_CONTROLLER_CHANGE\x10\x01\x12\'\n#EDGE_EVENT_CONTROLLER_SYNC_REQUIRED\x10\x02\x12&\n\"EDGE_EVENT_CONTROLLER_SYNCHRONIZED\x10\x03\x12#\n\x1f\x45\x44GE_EVENT_CONTROLLER_CONNECTED\x10\x04\x12&\n\"EDGE_EVENT_CONTROLLER_DISCONNECTED\x10\x05\x12\x1a\n\x16\x45\x44GE_EVENT_SAFETY_STOP\x10\x06\x12\x17\n\x13\x45\x44GE_EVENT_SHUTDOWN\x10\x07*\x89\x04\n\x1a\x45\x64geRobotCommandResultCode\x12)\n%EDGE_ROBOT_COMMAND_RESULT_UNSPECIFIED\x10\x00\x12&\n\"EDGE_ROBOT_COMMAND_RESULT_ACCEPTED\x10\x01\x12\x35\n1EDGE_ROBOT_COMMAND_RESULT_CONTROLLER_SYNCHRONIZED\x10\x02\x12:\n6EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_INACTIVE\x10\x03\x12@\n<EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_UNSYNCHRONIZED\x10\x04\x12=\n9EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_STATE_UNKNOWN\x10\x05\x12\x36\n2EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_DAMPED\x10\x06\x12\x36\n2EDGE_ROBOT_COMMAND_RESULT_REJECTED_INVALID_COMMAND\x10\x07\x12\x34\n0EDGE_ROBOT_COMMAND_RESULT_REJECTED_SHUTTING_DOWN\x10\x08\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -36,28 +36,24 @@ if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
   _globals['_EDGESTATE'].fields_by_name['active_controller']._loaded_options = None
   _globals['_EDGESTATE'].fields_by_name['active_controller']._serialized_options = b'\222?\002\010 '
-  _globals['_EDGESTATE'].fields_by_name['controller_sync_detail']._loaded_options = None
-  _globals['_EDGESTATE'].fields_by_name['controller_sync_detail']._serialized_options = b'\222?\003\010\200\001'
   _globals['_EDGEEVENT'].fields_by_name['source']._loaded_options = None
   _globals['_EDGEEVENT'].fields_by_name['source']._serialized_options = b'\222?\002\010 '
   _globals['_EDGEEVENT'].fields_by_name['detail']._loaded_options = None
   _globals['_EDGEEVENT'].fields_by_name['detail']._serialized_options = b'\222?\003\010\200\001'
   _globals['_EDGEROBOTCOMMANDRESULT'].fields_by_name['detail']._loaded_options = None
   _globals['_EDGEROBOTCOMMANDRESULT'].fields_by_name['detail']._serialized_options = b'\222?\003\010\200\001'
-  _globals['_EDGECONTROLLERSYNCSTATE']._serialized_start=1126
-  _globals['_EDGECONTROLLERSYNCSTATE']._serialized_end=1360
-  _globals['_EDGEEVENTTYPE']._serialized_start=1363
-  _globals['_EDGEEVENTTYPE']._serialized_end=1651
-  _globals['_EDGEROBOTCOMMANDRESULTCODE']._serialized_start=1654
-  _globals['_EDGEROBOTCOMMANDRESULTCODE']._serialized_end=2175
+  _globals['_EDGEEVENTTYPE']._serialized_start=976
+  _globals['_EDGEEVENTTYPE']._serialized_end=1264
+  _globals['_EDGEROBOTCOMMANDRESULTCODE']._serialized_start=1267
+  _globals['_EDGEROBOTCOMMANDRESULTCODE']._serialized_end=1788
   _globals['_EDGEMESSAGE']._serialized_start=81
   _globals['_EDGEMESSAGE']._serialized_end=273
   _globals['_EDGESTATE']._serialized_start=276
-  _globals['_EDGESTATE']._serialized_end=580
-  _globals['_EDGEEVENT']._serialized_start=583
-  _globals['_EDGEEVENT']._serialized_end=738
-  _globals['_EDGEROBOTCOMMANDRESULT']._serialized_start=741
-  _globals['_EDGEROBOTCOMMANDRESULT']._serialized_end=1017
-  _globals['_FIRMWAREOBSERVATION']._serialized_start=1019
-  _globals['_FIRMWAREOBSERVATION']._serialized_end=1123
+  _globals['_EDGESTATE']._serialized_end=430
+  _globals['_EDGEEVENT']._serialized_start=433
+  _globals['_EDGEEVENT']._serialized_end=588
+  _globals['_EDGEROBOTCOMMANDRESULT']._serialized_start=591
+  _globals['_EDGEROBOTCOMMANDRESULT']._serialized_end=867
+  _globals['_FIRMWAREOBSERVATION']._serialized_start=869
+  _globals['_FIRMWAREOBSERVATION']._serialized_end=973
 # @@protoc_insertion_point(module_scope)

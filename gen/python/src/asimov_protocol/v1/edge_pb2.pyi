@@ -8,13 +8,6 @@ from typing import ClassVar as _ClassVar, Mapping as _Mapping, Optional as _Opti
 
 DESCRIPTOR: _descriptor.FileDescriptor
 
-class EdgeControllerSyncState(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
-    __slots__ = ()
-    EDGE_CONTROLLER_SYNC_STATE_UNSPECIFIED: _ClassVar[EdgeControllerSyncState]
-    EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_FIRMWARE_STATE: _ClassVar[EdgeControllerSyncState]
-    EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_MATCHING_COMMAND: _ClassVar[EdgeControllerSyncState]
-    EDGE_CONTROLLER_SYNC_STATE_SYNCHRONIZED: _ClassVar[EdgeControllerSyncState]
-
 class EdgeEventType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     EDGE_EVENT_UNSPECIFIED: _ClassVar[EdgeEventType]
@@ -37,10 +30,6 @@ class EdgeRobotCommandResultCode(int, metaclass=_enum_type_wrapper.EnumTypeWrapp
     EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_DAMPED: _ClassVar[EdgeRobotCommandResultCode]
     EDGE_ROBOT_COMMAND_RESULT_REJECTED_INVALID_COMMAND: _ClassVar[EdgeRobotCommandResultCode]
     EDGE_ROBOT_COMMAND_RESULT_REJECTED_SHUTTING_DOWN: _ClassVar[EdgeRobotCommandResultCode]
-EDGE_CONTROLLER_SYNC_STATE_UNSPECIFIED: EdgeControllerSyncState
-EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_FIRMWARE_STATE: EdgeControllerSyncState
-EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_MATCHING_COMMAND: EdgeControllerSyncState
-EDGE_CONTROLLER_SYNC_STATE_SYNCHRONIZED: EdgeControllerSyncState
 EDGE_EVENT_UNSPECIFIED: EdgeEventType
 EDGE_EVENT_CONTROLLER_CHANGE: EdgeEventType
 EDGE_EVENT_CONTROLLER_SYNC_REQUIRED: EdgeEventType
@@ -70,18 +59,14 @@ class EdgeMessage(_message.Message):
     def __init__(self, state: _Optional[_Union[EdgeState, _Mapping]] = ..., event: _Optional[_Union[EdgeEvent, _Mapping]] = ..., command_result: _Optional[_Union[EdgeRobotCommandResult, _Mapping]] = ...) -> None: ...
 
 class EdgeState(_message.Message):
-    __slots__ = ("timestamp_us", "robot_state", "active_controller", "controller_sync_state", "controller_sync_detail")
+    __slots__ = ("timestamp_us", "robot_state", "active_controller")
     TIMESTAMP_US_FIELD_NUMBER: _ClassVar[int]
     ROBOT_STATE_FIELD_NUMBER: _ClassVar[int]
     ACTIVE_CONTROLLER_FIELD_NUMBER: _ClassVar[int]
-    CONTROLLER_SYNC_STATE_FIELD_NUMBER: _ClassVar[int]
-    CONTROLLER_SYNC_DETAIL_FIELD_NUMBER: _ClassVar[int]
     timestamp_us: int
     robot_state: _asimov_state_pb2.RobotState
     active_controller: str
-    controller_sync_state: EdgeControllerSyncState
-    controller_sync_detail: str
-    def __init__(self, timestamp_us: _Optional[int] = ..., robot_state: _Optional[_Union[_asimov_state_pb2.RobotState, _Mapping]] = ..., active_controller: _Optional[str] = ..., controller_sync_state: _Optional[_Union[EdgeControllerSyncState, str]] = ..., controller_sync_detail: _Optional[str] = ...) -> None: ...
+    def __init__(self, timestamp_us: _Optional[int] = ..., robot_state: _Optional[_Union[_asimov_state_pb2.RobotState, _Mapping]] = ..., active_controller: _Optional[str] = ...) -> None: ...
 
 class EdgeEvent(_message.Message):
     __slots__ = ("timestamp_us", "type", "source", "detail")

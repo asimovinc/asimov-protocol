@@ -9,48 +9,6 @@ import { RobotState } from "./asimov_state_pb";
 import { ControlMode } from "./asimov_common_pb";
 
 /**
- * Controller synchronization state for the current Edge control owner.
- *
- * @generated from enum asimov.io.EdgeControllerSyncState
- */
-export enum EdgeControllerSyncState {
-  /**
-   * No controller is active
-   *
-   * @generated from enum value: EDGE_CONTROLLER_SYNC_STATE_UNSPECIFIED = 0;
-   */
-  UNSPECIFIED = 0,
-
-  /**
-   * Firmware state is not known yet
-   *
-   * @generated from enum value: EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_FIRMWARE_STATE = 1;
-   */
-  WAITING_FOR_FIRMWARE_STATE = 1,
-
-  /**
-   * Controller must mirror firmware mode
-   *
-   * @generated from enum value: EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_MATCHING_COMMAND = 2;
-   */
-  WAITING_FOR_MATCHING_COMMAND = 2,
-
-  /**
-   * Controller and firmware modes agree
-   *
-   * @generated from enum value: EDGE_CONTROLLER_SYNC_STATE_SYNCHRONIZED = 3;
-   */
-  SYNCHRONIZED = 3,
-}
-// Retrieve enum metadata with: proto3.getEnumType(EdgeControllerSyncState)
-proto3.util.setEnumType(EdgeControllerSyncState, "asimov.io.EdgeControllerSyncState", [
-  { no: 0, name: "EDGE_CONTROLLER_SYNC_STATE_UNSPECIFIED" },
-  { no: 1, name: "EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_FIRMWARE_STATE" },
-  { no: 2, name: "EDGE_CONTROLLER_SYNC_STATE_WAITING_FOR_MATCHING_COMMAND" },
-  { no: 3, name: "EDGE_CONTROLLER_SYNC_STATE_SYNCHRONIZED" },
-]);
-
-/**
  * Asynchronous Edge lifecycle and safety transitions broadcast to controllers.
  *
  * @generated from enum asimov.io.EdgeEventType
@@ -294,19 +252,6 @@ export class EdgeState extends Message<EdgeState> {
    */
   activeController = "";
 
-  /**
-   * @generated from field: asimov.io.EdgeControllerSyncState controller_sync_state = 4;
-   */
-  controllerSyncState = EdgeControllerSyncState.UNSPECIFIED;
-
-  /**
-   * Human-readable diagnostics only. Clients must branch on
-   * controller_sync_state, not this text.
-   *
-   * @generated from field: string controller_sync_detail = 5;
-   */
-  controllerSyncDetail = "";
-
   constructor(data?: PartialMessage<EdgeState>) {
     super();
     proto3.util.initPartial(data, this);
@@ -318,8 +263,6 @@ export class EdgeState extends Message<EdgeState> {
     { no: 1, name: "timestamp_us", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
     { no: 2, name: "robot_state", kind: "message", T: RobotState },
     { no: 3, name: "active_controller", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 4, name: "controller_sync_state", kind: "enum", T: proto3.getEnumType(EdgeControllerSyncState) },
-    { no: 5, name: "controller_sync_detail", kind: "scalar", T: 9 /* ScalarType.STRING */ },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): EdgeState {
