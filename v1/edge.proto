@@ -2,7 +2,6 @@ syntax = "proto3";
 
 package asimov.io;
 
-import "asimov_common.proto";
 import "asimov_state.proto";
 import "nanopb.proto";
 
@@ -17,7 +16,9 @@ message EdgeMessage {
 }
 
 // Latest-value Edge control-plane truth. Edge may publish this periodically as
-// a heartbeat and immediately after a material state change.
+// a heartbeat and immediately after a material state change. After a command
+// result rejects synchronization, controllers wait for a snapshot whose
+// timestamp_us is greater than the result and mirror robot_state.current_mode.
 message EdgeState {
     uint64 timestamp_us = 1;  // Edge wall-clock when this snapshot was produced
     RobotState robot_state = 2;
@@ -42,10 +43,6 @@ message EdgeRobotCommandResult {
     uint32 command_sequence = 1;  // Echoes the originating RobotCommand.sequence
     uint64 timestamp_us = 2;      // Edge wall-clock when this result was decided
     EdgeRobotCommandResultCode code = 3;
-
-    // Present only when an unsynchronized controller must mirror this firmware
-    // mode before Edge can accept normal commands from it.
-    optional ControlMode synchronization_mode = 4;
 }
 
 // Asynchronous Edge lifecycle and safety transitions broadcast to controllers.
