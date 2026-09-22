@@ -7,7 +7,7 @@ the installed package's `v1/` modules — they are produced by `scripts/generate
 ```bash
 uv add asimov-protocol            # from PyPI (releases are the v* tags)
 # or straight from a tag / unreleased commit:
-uv add "asimov-protocol @ git+https://github.com/menloresearch/asimov-protocol@v1.1.1#subdirectory=gen/python"
+uv add "asimov-protocol @ git+https://github.com/menloresearch/asimov-protocol@v1.2.0#subdirectory=gen/python"
 ```
 
 ```python
