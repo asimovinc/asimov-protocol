@@ -303,6 +303,8 @@ export class EdgeEvent extends Message<EdgeEvent> {
   type = EdgeEventType.EDGE_EVENT_UNSPECIFIED;
 
   /**
+   * Associated controller; empty for global events
+   *
    * @generated from field: string source = 3;
    */
   source = "";
@@ -418,6 +420,8 @@ export class EdgeRobotCommandResult extends Message<EdgeRobotCommandResult> {
 }
 
 /**
+ * Firmware mode and RobotState sample that Edge used to decide a command result.
+ *
  * @generated from message asimov.io.FirmwareObservation
  */
 export class FirmwareObservation extends Message<FirmwareObservation> {
