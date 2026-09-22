@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package asimov.io;
+
+import "asimov_state.proto";
+import "nanopb.proto";
+
+// One Edge-owned message on the controller-facing observation lane. The oneof
+// is the payload discriminator; no separate type field can drift out of sync.
+message EdgeMessage {
+    oneof payload {
+        EdgeState state = 1;
+        EdgeEvent event = 2;
+        EdgeRobotCommandResult command_result = 3;
+    }
+}
+
+// Latest-value Edge control-plane truth. Edge may publish this periodically as
+// a heartbeat and immediately after a material state change. After a command
+// result rejects synchronization, controllers wait for a snapshot whose
+// timestamp_us is greater than the result and mirror robot_state.current_mode.
+message EdgeState {
+    uint64 timestamp_us = 1;  // Edge wall-clock when this snapshot was produced
+    RobotState robot_state = 2;
+    // Empty when no controller is active. Source names are stable transport
+    // labels (for example "manager" or "ble_gamepad"), not a closed set that
+    // should require a Protocol release whenever Edge gains a connector.
+    string active_controller = 3 [(nanopb).max_size = 32];
+}
+
+// A typed Edge transition that is not inherently tied to one command. This is
+// intentionally narrower than the JSONL log; it is a stable client API, not a
+// transport for arbitrary log records.
+message EdgeEvent {
+    uint64 timestamp_us = 1;  // Edge wall-clock when the event occurred
+    EdgeEventType type = 2;
+    string source = 3 [(nanopb).max_size = 32];  // Associated controller; empty for global events
+}
+
+// Edge's disposition of one controller command. This reports what Edge decided;
+// firmware receipt and acceptance remain separate stages of the command lifecycle.
+message EdgeRobotCommandResult {
+    uint32 command_sequence = 1;  // Echoes the originating RobotCommand.sequence
+    uint64 timestamp_us = 2;      // Edge wall-clock when this result was decided
+    EdgeRobotCommandResultCode code = 3;
+}
+
+// Asynchronous Edge lifecycle and safety transitions broadcast to controllers.
+enum EdgeEventType {
+    EDGE_EVENT_UNSPECIFIED = 0;             // No event type was provided
+    EDGE_EVENT_CONTROLLER_CHANGE = 1;       // Active controller ownership changed
+    EDGE_EVENT_CONTROLLER_SYNC_REQUIRED = 2; // Active controller must mirror firmware mode
+    EDGE_EVENT_CONTROLLER_SYNCHRONIZED = 3; // Active controller matched firmware mode
+    EDGE_EVENT_CONTROLLER_CONNECTED = 4;    // A controller became available to Edge
+    EDGE_EVENT_CONTROLLER_DISCONNECTED = 5; // A controller became unavailable to Edge
+    EDGE_EVENT_SAFETY_STOP = 6;             // Edge stopped motion for safety
+    EDGE_EVENT_SHUTDOWN = 7;                // Edge began shutting down
+}
+
+// Edge's disposition of one controller command before firmware processing.
+enum EdgeRobotCommandResultCode {
+    EDGE_ROBOT_COMMAND_RESULT_UNSPECIFIED = 0;                      // No result code was provided
+    EDGE_ROBOT_COMMAND_RESULT_ACCEPTED = 1;                         // Edge accepted the command
+    EDGE_ROBOT_COMMAND_RESULT_CONTROLLER_SYNCHRONIZED = 2;          // Command completed controller synchronization
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_INACTIVE = 3;     // Source is not the active controller
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_CONTROLLER_UNSYNCHRONIZED = 4; // Controller must mirror firmware first
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_STATE_UNKNOWN = 5;  // Edge has no current firmware state
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_FIRMWARE_DAMPED = 6;         // Firmware DAMP state blocks the command
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_INVALID_COMMAND = 7;         // Command payload or mode is invalid
+    EDGE_ROBOT_COMMAND_RESULT_REJECTED_SHUTTING_DOWN = 8;           // Edge is shutting down
+}
