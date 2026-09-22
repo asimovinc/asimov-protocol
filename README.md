@@ -40,7 +40,7 @@ on every `v*` tag (see `.github/workflows/publish-python.yml`):
 ```bash
 uv add asimov-protocol
 # or pin an unreleased commit / tag straight from git:
-pip install "asimov-protocol @ git+https://github.com/menloresearch/asimov-protocol@v1.1.1#subdirectory=gen/python"
+pip install "asimov-protocol @ git+https://github.com/menloresearch/asimov-protocol@v1.2.0#subdirectory=gen/python"
 ```
 
 **TypeScript** (pnpm):
