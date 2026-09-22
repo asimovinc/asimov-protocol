@@ -51,13 +51,23 @@ the release PR.
    git tag v1.2.0 && git push origin v1.2.0
    ```
 
-3. `publish-python.yml` builds `gen/python`, refuses if the tag and the pyproject version
-   differ, twine-checks, then waits for the `pypi` environment's reviewer. Approve; it uploads
+3. `publish-python.yml` refuses a tag that is not on `main`, builds `gen/python`, refuses
+   if the tag and the pyproject version differ, twine-checks, then waits for the `pypi`
+   environment's reviewer. Approve; it uploads
    `asimov-protocol` to PyPI. (The TypeScript package is still consumed from the git tag.)
 4. Consumers bump: edge and manager change their dependency line to the new version; the SDK
    re-vendors with `make vendor-protocol REF=v1.2.0`.
 
 Tags never move and PyPI never accepts a version twice. A mistake gets a new PATCH.
+
+## What stops a wrong release
+
+Releases are tagged on `main`; there are no release branches. Three things make a wrong
+release impossible rather than merely discouraged: a **tag ruleset** on `v*` (only
+maintainers may create these tags, nobody may move or delete one), the **`pypi`
+environment** (deployments from tags `v*` only, one required reviewer), and the
+**ancestry check** in `publish-python.yml` (the tagged commit must be reachable from
+`main`).
 
 ## Dry run
 
