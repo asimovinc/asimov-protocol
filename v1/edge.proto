@@ -33,7 +33,7 @@ message EdgeState {
 message EdgeEvent {
     uint64 timestamp_us = 1;  // Edge wall-clock when the event occurred
     EdgeEventType type = 2;
-    string source = 3 [(nanopb).max_size = 32];
+    string source = 3 [(nanopb).max_size = 32];  // Associated controller; empty for global events
 
     // Human-readable diagnostics only. Clients must branch on type, not text.
     string detail = 4 [(nanopb).max_size = 128];
@@ -53,6 +53,7 @@ message EdgeRobotCommandResult {
     string detail = 5 [(nanopb).max_size = 128];
 }
 
+// Firmware mode and RobotState sample that Edge used to decide a command result.
 message FirmwareObservation {
     ControlMode mode = 1;
     uint32 state_sequence = 2;  // RobotState.sequence used for this decision
