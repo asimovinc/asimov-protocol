@@ -6,7 +6,6 @@
 import type { BinaryReadOptions, FieldList, JsonReadOptions, JsonValue, PartialMessage, PlainMessage } from "@bufbuild/protobuf";
 import { Message, proto3, protoInt64 } from "@bufbuild/protobuf";
 import { RobotState } from "./asimov_state_pb";
-import { ControlMode } from "./asimov_common_pb";
 
 /**
  * Asynchronous Edge lifecycle and safety transitions broadcast to controllers.
@@ -226,7 +225,9 @@ export class EdgeMessage extends Message<EdgeMessage> {
 
 /**
  * Latest-value Edge control-plane truth. Edge may publish this periodically as
- * a heartbeat and immediately after a material state change.
+ * a heartbeat and immediately after a material state change. After a command
+ * result rejects synchronization, controllers wait for a snapshot whose
+ * timestamp_us is greater than the result and mirror robot_state.current_mode.
  *
  * @generated from message asimov.io.EdgeState
  */
@@ -365,14 +366,6 @@ export class EdgeRobotCommandResult extends Message<EdgeRobotCommandResult> {
    */
   code = EdgeRobotCommandResultCode.EDGE_ROBOT_COMMAND_RESULT_UNSPECIFIED;
 
-  /**
-   * Present only when an unsynchronized controller must mirror this firmware
-   * mode before Edge can accept normal commands from it.
-   *
-   * @generated from field: optional asimov.io.ControlMode synchronization_mode = 4;
-   */
-  synchronizationMode?: ControlMode;
-
   constructor(data?: PartialMessage<EdgeRobotCommandResult>) {
     super();
     proto3.util.initPartial(data, this);
@@ -384,7 +377,6 @@ export class EdgeRobotCommandResult extends Message<EdgeRobotCommandResult> {
     { no: 1, name: "command_sequence", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
     { no: 2, name: "timestamp_us", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
     { no: 3, name: "code", kind: "enum", T: proto3.getEnumType(EdgeRobotCommandResultCode) },
-    { no: 4, name: "synchronization_mode", kind: "enum", T: proto3.getEnumType(ControlMode), opt: true },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): EdgeRobotCommandResult {

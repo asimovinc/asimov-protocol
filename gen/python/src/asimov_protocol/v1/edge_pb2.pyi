@@ -1,4 +1,3 @@
-from . import asimov_common_pb2 as _asimov_common_pb2
 from . import asimov_state_pb2 as _asimov_state_pb2
 from . import nanopb_pb2 as _nanopb_pb2
 from google.protobuf.internal import enum_type_wrapper as _enum_type_wrapper
@@ -79,13 +78,11 @@ class EdgeEvent(_message.Message):
     def __init__(self, timestamp_us: _Optional[int] = ..., type: _Optional[_Union[EdgeEventType, str]] = ..., source: _Optional[str] = ...) -> None: ...
 
 class EdgeRobotCommandResult(_message.Message):
-    __slots__ = ("command_sequence", "timestamp_us", "code", "synchronization_mode")
+    __slots__ = ("command_sequence", "timestamp_us", "code")
     COMMAND_SEQUENCE_FIELD_NUMBER: _ClassVar[int]
     TIMESTAMP_US_FIELD_NUMBER: _ClassVar[int]
     CODE_FIELD_NUMBER: _ClassVar[int]
-    SYNCHRONIZATION_MODE_FIELD_NUMBER: _ClassVar[int]
     command_sequence: int
     timestamp_us: int
     code: EdgeRobotCommandResultCode
-    synchronization_mode: _asimov_common_pb2.ControlMode
-    def __init__(self, command_sequence: _Optional[int] = ..., timestamp_us: _Optional[int] = ..., code: _Optional[_Union[EdgeRobotCommandResultCode, str]] = ..., synchronization_mode: _Optional[_Union[_asimov_common_pb2.ControlMode, str]] = ...) -> None: ...
+    def __init__(self, command_sequence: _Optional[int] = ..., timestamp_us: _Optional[int] = ..., code: _Optional[_Union[EdgeRobotCommandResultCode, str]] = ...) -> None: ...
