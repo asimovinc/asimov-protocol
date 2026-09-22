@@ -14,6 +14,7 @@ from .alerts import (
     ALERTS_PER_SEVERITY,
     KNOWN_ALERTS,
     AlertDefinition,
+    AlertId,
     AlertSeverity,
     get_alert_definition,
 )
@@ -35,6 +36,7 @@ __all__ = [
     "ALERTS_PER_SEVERITY",
     "KNOWN_ALERTS",
     "AlertDefinition",
+    "AlertId",
     "AlertSeverity",
     "ERROR_FLAGS_FIRST_ALERT_BIT",
     "ERROR_FLAGS_WORD_BITS",

@@ -26,7 +26,9 @@ command.mode = asimovIoCommon.ControlMode.MOVE;
 ```
 
 ```ts
-import { getAlertDefinition } from "@menlo/asimov-protocol";
+import { AlertId, getAlertDefinition } from "@menlo/asimov-protocol";
+
+console.assert(AlertId.BMS_LOW_SOC === 27);
 
 const definition = getAlertDefinition(robotState.activeAlerts[0].id);
 if (definition) console.log(definition.severity, definition.operatorCopy);

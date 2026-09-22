@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 
 import {
   ALERT_CATALOG,
+  AlertId,
   AlertSeverity,
   getAlertDefinition,
 } from "../gen/ts/dist/alerts.js";
@@ -32,11 +33,18 @@ const layout = validateAlertCatalog(catalog);
 assert.equal(ALERT_CATALOG.length, 48);
 assert.deepEqual(ALERT_CATALOG.map((alert) => alert.alertId),
   Array.from({ length: 48 }, (_unused, index) => index));
+assert.equal(AlertId.BMS_LOW_SOC, 27);
+assert.equal(AlertId.RESERVED_CRITICAL_6, 6);
+assert.deepEqual(Object.values(AlertId),
+  Array.from({ length: 48 }, (_unused, index) => index));
+assert.equal(new Set(Object.values(AlertId)).size, 48);
+assert.equal(Object.hasOwn(AlertId, "ALERT_COUNT"), false);
 assert.equal(getAlertDefinition(0).severityValue, AlertSeverity.Critical);
 assert.equal(getAlertDefinition(16).severityValue, AlertSeverity.Warning);
 assert.equal(getAlertDefinition(32).severityValue, AlertSeverity.Info);
 assert.equal(getAlertDefinition(6).reserved, true);
 assert.equal(getAlertDefinition(48), undefined);
+assert.equal(getAlertDefinition(2 ** 32 - 1), undefined);
 assert.equal(layout.alertsPerSeverity, 16);
 assert.equal(layout.firstAlertBit, 1);
 assert.deepEqual(Object.keys(catalog.error_flags_layout).sort(),

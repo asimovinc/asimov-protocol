@@ -4,7 +4,9 @@ import {
   ALERT_CATALOG_DATA,
   ALERT_COUNT,
   ALERTS_PER_SEVERITY,
+  AlertId,
 } from "./_alert_catalog.generated.js";
+import type { AlertIdValue } from "./_alert_catalog.generated.js";
 
 
 export const AlertSeverity = {
@@ -25,7 +27,8 @@ export interface AlertDefinition {
   readonly reserved: boolean;
 }
 
-export { ALERT_COUNT, ALERTS_PER_SEVERITY };
+export { ALERT_COUNT, ALERTS_PER_SEVERITY, AlertId };
+export type { AlertIdValue };
 
 export const ALERT_CATALOG: readonly AlertDefinition[] = ALERT_CATALOG_DATA;
 export const KNOWN_ALERTS: readonly AlertDefinition[] = ALERT_CATALOG.filter(

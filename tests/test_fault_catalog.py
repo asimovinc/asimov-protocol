@@ -14,6 +14,7 @@ from asimov_protocol import (
     KNOWN_ALERTS,
     KNOWN_ERROR_FLAGS_MASK,
     KNOWN_SAFETY_FAULTS,
+    AlertId,
     AlertSeverity,
     decode_error_flags,
     get_alert_definition,
@@ -30,12 +31,20 @@ class FaultCatalogTests(unittest.TestCase):
         self.assertEqual(get_alert_definition(16).severity, AlertSeverity.WARNING)
         self.assertEqual(get_alert_definition(32).severity, AlertSeverity.INFO)
 
+    def test_symbolic_ids_cover_every_slot_once(self):
+        self.assertEqual(AlertId.BMS_LOW_SOC, 27)
+        self.assertEqual(AlertId.RESERVED_CRITICAL_6, 6)
+        self.assertEqual([member.value for member in AlertId], list(range(48)))
+        self.assertEqual(len(AlertId.__members__), 48)
+        self.assertNotIn("ALERT_COUNT", AlertId.__members__)
+
     def test_reserved_and_unknown_alerts_are_distinct(self):
         reserved = get_alert_definition(6)
 
         self.assertTrue(reserved.reserved)
         self.assertEqual(reserved.identity, "reserved_critical_6")
         self.assertIsNone(get_alert_definition(48))
+        self.assertIsNone(get_alert_definition(2**32 - 1))
 
     def test_catalog_constants_are_available_from_the_package_root(self):
         self.assertEqual(ERROR_FLAGS_WORD_BITS, 32)

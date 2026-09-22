@@ -9,6 +9,7 @@ from ._alert_catalog import (
     ALERT_CATALOG_DATA,
     ALERT_COUNT,
     ALERTS_PER_SEVERITY,
+    AlertId,
 )
 
 
@@ -61,6 +62,7 @@ __all__ = [
     "ALERT_COUNT",
     "ALERTS_PER_SEVERITY",
     "AlertDefinition",
+    "AlertId",
     "AlertSeverity",
     "KNOWN_ALERTS",
     "get_alert_definition",

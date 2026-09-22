@@ -13,7 +13,8 @@ comes from the catalog section.
 
 `scripts/generate.sh` validates the catalog and emits:
 
-- Python and TypeScript lookup APIs for `RobotState.active_alerts`;
+- Python and TypeScript symbolic IDs plus tolerant lookup APIs for
+  `RobotState.active_alerts`;
 - the existing critical-only `RobotState.error_flags` decoder APIs; and
 - a Bazel `//proto/gen/c:alert_catalog` target exposing the generated C header,
   consumed by Firmware for `AlertId_E` and `AlertSeverity_E`.

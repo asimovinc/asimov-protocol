@@ -7,6 +7,11 @@ const catalogPath = new URL("./catalog.json", import.meta.url);
 const catalog = JSON.parse(readFileSync(catalogPath, "utf8"));
 const layout = validateAlertCatalog(catalog);
 const json = (value) => JSON.stringify(value);
+const alertMemberName = (alert) => alert.enum_name.slice("ALERT_".length);
+
+const pythonAlertIds = layout.alerts.map((alert) =>
+  `    ${alertMemberName(alert)} = ${alert.alert_id}`
+).join("\n");
 
 const pythonAlerts = layout.alerts.map((alert) => [
   "    {",
@@ -23,6 +28,10 @@ const pythonAlerts = layout.alerts.map((alert) => [
 writeFileSync(
   new URL("../../gen/python/src/asimov_protocol/_alert_catalog.py", import.meta.url),
   "# Generated from pkg/alerts/catalog.json by scripts/generate.sh. Do not edit.\n\n" +
+  "from enum import IntEnum\n\n\n" +
+  "class AlertId(IntEnum):\n" +
+  "    \"\"\"Stable IDs carried by ``Alert.id``.\"\"\"\n\n" +
+  `${pythonAlertIds}\n\n\n` +
   `ALERT_COUNT = ${layout.alertCount}\n` +
   `ALERTS_PER_SEVERITY = ${layout.alertsPerSeverity}\n` +
   `ERROR_FLAGS_WORD_BITS = ${layout.wordBits}\n` +
@@ -30,6 +39,10 @@ writeFileSync(
   `FAULT_DAMP_LATCHED_FLAG = ${2 ** layout.latchBit}\n\n` +
   `ALERT_CATALOG_DATA = (\n${pythonAlerts}\n)\n`,
 );
+
+const typescriptAlertIds = layout.alerts.map((alert) =>
+  `  ${alertMemberName(alert)}: ${alert.alert_id},`
+).join("\n");
 
 const typescriptAlerts = layout.alerts.map((alert) => [
   "  {",
@@ -46,6 +59,8 @@ const typescriptAlerts = layout.alerts.map((alert) => [
 writeFileSync(
   new URL("../../gen/ts/src/_alert_catalog.generated.ts", import.meta.url),
   "// Generated from pkg/alerts/catalog.json by scripts/generate.sh. Do not edit.\n\n" +
+  `export const AlertId = {\n${typescriptAlertIds}\n} as const;\n` +
+  "export type AlertIdValue = typeof AlertId[keyof typeof AlertId];\n\n" +
   `export const ALERT_COUNT = ${layout.alertCount};\n` +
   `export const ALERTS_PER_SEVERITY = ${layout.alertsPerSeverity};\n` +
   `export const ERROR_FLAGS_WORD_BITS = ${layout.wordBits};\n` +

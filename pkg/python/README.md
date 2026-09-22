@@ -24,10 +24,13 @@ state = asimov_state_pb2.RobotState()
 state.ParseFromString(payload_from_the_robot)
 ```
 
-Resolve any critical, warning, or info alert through the shared catalog:
+Use the generated symbolic IDs when producing known alerts, and keep catalog
+lookup tolerant when reading uint32 IDs from the wire:
 
 ```python
-from asimov_protocol import get_alert_definition
+from asimov_protocol import AlertId, get_alert_definition
+
+assert AlertId.BMS_LOW_SOC == 27
 
 definition = get_alert_definition(robot_state.active_alerts[0].id)
 if definition is not None:
