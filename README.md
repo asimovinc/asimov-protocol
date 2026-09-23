@@ -34,15 +34,13 @@ asimov-protocol/
 
 ## Installing the packages
 
-Releases are git tags (`v1.0.0`, …) — your existing GitHub access is the
-"registry"; there is no separate package server.
-
-**Python** (pip / uv):
+**Python** is published to PyPI as [`asimov-protocol`](https://pypi.org/project/asimov-protocol/)
+on every `v*` tag (see `.github/workflows/publish-python.yml`):
 
 ```bash
-uv add "asimov-protocol @ git+ssh://git@github.com/menloresearch/asimov-protocol@v1.0.0#subdirectory=gen/python"
-# or over https with your token:
-pip install "asimov-protocol @ git+https://github.com/menloresearch/asimov-protocol@v1.0.0#subdirectory=gen/python"
+uv add asimov-protocol
+# or pin an unreleased commit / tag straight from git:
+pip install "asimov-protocol @ git+https://github.com/menloresearch/asimov-protocol@v1.2.0#subdirectory=gen/python"
 ```
 
 **TypeScript** (pnpm):
@@ -93,7 +91,11 @@ output via the `protocols/asimov` submodule pin.
    smoke, and a TypeScript build. See CLAUDE.md for the step-by-step
    generation flow.
 5. After merge, tag a release: `git tag v1.x.y && git push origin v1.x.y`.
-   Consumers upgrade by bumping the tag in their dependency line.
+   The tag must equal the version in `pkg/python/pyproject.toml`; the publish
+   workflow checks that, builds `gen/python` and uploads it to PyPI via
+   trusted publishing (the `pypi` environment). Consumers upgrade by bumping
+   the version in their dependency line. Which number to pick, and why this
+   repo ships finals only: `RELEASING.md`.
 
 **Never hand-edit anything under `gen/`** — it is 100% script-produced
 (generated code and verbatim copies of `pkg/`), and the drift gate rejects any
