@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "alert_catalog",
+    srcs = [
+        "alert_catalog.c",
+        "alert_catalog_data.generated.c",
+        "alert_catalog_data.generated.h",
+    ],
+    hdrs = [
+        "include/asimov_protocol/alert_catalog.generated.h",
+        "include/asimov_protocol/alert_catalog.h",
+    ],
+    includes = ["include"],
+    deps = ["//:asimov_proto_gen"],
+)

@@ -16,13 +16,13 @@ consumed from git tags.
 
 ```
 v1/*.proto   SOURCE OF TRUTH — the protocol. Edit here.
-pkg/         HAND-MAINTAINED — package scaffolding + curated public API
-             (pyproject/package.json/tsconfig/READMEs, python __init__,
-             ts index.ts + v1/index.ts). Edit here.
+pkg/         HAND-MAINTAINED — C/Python/TS package structure, language-native
+             resolver logic, packaging metadata, READMEs, and curated exports.
+             Edit here.
 gen/         GENERATED — never edit ANYTHING under gen/, including its README.
-             100% produced by scripts/generate.sh (generated code AND verbatim
-             copies of pkg/). CI regenerates every PR and fails on any diff,
-             so a hand-edit here cannot merge.
+             100% produced by scripts/generate.sh (generated protobuf/catalog
+             data AND verbatim copies of pkg/{c,python,ts}). CI regenerates
+             every PR and fails on any diff, so a hand-edit here cannot merge.
 ```
 
 ## The workflow (non-negotiable)
@@ -74,10 +74,10 @@ In order (each step exists for a reason; don't reorder casually):
    overrides.
 2. **`rm -rf gen/`** — clean slate, so deletions in protos or `pkg/` propagate
    (no stale generated files can survive).
-3. **Copy `pkg/` → `gen/`** verbatim — scaffolding (pyproject, package.json,
-   tsconfig, READMEs) and the curated public-API files.
+3. **Copy `pkg/{c,python,ts}` → `gen/`** verbatim — package scaffolding,
+   language-native resolver logic, READMEs, and curated public-API files.
 4. **Generate the alert catalog** — validates every critical/warning/info wire
-   slot and emits matching Python/TS data plus the Firmware C header.
+   slot and emits matching C/Python/TS IDs plus row-shaped catalog data.
 5. **`pnpm install --frozen-lockfile --ignore-scripts`** in `gen/ts` — installs
    the exact pinned `protoc-gen-es` from the lockfile (scripts skipped: the
    package's `prepare`/tsc runs at consume time, not now).

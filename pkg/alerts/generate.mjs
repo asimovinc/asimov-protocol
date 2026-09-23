@@ -68,16 +68,31 @@ const cSeverities = layout.severities.map((severity, index) => {
 const cAlerts = layout.alerts.map((alert) =>
   `    ${alert.enum_name} = ${alert.alert_id},  /**< ${alert.description} */`
 ).join("\n");
-const cDescriptions = layout.alerts.map((alert) =>
-  `    ${json(alert.description)},`
-).join("\n");
-const cSeverityValues = layout.alerts.map((alert) =>
-  `    ALERT_SEVERITY_${alert.severity.toUpperCase()},`
-).join("\n");
-const cUnknownFaultDescriptions = Array.from(
-  { length: layout.wordBits },
-  (_unused, bit) => `    "Unrecognized firmware safety fault (bit ${bit}).",`,
-).join("\n");
+const cAlertRows = layout.alerts.map((alert) => [
+  "    {",
+  `        .alert_id = ${alert.enum_name},`,
+  `        .severity = ALERT_SEVERITY_${alert.severity.toUpperCase()},`,
+  `        .description = ${json(alert.description)},`,
+  "    },",
+].join("\n")).join("\n");
+const cErrorFlagRows = Array.from({ length: layout.wordBits }, (_unused, bit) => {
+  const alertId = bit - layout.firstAlertBit;
+  const alert = alertId >= 0 && alertId < layout.alertsPerSeverity
+    ? layout.alerts[alertId]
+    : null;
+  const description = bit === layout.latchBit
+    ? "Firmware entered DAMP."
+    : alert?.description ?? `Unrecognized firmware safety fault (bit ${bit}).`;
+  return [
+    "    {",
+    `        .bit = ${bit},`,
+    `        .flag = UINT32_C(1) << ${bit},`,
+    `        .has_alert_id = ${alert === null ? "false" : "true"},`,
+    ...(alert === null ? [] : [`        .alert_id = ${alert.enum_name},`]),
+    `        .description = ${json(description)},`,
+    "    },",
+  ].join("\n");
+}).join("\n");
 const cHeaderDir = new URL("../../gen/c/include/asimov_protocol/", import.meta.url);
 mkdirSync(cHeaderDir, { recursive: true });
 writeFileSync(
@@ -85,10 +100,7 @@ writeFileSync(
   `/* Generated from pkg/alerts/catalog.json by scripts/generate.sh. Do not edit. */\n` +
   "#ifndef ASIMOV_PROTOCOL_ALERT_CATALOG_GENERATED_H\n" +
   "#define ASIMOV_PROTOCOL_ALERT_CATALOG_GENERATED_H\n\n" +
-  "#include <stdbool.h>\n" +
-  "#include <stddef.h>\n" +
-  "#include <stdint.h>\n" +
-  "#include \"proto/gen/c/asimov_diagnostics.pb.h\"\n\n" +
+  "#include <stdint.h>\n\n" +
   "typedef enum {\n" +
   `${cSeverities}\n` +
   "} AlertSeverity_E;\n\n" +
@@ -101,84 +113,38 @@ writeFileSync(
   `#define ERROR_FLAGS_WORD_BITS ${layout.wordBits}\n` +
   `#define ERROR_FLAGS_FIRST_ALERT_BIT ${layout.firstAlertBit}\n` +
   `#define FAULT_DAMP_LATCHED_FLAG UINT32_C(${2 ** layout.latchBit})\n\n` +
+  "#endif /* ASIMOV_PROTOCOL_ALERT_CATALOG_GENERATED_H */\n",
+);
+
+writeFileSync(
+  new URL("../../gen/c/alert_catalog_data.generated.h", import.meta.url),
+  "/* Generated from pkg/alerts/catalog.json by scripts/generate.sh. Do not edit. */\n" +
+  "#ifndef ASIMOV_PROTOCOL_ALERT_CATALOG_DATA_GENERATED_H\n" +
+  "#define ASIMOV_PROTOCOL_ALERT_CATALOG_DATA_GENERATED_H\n\n" +
+  "#include <stdbool.h>\n" +
+  "#include <stdint.h>\n\n" +
+  "#include \"asimov_protocol/alert_catalog.generated.h\"\n\n" +
   "typedef struct {\n" +
-  "    asimov_io_Alert alert;\n" +
-  "    char description[ALERT_DESCRIPTION_MAX_LENGTH];\n" +
-  "} ResolvedAlert_S;\n\n" +
+  "    AlertId_E alert_id;\n" +
+  "    AlertSeverity_E severity;\n" +
+  "    const char* description;\n" +
+  "} AlertCatalogEntry_S;\n\n" +
   "typedef struct {\n" +
   "    uint8_t bit;\n" +
   "    uint32_t flag;\n" +
   "    bool has_alert_id;\n" +
   "    AlertId_E alert_id;\n" +
   "    const char* description;\n" +
-  "} SafetyFault_S;\n\n" +
-  "typedef struct {\n" +
-  "    uint32_t value;\n" +
-  "    bool latched;\n" +
-  "    SafetyFault_S faults[ERROR_FLAGS_WORD_BITS - 1];\n" +
-  "    size_t faults_count;\n" +
-  "} ErrorFlagsReport_S;\n\n" +
-  "ResolvedAlert_S resolve_alert(asimov_io_Alert alert);\n" +
-  "ErrorFlagsReport_S resolve_error_flags(uint32_t value);\n\n" +
-  "#endif /* ASIMOV_PROTOCOL_ALERT_CATALOG_GENERATED_H */\n",
+  "} ErrorFlagCatalogEntry_S;\n\n" +
+  "extern const AlertCatalogEntry_S ALERT_CATALOG_DATA[ALERT_COUNT];\n" +
+  "extern const ErrorFlagCatalogEntry_S ERROR_FLAG_CATALOG_DATA[ERROR_FLAGS_WORD_BITS];\n\n" +
+  "#endif /* ASIMOV_PROTOCOL_ALERT_CATALOG_DATA_GENERATED_H */\n",
 );
 
 writeFileSync(
-  new URL("../../gen/c/alert_catalog.generated.c", import.meta.url),
+  new URL("../../gen/c/alert_catalog_data.generated.c", import.meta.url),
   "/* Generated from pkg/alerts/catalog.json by scripts/generate.sh. Do not edit. */\n" +
-  "#include \"asimov_protocol/alert_catalog.generated.h\"\n\n" +
-  "#include <stdio.h>\n\n" +
-  `static const char* const kAlertDescriptions[ALERT_COUNT] = {\n${cDescriptions}\n};\n\n` +
-  `static const AlertSeverity_E kAlertSeverities[ALERT_COUNT] = {\n${cSeverityValues}\n};\n\n` +
-  `static const char* const kUnknownFaultDescriptions[ERROR_FLAGS_WORD_BITS] = {\n${cUnknownFaultDescriptions}\n};\n\n` +
-  "ResolvedAlert_S resolve_alert(asimov_io_Alert alert)\n" +
-  "{\n" +
-  "    ResolvedAlert_S resolved = { .alert = alert };\n" +
-  "    if (alert.id < ALERT_COUNT) {\n" +
-  "        resolved.alert.severity = (uint32_t)kAlertSeverities[alert.id];\n" +
-  "        (void)snprintf(resolved.description, sizeof(resolved.description),\n" +
-  "                       \"%s\", kAlertDescriptions[alert.id]);\n" +
-  "    } else {\n" +
-  "        (void)snprintf(resolved.description, sizeof(resolved.description),\n" +
-  "                       \"Unrecognized firmware alert ID %lu.\",\n" +
-  "                       (unsigned long)alert.id);\n" +
-  "    }\n" +
-  "    return resolved;\n" +
-  "}\n\n" +
-  "ErrorFlagsReport_S resolve_error_flags(uint32_t value)\n" +
-  "{\n" +
-  "    ErrorFlagsReport_S report = { .value = value, .latched = value != 0U };\n" +
-  "    for (uint8_t bit = 0; bit < ERROR_FLAGS_WORD_BITS; ++bit) {\n" +
-  "        const uint32_t flag = UINT32_C(1) << bit;\n" +
-  "        if (flag == FAULT_DAMP_LATCHED_FLAG || (value & flag) == 0U) {\n" +
-  "            continue;\n" +
-  "        }\n" +
-  "        SafetyFault_S* fault = &report.faults[report.faults_count++];\n" +
-  "        fault->bit = bit;\n" +
-  "        fault->flag = flag;\n" +
-  "        const int alert_id = (int)bit - ERROR_FLAGS_FIRST_ALERT_BIT;\n" +
-  "        if (alert_id >= 0 && alert_id < ALERTS_PER_SEVERITY) {\n" +
-  "            fault->has_alert_id = true;\n" +
-  "            fault->alert_id = (AlertId_E)alert_id;\n" +
-  "            fault->description = kAlertDescriptions[alert_id];\n" +
-  "        } else {\n" +
-  "            fault->description = kUnknownFaultDescriptions[bit];\n" +
-  "        }\n" +
-  "    }\n" +
-  "    return report;\n" +
-  "}\n",
-);
-
-writeFileSync(
-  new URL("../../gen/c/BUILD.bazel", import.meta.url),
-  "# Generated by scripts/generate.sh. Do not edit.\n\n" +
-  "load(\"@rules_cc//cc:defs.bzl\", \"cc_library\")\n\n" +
-  "package(default_visibility = [\"//visibility:public\"])\n\n" +
-  "cc_library(\n" +
-  "    name = \"alert_catalog\",\n" +
-  "    srcs = [\"alert_catalog.generated.c\"],\n" +
-  "    hdrs = [\"include/asimov_protocol/alert_catalog.generated.h\"],\n" +
-  "    includes = [\"include\"],\n" +
-  "    deps = [\"//:asimov_proto_gen\"],\n" +
-  ")\n",
+  "#include \"alert_catalog_data.generated.h\"\n\n" +
+  `const AlertCatalogEntry_S ALERT_CATALOG_DATA[ALERT_COUNT] = {\n${cAlertRows}\n};\n\n` +
+  `const ErrorFlagCatalogEntry_S ERROR_FLAG_CATALOG_DATA[ERROR_FLAGS_WORD_BITS] = {\n${cErrorFlagRows}\n};\n`,
 );

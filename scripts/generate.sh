@@ -11,7 +11,7 @@
 # Requirements:
 #   * buf $BUF_VERSION on PATH (exact version — codegen output differs across
 #     versions, which would break the drift gate)
-#   * node (generates the shared alert catalog and Firmware C header)
+#   * node (generates shared alert catalog data for C, Python, and TypeScript)
 #   * pnpm (installs the pinned protoc-gen-es from pkg/ts's lockfile)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -42,9 +42,10 @@ fi
 # Clean slate: gen/ is rebuilt from scratch every run so deletions in protos or
 # pkg/ propagate. (node_modules is re-created by the pinned-lockfile install.)
 rm -rf gen
-mkdir -p gen/python/src/asimov_protocol/v1 gen/ts/src/v1
+mkdir -p gen/c gen/python/src/asimov_protocol/v1 gen/ts/src/v1
 
 # Scaffolding + curated public-API files come from pkg/ verbatim.
+cp -R pkg/c/. gen/c/
 cp -R pkg/python/. gen/python/
 cp -R pkg/ts/. gen/ts/
 
@@ -109,7 +110,7 @@ merge. See ../CLAUDE.md for the full rules.
 Installable packages:
   * `python/` → pip/uv, `#subdirectory=gen/python`
   * `ts/`     → pnpm,  `#…&path:gen/ts`
-  * `c/`      → generated alert ID/severity header consumed by Firmware
+  * `c/`      → maintained resolver API + generated catalog data for Firmware
 EOF
 
 # ── Post-generation assertions ──────────────────────────────────────────────

@@ -114,16 +114,25 @@ const generatedHeader = readFileSync(
   new URL("../gen/c/include/asimov_protocol/alert_catalog.generated.h", import.meta.url),
   "utf8",
 );
-const generatedSource = readFileSync(
-  new URL("../gen/c/alert_catalog.generated.c", import.meta.url),
+const publicHeader = readFileSync(
+  new URL("../gen/c/include/asimov_protocol/alert_catalog.h", import.meta.url),
+  "utf8",
+);
+const generatedData = readFileSync(
+  new URL("../gen/c/alert_catalog_data.generated.c", import.meta.url),
   "utf8",
 );
 assert.match(generatedHeader, /ALERT_MOTOR_COMM_LOSS = 0/);
 assert.match(generatedHeader, /ALERT_BMS_CELL_TEMP_HIGH = 41/);
-assert.match(generatedHeader, /ResolvedAlert_S resolve_alert/);
-assert.match(generatedHeader, /ErrorFlagsReport_S resolve_error_flags/);
-assert.match(generatedSource, /kAlertSeverities/);
-assert.match(generatedSource, /Unrecognized firmware alert ID/);
+assert.match(publicHeader, /ResolvedAlert_S resolve_alert/);
+assert.match(publicHeader, /ErrorFlagsReport_S resolve_error_flags/);
+assert.match(generatedData, /const AlertCatalogEntry_S ALERT_CATALOG_DATA/);
+assert.match(generatedData, /\.alert_id = ALERT_BMS_LOW_SOC/);
+assert.match(generatedData, /\.severity = ALERT_SEVERITY_WARNING/);
+assert.match(generatedData, /\.description = "Battery state of charge is low\."/);
+assert.match(generatedData, /const ErrorFlagCatalogEntry_S ERROR_FLAG_CATALOG_DATA/);
+assert.doesNotMatch(generatedData, /kAlertDescriptions|kAlertSeverities/);
+assert.doesNotMatch(generatedData, /kUnknownFaultDescriptions/);
 
 assert.throws(() => resolveErrorFlags(2 ** 32), RangeError);
 console.log("TypeScript fault resolver OK");

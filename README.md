@@ -21,11 +21,13 @@ asimov-protocol/
 │   ├── edge_eol.proto           # end-of-line / calibration
 │   └── nanopb.proto             # nanopb options (embedded firmware)
 ├── pkg/                # HAND-MAINTAINED package scaffolding + curated API
-│   ├── python/         #   pyproject, README, package __init__
-│   └── ts/             #   package.json, tsconfig, curated index re-exports
-├── gen/                # GENERATED Python, TS, and Firmware C contracts
-│   ├── python/         #   installable pip package: asimov-protocol
-│   └── ts/             #   installable pnpm package: @menlo/asimov-protocol
+│   ├── c/              #   resolver implementation, public header, Bazel package
+│   ├── python/         #   resolver modules, pyproject, README, package __init__
+│   └── ts/             #   resolver modules, package.json, curated exports
+├── gen/                # GENERATED consumer packages; never edit directly
+│   ├── c/              #   pkg/c + generated IDs and row-shaped catalog data
+│   ├── python/         #   pkg/python + generated protobuf/catalog modules
+│   └── ts/             #   pkg/ts + generated protobuf/catalog modules
 ├── scripts/generate.sh        # the ONLY writer of gen/
 ├── scripts/generate-docker.sh # ← recommended: generate.sh in the pinned container
 ├── Dockerfile          # the toolchain image (shared by clients + CI)
@@ -49,20 +51,20 @@ pip install "asimov-protocol @ git+https://github.com/menloresearch/asimov-proto
 pnpm add "menloresearch/asimov-protocol#v1.0.0&path:gen/ts"
 ```
 
-**Firmware C header** (through the pinned Protocol submodule):
+**Firmware C package** (through the pinned Protocol submodule):
 
 ```c
-#include "asimov_protocol/alert_catalog.generated.h"
+#include "asimov_protocol/alert_catalog.h"
 ```
 
 The generated Bazel target is `//proto/gen/c:alert_catalog` when the repository
 is mounted as Firmware's `proto/` submodule.
 
-The catalog is the source of truth for all 48 wire-visible alert slots. It
-generates the C, Python, and TypeScript `resolve_alert` / `resolveAlert` APIs,
-symbolic IDs, canonical severities, and descriptions together. Firmware uses
-the same resolver when constructing telemetry that Edge and Manager use when
-reading it.
+The catalog is the source of truth for all 48 wire-visible alert slots. Each
+language package keeps its resolver logic under `pkg/{c,python,ts}` and receives
+generated IDs plus row-shaped catalog data during generation. Firmware uses
+the C resolver when constructing telemetry that Edge and Manager resolve with
+the matching Python and TypeScript APIs.
 
 pnpm ≥10 blocks dependency build scripts by default; the package builds its
 `dist/` via `prepare` on install, so whitelist it once in your
@@ -114,9 +116,9 @@ output via the `protocols/asimov` submodule pin.
 
 **Never hand-edit anything under `gen/`** — it is 100% script-produced
 (generated code and verbatim copies of `pkg/`), and the drift gate rejects any
-difference. The curated public-API files live in `pkg/` (`pkg/python/src/
-asimov_protocol/__init__.py`, `pkg/ts/src/index.ts`, `pkg/ts/src/v1/index.ts`)
-— edit them there and regenerate.
+difference. The maintained package surfaces live in `pkg/c`, `pkg/python`, and
+`pkg/ts`; edit them there and regenerate. `pkg/README.md` documents the exact
+source/generated ownership boundary.
 
 ## Versioning
 

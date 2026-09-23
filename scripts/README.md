@@ -1,7 +1,7 @@
 # scripts/ — the generation entrypoints
 
-Two scripts, one job: rebuild `gen/` (the committed language packages and C
-contract headers) from `v1/*.proto` + `pkg/`. They are the ONLY writers of
+Two scripts, one job: rebuild `gen/` (the committed C, Python, and TypeScript
+consumer packages) from `v1/*.proto` + `pkg/`. They are the ONLY writers of
 `gen/`.
 (A third, `ci-push-regen.sh`, is CI-only: it pushes the auto-fix regeneration
 commit as a GitHub-SIGNED commit via the `createCommitOnBranch` API — see the
@@ -31,9 +31,10 @@ What it does, in order (the "generation flow" — same list as CLAUDE.md):
    overrides) — hand-edits there are always a mistake, but silently
    destroying them would be worse.
 2. **`rm -rf gen/`** — clean slate so deletions in protos/`pkg/` propagate.
-3. **Copy `pkg/` → `gen/`** verbatim (scaffolding + curated API files).
+3. **Copy `pkg/{c,python,ts}` → `gen/`** verbatim (package structure,
+   language-native resolver logic, and curated API files).
 4. **Alert catalog generation** — validates all 48 slots and emits matching
-   Python/TS data plus the Firmware C header.
+   C/Python/TS IDs and row-shaped catalog data.
 5. **Pinned plugin install** (`pnpm install --frozen-lockfile` in `gen/ts`) —
    the exact `protoc-gen-es` from the lockfile.
 6. **`buf generate`** — Python/`.pyi` via version+revision-pinned REMOTE
