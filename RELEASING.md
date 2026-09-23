@@ -9,7 +9,7 @@ wire itself are in `CLAUDE.md`.
 - **The wire version** is the proto directory (`v1/`) and the `protocol_version` integer
   the robot reports. It changes only for a breaking wire change, which is a new directory
   (`v2/`), never an edit to `v1/`. Consumers check it at connect time.
-- **The package version** is what pip and pnpm see: `1.2.0`, declared in three files that
+- **The package version** is what pip and pnpm see: `1.2.1`, declared in three files that
   must agree (`scripts/generate.sh` refuses to regenerate otherwise):
   `pkg/python/pyproject.toml`, `pkg/python/src/asimov_protocol/__init__.py`,
   `pkg/ts/package.json`. `gen/` carries verbatim copies.
