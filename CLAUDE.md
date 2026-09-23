@@ -8,8 +8,9 @@ The agent rulebook for this repo — the **source of truth** for how to work her
 The Asimov robot protobuf definitions (`v1/*.proto`) — the wire contract shared
 by mono services, asimov-edge, and the C firmware (via nanopb) — plus the
 **committed, installable language packages and C contract headers** built from
-them under `gen/`.
-Consumers install straight from git tags; there is no package registry.
+them under `gen/`. The Python package is published to PyPI as
+`asimov-protocol` on every `v*` tag; the TypeScript package and C artifacts are
+consumed from git tags.
 
 ## Layout — three zones, three rules
 

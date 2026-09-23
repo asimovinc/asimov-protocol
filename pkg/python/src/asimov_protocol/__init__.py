@@ -29,7 +29,7 @@ from .error_flags import (
     decode_error_flags,
 )
 
-__version__ = "1.0.0"
+__version__ = "1.2.1rc2"
 __all__ = [
     "ALERT_CATALOG",
     "ALERT_COUNT",
