@@ -1,12 +1,12 @@
-/** Canonical identities and operator copy for firmware alerts. */
+/** Resolve firmware alerts against the canonical Protocol catalog. */
 
 import {
   ALERT_CATALOG_DATA,
   ALERT_COUNT,
-  ALERTS_PER_SEVERITY,
   AlertId,
 } from "./_alert_catalog.generated.js";
 import type { AlertIdValue } from "./_alert_catalog.generated.js";
+import { Alert } from "./v1/asimov_diagnostics_pb.js";
 
 
 export const AlertSeverity = {
@@ -17,33 +17,35 @@ export const AlertSeverity = {
 
 export type AlertSeverityValue = typeof AlertSeverity[keyof typeof AlertSeverity];
 
-export interface AlertDefinition {
-  readonly alertId: number;
-  readonly enumName: string;
-  readonly identity: string;
-  readonly severity: "critical" | "warning" | "info";
-  readonly severityValue: AlertSeverityValue;
-  readonly operatorCopy: string;
-  readonly reserved: boolean;
+export interface ResolvedAlert {
+  readonly alert: Alert;
+  readonly description: string;
 }
 
-export { ALERT_COUNT, ALERTS_PER_SEVERITY, AlertId };
+export { ALERT_COUNT, AlertId };
 export type { AlertIdValue };
 
-export const ALERT_CATALOG: readonly AlertDefinition[] = ALERT_CATALOG_DATA;
-export const KNOWN_ALERTS: readonly AlertDefinition[] = ALERT_CATALOG.filter(
-  (alert) => !alert.reserved,
+const alertById = new Map<number, (typeof ALERT_CATALOG_DATA)[number]>(
+  ALERT_CATALOG_DATA.map((alert) => [alert.alertId, alert]),
 );
 
-const alertById = new Map(ALERT_CATALOG.map((alert) => [alert.alertId, alert]));
+/** Return a copy of an alert with canonical severity and description. */
+export function resolveAlert(alert: Alert): ResolvedAlert {
+  if (!Number.isSafeInteger(alert.id)) {
+    throw new TypeError("alert.id must be an integer");
+  }
+  if (alert.id < 0 || alert.id >= 2 ** 32) {
+    throw new RangeError("alert.id must fit in uint32");
+  }
 
-/** Return the shared definition for an alert ID, or undefined if unknown. */
-export function getAlertDefinition(alertId: number): AlertDefinition | undefined {
-  if (!Number.isSafeInteger(alertId)) {
-    throw new TypeError("alertId must be an integer");
+  const resolved = new Alert(alert);
+  const definition = alertById.get(alert.id);
+  if (definition === undefined) {
+    return {
+      alert: resolved,
+      description: `Unrecognized firmware alert ID ${alert.id}.`,
+    };
   }
-  if (alertId < 0 || alertId >= 2 ** 32) {
-    throw new RangeError("alertId must fit in uint32");
-  }
-  return alertById.get(alertId);
+  resolved.severity = definition.severityValue;
+  return { alert: resolved, description: definition.description };
 }

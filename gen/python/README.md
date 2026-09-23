@@ -24,27 +24,26 @@ state = asimov_state_pb2.RobotState()
 state.ParseFromString(payload_from_the_robot)
 ```
 
-Use the generated symbolic IDs when producing known alerts, and keep catalog
-lookup tolerant when reading uint32 IDs from the wire:
+Use generated symbolic IDs when producing alerts. Resolve received alerts to a
+copy whose severity and description come from this Protocol version:
 
 ```python
-from asimov_protocol import AlertId, get_alert_definition
+from asimov_protocol import AlertId, resolve_alert
 
 assert AlertId.BMS_LOW_SOC == 27
 
-definition = get_alert_definition(robot_state.active_alerts[0].id)
-if definition is not None:
-    print(definition.severity.name, definition.operator_copy)
+resolved = resolve_alert(robot_state.active_alerts[0])
+print(resolved.alert.severity, resolved.description)
 ```
 
 Decode the firmware's critical-only sticky safety-fault word separately:
 
 ```python
-from asimov_protocol import decode_error_flags
+from asimov_protocol import resolve_error_flags
 
-report = decode_error_flags(robot_state.error_flags)
+report = resolve_error_flags(robot_state.error_flags)
 for fault in report.faults:
-    print(fault.identity, fault.operator_copy)
+    print(fault.alert_id, fault.description)
 ```
 
 Ships `.pyi` stubs + `py.typed` (mypy/pyright work out of the box). The

@@ -2,6 +2,11 @@
 #ifndef ASIMOV_PROTOCOL_ALERT_CATALOG_GENERATED_H
 #define ASIMOV_PROTOCOL_ALERT_CATALOG_GENERATED_H
 
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include "proto/gen/c/asimov_diagnostics.pb.h"
+
 typedef enum {
     ALERT_SEVERITY_CRITICAL = 0,
     ALERT_SEVERITY_WARNING = 1,
@@ -61,5 +66,33 @@ typedef enum {
     ALERT_RESERVED_INFO_47 = 47,  /**< Reserved info alert slot 47. */
     ALERT_COUNT = 48
 } AlertId_E;
+
+#define ALERT_DESCRIPTION_MAX_LENGTH 96
+#define ERROR_FLAGS_WORD_BITS 32
+#define ERROR_FLAGS_FIRST_ALERT_BIT 1
+#define FAULT_DAMP_LATCHED_FLAG UINT32_C(1)
+
+typedef struct {
+    asimov_io_Alert alert;
+    char description[ALERT_DESCRIPTION_MAX_LENGTH];
+} ResolvedAlert_S;
+
+typedef struct {
+    uint8_t bit;
+    uint32_t flag;
+    bool has_alert_id;
+    AlertId_E alert_id;
+    const char* description;
+} SafetyFault_S;
+
+typedef struct {
+    uint32_t value;
+    bool latched;
+    SafetyFault_S faults[ERROR_FLAGS_WORD_BITS - 1];
+    size_t faults_count;
+} ErrorFlagsReport_S;
+
+ResolvedAlert_S resolve_alert(asimov_io_Alert alert);
+ErrorFlagsReport_S resolve_error_flags(uint32_t value);
 
 #endif /* ASIMOV_PROTOCOL_ALERT_CATALOG_GENERATED_H */
