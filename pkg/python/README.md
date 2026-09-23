@@ -35,7 +35,7 @@ dependency is `protobuf`.
   regenerated code or packaging with no schema change.
 - Pin `asimov-protocol>=1.2,<2` and you get every compatible release of the wire you speak.
 
-Pre-releases use PEP 440 spelling (`1.2.1rc1`) and install only with `pip install --pre`
+Pre-releases use PEP 440 spelling (`1.2.1rc2`) and install only with `pip install --pre`
 or an explicit pin.
 
 ## Modules
