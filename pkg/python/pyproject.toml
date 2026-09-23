@@ -1,6 +1,6 @@
 [project]
 name = "asimov-protocol"
-version = "1.2.0"
+version = "1.2.1rc1"
 description = "Asimov robot protocol buffers (Python, generated — do not hand-edit)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -22,8 +22,10 @@ dependencies = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/menloresearch/asimov-protocol"
 Repository = "https://github.com/menloresearch/asimov-protocol"
 Issues = "https://github.com/menloresearch/asimov-protocol/issues"
+Changelog = "https://github.com/menloresearch/asimov-protocol/releases"
 
 [build-system]
 # >=77 for PEP 639 `license` / `license-files` fields.

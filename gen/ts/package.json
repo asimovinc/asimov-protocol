@@ -1,6 +1,6 @@
 {
   "name": "@menlo/asimov-protocol",
-  "version": "1.2.0",
+  "version": "1.2.1rc1",
   "description": "Asimov robot protocol buffers (TypeScript, generated — do not hand-edit src/v1)",
   "type": "module",
   "main": "./dist/index.js",

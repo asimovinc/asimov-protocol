@@ -9,5 +9,5 @@ Usage:
 
 from . import v1
 
-__version__ = "1.2.0"
+__version__ = "1.2.1rc1"
 __all__ = ["v1"]
