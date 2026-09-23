@@ -59,9 +59,10 @@ The generated Bazel target is `//proto/gen/c:alert_catalog` when the repository
 is mounted as Firmware's `proto/` submodule.
 
 The catalog is the source of truth for all 48 wire-visible alert slots. It
-generates the Python/TypeScript lookup tables and the C `AlertId_E` /
-`AlertSeverity_E` definitions together, so Firmware cannot assign a different
-number without changing Protocol first.
+generates the C, Python, and TypeScript `resolve_alert` / `resolveAlert` APIs,
+symbolic IDs, canonical severities, and descriptions together. Firmware uses
+the same resolver when constructing telemetry that Edge and Manager use when
+reading it.
 
 pnpm ≥10 blocks dependency build scripts by default; the package builds its
 `dist/` via `prepare` on install, so whitelist it once in your

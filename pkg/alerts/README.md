@@ -13,12 +13,11 @@ comes from the catalog section.
 
 `scripts/generate.sh` validates the catalog and emits:
 
-- Python and TypeScript symbolic IDs plus tolerant lookup APIs for
-  `RobotState.active_alerts`;
-- the existing critical-only `RobotState.error_flags` decoder APIs; and
-- a Bazel `//proto/gen/c:alert_catalog` target exposing the generated C header,
-  consumed by Firmware for `AlertId_E` and `AlertSeverity_E`.
+- C, Python, and TypeScript symbolic IDs plus `resolve_alert` APIs that return
+  an embedded protobuf `Alert` with canonical severity and a description;
+- matching `resolve_error_flags` APIs for the critical-only sticky safety word;
+- a Bazel `//proto/gen/c:alert_catalog` target consumed directly by Firmware.
 
-Protocol owns the wire-visible ID, severity, reservation, stable identity, and
-operator copy. Firmware still owns the conditions, thresholds, debounce,
+Protocol owns the wire-visible ID, severity, reserved-slot meaning, and
+description. Firmware still owns the conditions, thresholds, debounce,
 metadata, and safety behavior behind each alert.

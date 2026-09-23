@@ -35,7 +35,6 @@ export function validateAlertCatalog(catalog) {
   }
 
   const enumNames = new Set();
-  const identities = new Set();
   const alerts = [];
   const severities = [];
 
@@ -73,31 +72,19 @@ export function validateAlertCatalog(catalog) {
       if (!/^ALERT_[A-Z][A-Z0-9_]*$/.test(alert.enum_name)) {
         throw new Error(`invalid alert enum name: ${alert.enum_name}`);
       }
-      if (!/^[a-z][a-z0-9_]*$/.test(alert.identity)) {
-        throw new Error(`invalid alert identity: ${alert.identity}`);
+      const reservedPrefix = `ALERT_RESERVED_${expectedSeverity.name.toUpperCase()}_`;
+      if (alert.enum_name.startsWith("ALERT_RESERVED_") &&
+          alert.enum_name !== `${reservedPrefix}${expectedAlertId}`) {
+        throw new Error(`reserved alert ${expectedAlertId} must use its canonical enum name`);
       }
-      if (/^unknown_(alert|bit)_\d+$/.test(alert.identity)) {
-        throw new Error(`reserved alert identity: ${alert.identity}`);
+      if (!alert.description || typeof alert.description !== "string") {
+        throw new Error(`missing description for ${alert.enum_name}`);
       }
-      if (typeof alert.reserved !== "boolean") {
-        throw new Error(`alert ${alert.alert_id} must declare reserved explicitly`);
-      }
-      if (alert.reserved &&
-          alert.identity !== `reserved_${expectedSeverity.name}_${expectedAlertId}`) {
-        throw new Error(`reserved alert ${expectedAlertId} must use its canonical identity`);
-      }
-      if (!alert.reserved && alert.identity.startsWith("reserved_")) {
-        throw new Error(`non-reserved alert ${expectedAlertId} uses a reserved identity`);
-      }
-      if (!alert.operator_copy || typeof alert.operator_copy !== "string") {
-        throw new Error(`missing operator copy for ${alert.identity}`);
-      }
-      if (enumNames.has(alert.enum_name) || identities.has(alert.identity)) {
-        throw new Error(`duplicate alert catalog entry: ${alert.identity}`);
+      if (enumNames.has(alert.enum_name)) {
+        throw new Error(`duplicate alert catalog entry: ${alert.enum_name}`);
       }
 
       enumNames.add(alert.enum_name);
-      identities.add(alert.identity);
       alerts.push({
         ...alert,
         severity: expectedSeverity.name,

@@ -1,4 +1,4 @@
-"""Canonical identities and operator copy for firmware alerts."""
+"""Resolve firmware alerts against the canonical Protocol catalog."""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ from enum import IntEnum
 from ._alert_catalog import (
     ALERT_CATALOG_DATA,
     ALERT_COUNT,
-    ALERTS_PER_SEVERITY,
     AlertId,
 )
+from .v1.asimov_diagnostics_pb2 import Alert
 
 
 class AlertSeverity(IntEnum):
@@ -22,48 +22,41 @@ class AlertSeverity(IntEnum):
 
 
 @dataclass(frozen=True, slots=True)
-class AlertDefinition:
-    """One reserved or assigned slot in the shared 48-slot alert vocabulary."""
+class ResolvedAlert:
+    """A protobuf alert normalized with Protocol-owned catalog metadata."""
 
-    alert_id: int
-    enum_name: str
-    identity: str
-    severity: AlertSeverity
-    operator_copy: str
-    reserved: bool
+    alert: Alert
+    description: str
 
 
-ALERT_CATALOG = tuple(
-    AlertDefinition(
-        alert_id=entry["alert_id"],
-        enum_name=entry["enum_name"],
-        identity=entry["identity"],
-        severity=AlertSeverity(entry["severity_value"]),
-        operator_copy=entry["operator_copy"],
-        reserved=entry["reserved"],
-    )
-    for entry in ALERT_CATALOG_DATA
-)
-KNOWN_ALERTS = tuple(alert for alert in ALERT_CATALOG if not alert.reserved)
-_ALERT_BY_ID = {alert.alert_id: alert for alert in ALERT_CATALOG}
+_ALERT_BY_ID = {entry["alert_id"]: entry for entry in ALERT_CATALOG_DATA}
 
 
-def get_alert_definition(alert_id: int) -> AlertDefinition | None:
-    """Return the shared definition for an alert ID, or ``None`` if unknown."""
-    if isinstance(alert_id, bool) or not isinstance(alert_id, int):
-        raise TypeError("alert_id must be an integer")
-    if alert_id < 0 or alert_id >= 2**32:
-        raise ValueError("alert_id must fit in uint32")
-    return _ALERT_BY_ID.get(alert_id)
+def resolve_alert(alert: Alert) -> ResolvedAlert:
+    """Return a copy of ``alert`` with canonical severity and description.
+
+    Catalog IDs, including reserved slots, receive the severity and description
+    defined by this Protocol version. Unknown IDs retain their reported severity
+    and receive an explicit unrecognized-ID description.
+    """
+    if not isinstance(alert, Alert):
+        raise TypeError("alert must be an asimov_protocol Alert")
+
+    resolved = Alert()
+    resolved.CopyFrom(alert)
+    definition = _ALERT_BY_ID.get(alert.id)
+    if definition is None:
+        description = f"Unrecognized firmware alert ID {alert.id}."
+    else:
+        resolved.severity = definition["severity_value"]
+        description = definition["description"]
+    return ResolvedAlert(alert=resolved, description=description)
 
 
 __all__ = [
-    "ALERT_CATALOG",
     "ALERT_COUNT",
-    "ALERTS_PER_SEVERITY",
-    "AlertDefinition",
     "AlertId",
     "AlertSeverity",
-    "KNOWN_ALERTS",
-    "get_alert_definition",
+    "ResolvedAlert",
+    "resolve_alert",
 ]

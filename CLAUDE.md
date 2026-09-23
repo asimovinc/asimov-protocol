@@ -145,7 +145,7 @@ onlyBuiltDependencies:
   migrating to the pip package). Unaffected by buf config changes.
 - **asimov-firmware**: compiles `v1/*.proto` with nanopb. Raw protoc paths —
   unaffected by buf config changes. It also consumes the generated alert
-  identity/severity header from `gen/c/` through its pinned Protocol submodule.
+  resolver from `gen/c/` through its pinned Protocol submodule.
 
 ## Branches
 

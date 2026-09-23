@@ -2,27 +2,60 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import {
-  ALERT_CATALOG,
   AlertId,
   AlertSeverity,
-  getAlertDefinition,
+  resolveAlert,
 } from "../gen/ts/dist/alerts.js";
-import { decodeErrorFlags } from "../gen/ts/dist/error_flags.js";
+import { resolveErrorFlags } from "../gen/ts/dist/error_flags.js";
+import { Alert } from "../gen/ts/dist/v1/asimov_diagnostics_pb.js";
 import { validateAlertCatalog } from "../pkg/alerts/schema.mjs";
 
 
-const clear = decodeErrorFlags(0);
+const clear = resolveErrorFlags(0);
 assert.equal(clear.latched, false);
 assert.deepEqual(clear.faults, []);
 
-const fall = decodeErrorFlags(1 | 2 ** (1 + 7));
-assert.equal(fall.faults[0].identity, "fall_detected");
-assert.equal(fall.faults[0].operatorCopy, "A fall was detected.");
+const fall = resolveErrorFlags(1 + 2 ** (1 + 7));
+assert.equal(fall.faults[0].alertId, AlertId.FALL_DETECTED);
+assert.equal(fall.faults[0].description, "A fall was detected.");
 
-const combined = decodeErrorFlags(1 | 2 ** (1 + 0) | 2 ** (1 + 4));
+const combined = resolveErrorFlags(1 + 2 ** (1 + 0) + 2 ** (1 + 4));
 assert.deepEqual(
-  combined.faults.map((fault) => fault.identity),
-  ["motor_comm_loss", "watchdog_timeout"],
+  combined.faults.map((fault) => fault.alertId),
+  [AlertId.MOTOR_COMM_LOSS, AlertId.WATCHDOG_TIMEOUT],
+);
+
+const reported = new Alert({
+  id: AlertId.BMS_LOW_SOC,
+  severity: 99,
+  value: 19,
+  threshold: 20,
+  sourceId: 3,
+});
+const resolved = resolveAlert(reported);
+assert.notEqual(resolved.alert, reported);
+assert.equal(reported.severity, 99);
+assert.equal(resolved.alert.severity, AlertSeverity.Warning);
+assert.equal(resolved.alert.value, 19);
+assert.equal(resolved.alert.threshold, 20);
+assert.equal(resolved.alert.sourceId, 3);
+assert.equal(resolved.description, "Battery state of charge is low.");
+
+const reserved = resolveAlert(new Alert({ id: AlertId.RESERVED_CRITICAL_6, severity: 7 }));
+assert.equal(reserved.alert.severity, AlertSeverity.Critical);
+assert.equal(reserved.description, "Reserved critical alert slot 6.");
+
+const unknown = resolveAlert(new Alert({ id: 48, severity: 7 }));
+assert.equal(unknown.alert.severity, 7);
+assert.equal(unknown.description, "Unrecognized firmware alert ID 48.");
+
+const futureFault = resolveErrorFlags(1 + 2 ** (1 + 6) + 2 ** 17);
+assert.equal(futureFault.faults[0].alertId, AlertId.RESERVED_CRITICAL_6);
+assert.equal(futureFault.faults[0].description, "Reserved critical alert slot 6.");
+assert.equal(futureFault.faults[1].alertId, null);
+assert.equal(
+  futureFault.faults[1].description,
+  "Unrecognized firmware safety fault (bit 17).",
 );
 
 const catalog = JSON.parse(readFileSync(
@@ -30,8 +63,8 @@ const catalog = JSON.parse(readFileSync(
   "utf8",
 ));
 const layout = validateAlertCatalog(catalog);
-assert.equal(ALERT_CATALOG.length, 48);
-assert.deepEqual(ALERT_CATALOG.map((alert) => alert.alertId),
+assert.equal(layout.alerts.length, 48);
+assert.deepEqual(layout.alerts.map((alert) => alert.alert_id),
   Array.from({ length: 48 }, (_unused, index) => index));
 assert.equal(AlertId.BMS_LOW_SOC, 27);
 assert.equal(AlertId.RESERVED_CRITICAL_6, 6);
@@ -39,16 +72,8 @@ assert.deepEqual(Object.values(AlertId),
   Array.from({ length: 48 }, (_unused, index) => index));
 assert.equal(new Set(Object.values(AlertId)).size, 48);
 assert.equal(Object.hasOwn(AlertId, "ALERT_COUNT"), false);
-assert.equal(getAlertDefinition(0).severityValue, AlertSeverity.Critical);
-assert.equal(getAlertDefinition(16).severityValue, AlertSeverity.Warning);
-assert.equal(getAlertDefinition(32).severityValue, AlertSeverity.Info);
-assert.equal(getAlertDefinition(6).reserved, true);
-assert.equal(getAlertDefinition(48), undefined);
-assert.equal(getAlertDefinition(2 ** 32 - 1), undefined);
 assert.equal(layout.alertsPerSeverity, 16);
 assert.equal(layout.firstAlertBit, 1);
-assert.deepEqual(Object.keys(catalog.error_flags_layout).sort(),
-  ["first_alert_bit", "latch_bit"]);
 
 const invalid = structuredClone(catalog);
 invalid.alerts.critical.alerts.splice(15, 1);
@@ -57,11 +82,18 @@ assert.throws(
   /critical must explicitly define 16 alert slots/,
 );
 
-const reservedIdentity = structuredClone(catalog);
-reservedIdentity.alerts.critical.alerts[0].identity = "unknown_alert_7";
+const reservedName = structuredClone(catalog);
+reservedName.alerts.critical.alerts[0].enum_name = "ALERT_RESERVED_CRITICAL_7";
 assert.throws(
-  () => validateAlertCatalog(reservedIdentity),
-  /reserved alert identity: unknown_alert_7/,
+  () => validateAlertCatalog(reservedName),
+  /reserved alert 0 must use its canonical enum name/,
+);
+
+const missingDescription = structuredClone(catalog);
+missingDescription.alerts.critical.alerts[0].description = "";
+assert.throws(
+  () => validateAlertCatalog(missingDescription),
+  /missing description for ALERT_MOTOR_COMM_LOSS/,
 );
 
 const wrongSeverity = structuredClone(catalog);
@@ -82,20 +114,16 @@ const generatedHeader = readFileSync(
   new URL("../gen/c/include/asimov_protocol/alert_catalog.generated.h", import.meta.url),
   "utf8",
 );
+const generatedSource = readFileSync(
+  new URL("../gen/c/alert_catalog.generated.c", import.meta.url),
+  "utf8",
+);
 assert.match(generatedHeader, /ALERT_MOTOR_COMM_LOSS = 0/);
 assert.match(generatedHeader, /ALERT_BMS_CELL_TEMP_HIGH = 41/);
-assert.match(generatedHeader, /ALERT_COUNT = 48/);
+assert.match(generatedHeader, /ResolvedAlert_S resolve_alert/);
+assert.match(generatedHeader, /ErrorFlagsReport_S resolve_error_flags/);
+assert.match(generatedSource, /kAlertSeverities/);
+assert.match(generatedSource, /Unrecognized firmware alert ID/);
 
-const reservedFlags = Array.from(
-  { length: 15 },
-  (_unused, index) => 2 ** (17 + index),
-).reduce((total, flag) => total + flag, 0);
-const future = decodeErrorFlags(1 + 2 ** 16 + reservedFlags);
-assert.deepEqual(
-  future.faults.map((fault) => fault.identity),
-  Array.from({ length: 16 }, (_unused, index) => `unknown_bit_${16 + index}`),
-);
-assert.equal(future.unknownFlags, 2 ** 16 + reservedFlags);
-
-assert.throws(() => decodeErrorFlags(2 ** 32), RangeError);
-console.log("TypeScript fault catalog OK");
+assert.throws(() => resolveErrorFlags(2 ** 32), RangeError);
+console.log("TypeScript fault resolver OK");
