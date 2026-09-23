@@ -40,7 +40,7 @@ on every `v*` tag (see `.github/workflows/publish-python.yml`):
 ```bash
 uv add asimov-protocol
 # or pin an unreleased commit / tag straight from git:
-pip install "asimov-protocol @ git+https://github.com/menloresearch/asimov-protocol@v1.2.1#subdirectory=gen/python"
+pip install "asimov-protocol @ git+https://github.com/menloresearch/asimov-protocol@v1.2.1rc1#subdirectory=gen/python"
 ```
 
 **TypeScript** (pnpm):
@@ -94,8 +94,8 @@ output via the `protocols/asimov` submodule pin.
    The tag must equal the version in `pkg/python/pyproject.toml`; the publish
    workflow checks that, builds `gen/python` and uploads it to PyPI via
    trusted publishing (the `pypi` environment). Consumers upgrade by bumping
-   the version in their dependency line. Which number to pick, and why this
-   repo ships finals only: `RELEASING.md`.
+   the version in their dependency line. Which number to pick (candidates are
+   `1.2.1rc1`, PEP 440 spelling): `RELEASING.md`.
 
 **Never hand-edit anything under `gen/`** — it is 100% script-produced
 (generated code and verbatim copies of `pkg/`), and the drift gate rejects any
