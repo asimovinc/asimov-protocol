@@ -22,8 +22,10 @@ dependencies = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/menloresearch/asimov-protocol"
 Repository = "https://github.com/menloresearch/asimov-protocol"
 Issues = "https://github.com/menloresearch/asimov-protocol/issues"
+Changelog = "https://github.com/menloresearch/asimov-protocol/releases"
 
 [build-system]
 # >=77 for PEP 639 `license` / `license-files` fields.
