@@ -21,12 +21,13 @@ _ALERT_BY_ID = {entry["alert_id"]: entry for entry in ALERT_CATALOG_DATA}
 _UNKNOWN_ALERT_DESCRIPTION = "Unrecognized firmware alert ID."
 
 
-def get_alert_definition(alert_id: int) -> str:
-    """Return the description for one uint32 alert ID.
+def get_alert_definition(alert_id: AlertId) -> str:
+    """Return the description for one alert ID.
 
-    Unknown IDs receive an explicit generic description. The lookup does not
-    copy or rewrite a protobuf ``Alert``; callers retain the wire values they
-    received from Firmware.
+    ``AlertId`` keeps normal callers on the generated catalog vocabulary.
+    Unknown uint32 values received from newer Firmware still receive an
+    explicit generic description when a wire boundary casts them to this
+    type. The lookup does not copy or rewrite a protobuf ``Alert``.
     """
     if isinstance(alert_id, bool) or not isinstance(alert_id, int):
         raise TypeError("alert_id must be an integer")

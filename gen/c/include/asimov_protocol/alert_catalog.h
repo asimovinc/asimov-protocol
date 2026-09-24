@@ -21,7 +21,7 @@ typedef struct {
     size_t faults_count;
 } ErrorReport_S;
 
-const char* get_alert_definition(uint32_t alert_id);
+const char* get_alert_definition(AlertId_E alert_id);
 ErrorReport_S get_error_report(uint32_t value);
 
 #endif /* ASIMOV_PROTOCOL_ALERT_CATALOG_H */

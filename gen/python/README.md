@@ -28,12 +28,14 @@ Use generated symbolic IDs when producing alerts. Look up display text without
 copying or rewriting the protobuf alert received from Firmware:
 
 ```python
+from typing import cast
+
 from asimov_protocol import AlertId, get_alert_definition
 
 assert AlertId.BMS_LOW_SOC == 27
 
 alert = robot_state.active_alerts[0]
-print(alert.severity, get_alert_definition(alert.id))
+print(alert.severity, get_alert_definition(cast(AlertId, alert.id)))
 ```
 
 Decode the firmware's critical-only sticky safety-fault word separately:

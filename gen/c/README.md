@@ -7,7 +7,8 @@ names describe both trees:
 
 - `include/asimov_protocol/alert_catalog.h` owns the public resolver API;
 - `alert_catalog.c` owns the resolver behavior;
-- `BUILD.bazel` assembles the maintained implementation with generated data;
+- generated `BUILD.bazel` assembles the maintained implementation with the
+  catalog rows that exist only under `gen/c/`;
 - `alert_catalog.generated.h` provides generated IDs, severities, and layout
   constants;
 - `alert_catalog_data.generated.{h,c}` contains the private row-shaped catalog

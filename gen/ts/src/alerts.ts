@@ -23,8 +23,8 @@ const alertById = new Map<number, (typeof ALERT_CATALOG_DATA)[number]>(
 
 const UNKNOWN_ALERT_DESCRIPTION = "Unrecognized firmware alert ID.";
 
-/** Return the description for one uint32 alert ID. */
-export function getAlertDefinition(alertId: number): string {
+/** Return the description for one alert ID. */
+export function getAlertDefinition(alertId: AlertIdValue): string {
   if (!Number.isSafeInteger(alertId)) {
     throw new TypeError("alertId must be an integer");
   }

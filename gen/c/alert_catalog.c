@@ -2,9 +2,9 @@
 
 #include "alert_catalog_data.generated.h"
 
-const char* get_alert_definition(uint32_t alert_id)
+const char* get_alert_definition(AlertId_E alert_id)
 {
-    if (alert_id >= ALERT_COUNT) {
+    if ((uint32_t)alert_id >= ALERT_COUNT) {
         return "Unrecognized firmware alert ID.";
     }
     return ALERT_CATALOG_DATA[alert_id].description;
