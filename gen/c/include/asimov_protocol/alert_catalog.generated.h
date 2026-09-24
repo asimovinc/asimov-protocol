@@ -65,6 +65,7 @@ typedef enum {
 } AlertId_E;
 
 #define ALERT_DESCRIPTION_MAX_LENGTH 63
+#define ALERT_UNKNOWN_DESCRIPTION_FORMAT "Unrecognized firmware alert ID %lu."
 #define ERROR_FLAGS_WORD_BITS 32
 #define ERROR_FLAGS_FIRST_ALERT_BIT 1
 #define FAULT_DAMP_LATCHED_FLAG UINT32_C(1)

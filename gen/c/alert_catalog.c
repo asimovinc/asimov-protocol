@@ -14,7 +14,7 @@ ResolvedAlert_S resolve_alert(asimov_io_Alert alert)
                        "%s", definition->description);
     } else {
         (void)snprintf(resolved.description, sizeof(resolved.description),
-                       "Unrecognized firmware alert ID %lu.",
+                       ALERT_UNKNOWN_DESCRIPTION_FORMAT,
                        (unsigned long)alert.id);
     }
     return resolved;
