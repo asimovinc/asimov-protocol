@@ -67,7 +67,7 @@ def resolve_error_flags(value: int) -> ErrorFlagsReport:
 
     return ErrorFlagsReport(
         value=value,
-        latched=value != 0,
+        latched=bool(value & FAULT_DAMP_LATCHED_FLAG),
         faults=tuple(faults),
     )
 

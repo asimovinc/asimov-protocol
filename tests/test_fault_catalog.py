@@ -58,6 +58,19 @@ class FaultCatalogTests(unittest.TestCase):
         self.assertFalse(report.latched)
         self.assertEqual(report.faults, ())
 
+    def test_latched_tracks_only_the_damp_latch_bit(self):
+        clear = resolve_error_flags(0)
+        latch_only = resolve_error_flags(1)
+        fault_only = resolve_error_flags(2)
+        latch_and_fault = resolve_error_flags(3)
+
+        self.assertFalse(clear.latched)
+        self.assertTrue(latch_only.latched)
+        self.assertFalse(fault_only.latched)
+        self.assertTrue(latch_and_fault.latched)
+        self.assertEqual(latch_only.faults, ())
+        self.assertEqual(fault_only.faults, latch_and_fault.faults)
+
     def test_catalog_fault_uses_alert_id_and_description(self):
         report = resolve_error_flags(1 | (1 << (1 + 7)))
 

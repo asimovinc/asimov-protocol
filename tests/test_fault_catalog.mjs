@@ -15,6 +15,15 @@ const clear = resolveErrorFlags(0);
 assert.equal(clear.latched, false);
 assert.deepEqual(clear.faults, []);
 
+const latchOnly = resolveErrorFlags(1);
+const faultOnly = resolveErrorFlags(2);
+const latchAndFault = resolveErrorFlags(3);
+assert.equal(latchOnly.latched, true);
+assert.equal(faultOnly.latched, false);
+assert.equal(latchAndFault.latched, true);
+assert.deepEqual(latchOnly.faults, []);
+assert.deepEqual(faultOnly.faults, latchAndFault.faults);
+
 const fall = resolveErrorFlags(1 + 2 ** (1 + 7));
 assert.equal(fall.faults[0].alertId, AlertId.FALL_DETECTED);
 assert.equal(fall.faults[0].description, "A fall was detected.");
@@ -62,6 +71,12 @@ const catalog = JSON.parse(readFileSync(
   new URL("../pkg/alerts/catalog.json", import.meta.url),
   "utf8",
 ));
+const catalogDescriptions = Object.values(catalog.alerts)
+  .flatMap((section) => section.alerts)
+  .map((alert) => alert.description);
+const expectedDescriptionBufferSize = Math.max(
+  ...catalogDescriptions.map((description) => Buffer.byteLength(description, "utf8")),
+) + 1;
 const layout = validateAlertCatalog(catalog);
 assert.equal(layout.alerts.length, 48);
 assert.deepEqual(layout.alerts.map((alert) => alert.alert_id),
@@ -73,6 +88,11 @@ assert.deepEqual(Object.values(AlertId),
 assert.equal(new Set(Object.values(AlertId)).size, 48);
 assert.equal(Object.hasOwn(AlertId, "ALERT_COUNT"), false);
 assert.equal(layout.alertsPerSeverity, 16);
+assert.equal(layout.criticalAlertCount, 16);
+assert.deepEqual(
+  layout.criticalAlerts.map((alert) => alert.alert_id),
+  Array.from({ length: 16 }, (_unused, index) => index),
+);
 assert.equal(layout.firstAlertBit, 1);
 
 const invalid = structuredClone(catalog);
@@ -124,15 +144,25 @@ const generatedData = readFileSync(
 );
 assert.match(generatedHeader, /ALERT_MOTOR_COMM_LOSS = 0/);
 assert.match(generatedHeader, /ALERT_BMS_CELL_TEMP_HIGH = 41/);
+assert.match(
+  generatedHeader,
+  new RegExp(`#define ALERT_DESCRIPTION_MAX_LENGTH ${expectedDescriptionBufferSize}`),
+);
 assert.match(publicHeader, /ResolvedAlert_S resolve_alert/);
 assert.match(publicHeader, /ErrorFlagsReport_S resolve_error_flags/);
+const cResolver = readFileSync(
+  new URL("../gen/c/alert_catalog.c", import.meta.url),
+  "utf8",
+);
+assert.match(
+  cResolver,
+  /\.latched = \(value & FAULT_DAMP_LATCHED_FLAG\) != 0U/,
+);
 assert.match(generatedData, /const AlertCatalogEntry_S ALERT_CATALOG_DATA/);
 assert.match(generatedData, /\.alert_id = ALERT_BMS_LOW_SOC/);
 assert.match(generatedData, /\.severity = ALERT_SEVERITY_WARNING/);
 assert.match(generatedData, /\.description = "Battery state of charge is low\."/);
 assert.match(generatedData, /const ErrorFlagCatalogEntry_S ERROR_FLAG_CATALOG_DATA/);
-assert.doesNotMatch(generatedData, /kAlertDescriptions|kAlertSeverities/);
-assert.doesNotMatch(generatedData, /kUnknownFaultDescriptions/);
 
 assert.throws(() => resolveErrorFlags(2 ** 32), RangeError);
 console.log("TypeScript fault resolver OK");

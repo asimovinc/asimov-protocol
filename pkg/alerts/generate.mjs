@@ -8,6 +8,12 @@ const catalog = JSON.parse(readFileSync(catalogPath, "utf8"));
 const layout = validateAlertCatalog(catalog);
 const json = (value) => JSON.stringify(value);
 const alertMemberName = (alert) => alert.enum_name.slice("ALERT_".length);
+const alertDescriptionBufferSize = Math.max(
+  ...layout.alerts.map((alert) => Buffer.byteLength(alert.description, "utf8")),
+) + 1;
+const criticalAlertById = new Map(
+  layout.criticalAlerts.map((alert) => [alert.alert_id, alert]),
+);
 
 const pythonAlertIds = layout.alerts.map((alert) =>
   `    ${alertMemberName(alert)} = ${alert.alert_id}`
@@ -77,9 +83,7 @@ const cAlertRows = layout.alerts.map((alert) => [
 ].join("\n")).join("\n");
 const cErrorFlagRows = Array.from({ length: layout.wordBits }, (_unused, bit) => {
   const alertId = bit - layout.firstAlertBit;
-  const alert = alertId >= 0 && alertId < layout.alertsPerSeverity
-    ? layout.alerts[alertId]
-    : null;
+  const alert = criticalAlertById.get(alertId) ?? null;
   const description = bit === layout.latchBit
     ? "Firmware entered DAMP."
     : alert?.description ?? `Unrecognized firmware safety fault (bit ${bit}).`;
@@ -109,7 +113,7 @@ writeFileSync(
   `${cAlerts}\n` +
   `    ALERT_COUNT = ${layout.alertCount}\n` +
   "} AlertId_E;\n\n" +
-  "#define ALERT_DESCRIPTION_MAX_LENGTH 96\n" +
+  `#define ALERT_DESCRIPTION_MAX_LENGTH ${alertDescriptionBufferSize}\n` +
   `#define ERROR_FLAGS_WORD_BITS ${layout.wordBits}\n` +
   `#define ERROR_FLAGS_FIRST_ALERT_BIT ${layout.firstAlertBit}\n` +
   `#define FAULT_DAMP_LATCHED_FLAG UINT32_C(${2 ** layout.latchBit})\n\n` +

@@ -22,7 +22,10 @@ ResolvedAlert_S resolve_alert(asimov_io_Alert alert)
 
 ErrorFlagsReport_S resolve_error_flags(uint32_t value)
 {
-    ErrorFlagsReport_S report = { .value = value, .latched = value != 0U };
+    ErrorFlagsReport_S report = {
+        .value = value,
+        .latched = (value & FAULT_DAMP_LATCHED_FLAG) != 0U,
+    };
     for (uint8_t bit = 0; bit < ERROR_FLAGS_WORD_BITS; ++bit) {
         const ErrorFlagCatalogEntry_S* definition = &ERROR_FLAG_CATALOG_DATA[bit];
         if (definition->flag == FAULT_DAMP_LATCHED_FLAG ||

@@ -2,6 +2,7 @@
 
 
 const EXPECTED_ALERTS_PER_SEVERITY = 16;
+const EXPECTED_CRITICAL_ALERT_COUNT = 16;
 const ERROR_FLAGS_WORD_BITS = 32;
 const EXPECTED_SEVERITIES = [
   { name: "critical", value: 0, firstAlertId: 0 },
@@ -30,7 +31,7 @@ export function validateAlertCatalog(catalog) {
   if (latchBit !== 0 || firstAlertBit !== 1) {
     throw new Error("invalid RobotState.error_flags layout");
   }
-  if (firstAlertBit + EXPECTED_ALERTS_PER_SEVERITY > ERROR_FLAGS_WORD_BITS) {
+  if (firstAlertBit + EXPECTED_CRITICAL_ALERT_COUNT > ERROR_FLAGS_WORD_BITS) {
     throw new Error("critical alert slots exceed the uint32 error_flags word");
   }
 
@@ -93,10 +94,13 @@ export function validateAlertCatalog(catalog) {
     });
   });
 
+  const criticalAlerts = alerts.filter(({ severity }) => severity === "critical");
   return {
     alerts,
     alertCount: alerts.length,
     alertsPerSeverity: EXPECTED_ALERTS_PER_SEVERITY,
+    criticalAlerts,
+    criticalAlertCount: criticalAlerts.length,
     severities,
     wordBits: ERROR_FLAGS_WORD_BITS,
     latchBit,

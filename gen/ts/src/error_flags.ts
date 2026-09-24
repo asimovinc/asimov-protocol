@@ -60,7 +60,7 @@ export function resolveErrorFlags(value: number): ErrorFlagsReport {
 
   return {
     value,
-    latched: value !== 0,
+    latched: hasFlag(FAULT_DAMP_LATCHED_FLAG),
     faults,
   };
 }
