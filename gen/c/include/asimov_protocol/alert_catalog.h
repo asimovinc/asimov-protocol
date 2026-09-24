@@ -17,7 +17,7 @@ typedef struct {
     uint8_t bit;
     uint32_t flag;
     bool has_alert_id;
-    AlertId_E alert_id;
+    AlertId_E alert_id; /* Valid only when has_alert_id is true. */
     const char* description;
 } SafetyFault_S;
 
