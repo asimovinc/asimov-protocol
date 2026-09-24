@@ -24,24 +24,24 @@ state = asimov_state_pb2.RobotState()
 state.ParseFromString(payload_from_the_robot)
 ```
 
-Use generated symbolic IDs when producing alerts. Resolve received alerts to a
-copy whose severity and description come from this Protocol version:
+Use generated symbolic IDs when producing alerts. Look up display text without
+copying or rewriting the protobuf alert received from Firmware:
 
 ```python
-from asimov_protocol import AlertId, resolve_alert
+from asimov_protocol import AlertId, get_alert_definition
 
 assert AlertId.BMS_LOW_SOC == 27
 
-resolved = resolve_alert(robot_state.active_alerts[0])
-print(resolved.alert.severity, resolved.description)
+alert = robot_state.active_alerts[0]
+print(alert.severity, get_alert_definition(alert.id))
 ```
 
 Decode the firmware's critical-only sticky safety-fault word separately:
 
 ```python
-from asimov_protocol import resolve_error_flags
+from asimov_protocol import get_error_report
 
-report = resolve_error_flags(robot_state.error_flags)
+report = get_error_report(robot_state.error_flags)
 for fault in report.faults:
     print(fault.alert_id, fault.description)
 ```

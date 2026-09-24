@@ -12,13 +12,12 @@ from .alerts import (
     ALERT_COUNT,
     AlertId,
     AlertSeverity,
-    ResolvedAlert,
-    resolve_alert,
+    get_alert_definition,
 )
 from .error_flags import (
-    ErrorFlagsReport,
+    ErrorReport,
     SafetyFault,
-    resolve_error_flags,
+    get_error_report,
 )
 
 __version__ = "1.2.1rc2"
@@ -26,10 +25,9 @@ __all__ = [
     "ALERT_COUNT",
     "AlertId",
     "AlertSeverity",
-    "ErrorFlagsReport",
-    "ResolvedAlert",
+    "ErrorReport",
     "SafetyFault",
-    "resolve_alert",
-    "resolve_error_flags",
+    "get_alert_definition",
+    "get_error_report",
     "v1",
 ]

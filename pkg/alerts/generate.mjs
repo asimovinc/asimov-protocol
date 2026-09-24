@@ -8,13 +8,6 @@ const catalog = JSON.parse(readFileSync(catalogPath, "utf8"));
 const layout = validateAlertCatalog(catalog);
 const json = (value) => JSON.stringify(value);
 const alertMemberName = (alert) => alert.enum_name.slice("ALERT_".length);
-const unknownAlertDescriptionFormat = "Unrecognized firmware alert ID %lu.";
-const longestUnknownAlertDescription =
-  `Unrecognized firmware alert ID ${2 ** 32 - 1}.`;
-const alertDescriptionBufferSize = Math.max(
-  ...layout.alerts.map((alert) => Buffer.byteLength(alert.description, "utf8")),
-  Buffer.byteLength(longestUnknownAlertDescription, "utf8"),
-) + 1;
 const criticalAlertById = new Map(
   layout.criticalAlerts.map((alert) => [alert.alert_id, alert]),
 );
@@ -117,8 +110,6 @@ writeFileSync(
   `${cAlerts}\n` +
   `    ALERT_COUNT = ${layout.alertCount}\n` +
   "} AlertId_E;\n\n" +
-  `#define ALERT_DESCRIPTION_MAX_LENGTH ${alertDescriptionBufferSize}\n` +
-  `#define ALERT_UNKNOWN_DESCRIPTION_FORMAT ${json(unknownAlertDescriptionFormat)}\n` +
   `#define ERROR_FLAGS_WORD_BITS ${layout.wordBits}\n` +
   `#define ERROR_FLAGS_FIRST_ALERT_BIT ${layout.firstAlertBit}\n` +
   `#define FAULT_DAMP_LATCHED_FLAG UINT32_C(${2 ** layout.latchBit})\n\n` +

@@ -13,12 +13,9 @@ names describe both trees:
 - `alert_catalog_data.generated.{h,c}` contains the private row-shaped catalog
   consumed by `alert_catalog.c`.
 
-The generated C package is intentionally a Firmware-workspace component, not a
-standalone Bazel workspace. Firmware mounts this repository as `proto/`, which
-is what makes both the public header's `proto/gen/c/...` protobuf include and
-the BUILD target's `//:asimov_proto_gen` dependency resolve. In that consumer
-workspace, Firmware includes the public header and depends on the generated
-Bazel target:
+The generated C package is a self-contained catalog library. It does not depend
+on nanopb or a generated protobuf `Alert` type. Firmware mounts this repository
+as `proto/`, includes the public header, and depends on the generated target:
 
 ```c
 #include "asimov_protocol/alert_catalog.h"

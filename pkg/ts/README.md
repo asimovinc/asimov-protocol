@@ -26,20 +26,20 @@ command.mode = asimovIoCommon.ControlMode.MOVE;
 ```
 
 ```ts
-import { AlertId, resolveAlert } from "@menlo/asimov-protocol";
+import { AlertId, getAlertDefinition } from "@menlo/asimov-protocol";
 
 console.assert(AlertId.BMS_LOW_SOC === 27);
 
-const resolved = resolveAlert(robotState.activeAlerts[0]);
-console.log(resolved.alert.severity, resolved.description);
+const alert = robotState.activeAlerts[0];
+console.log(alert.severity, getAlertDefinition(alert.id));
 ```
 
 The sticky safety word is a separate, critical-only contract:
 
 ```ts
-import { resolveErrorFlags } from "@menlo/asimov-protocol";
+import { getErrorReport } from "@menlo/asimov-protocol";
 
-const report = resolveErrorFlags(robotState.errorFlags);
+const report = getErrorReport(robotState.errorFlags);
 report.faults.forEach(({ alertId, description }) => {
   console.log(alertId, description);
 });

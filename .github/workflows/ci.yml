@@ -216,7 +216,7 @@ jobs:
       - name: C — compile + resolver smoke
         run: |
           cc -std=c11 -Wall -Wextra -Werror \
-            -I gen/c/include -I gen/c -I tests/c_stubs \
+            -I gen/c/include -I gen/c \
             gen/c/alert_catalog.c \
             gen/c/alert_catalog_data.generated.c \
             tests/test_fault_catalog.c \

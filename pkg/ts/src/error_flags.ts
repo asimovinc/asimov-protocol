@@ -17,7 +17,7 @@ export interface SafetyFault {
   readonly description: string;
 }
 
-export interface ErrorFlagsReport {
+export interface ErrorReport {
   readonly value: number;
   readonly latched: boolean;
   readonly faults: readonly SafetyFault[];
@@ -30,7 +30,7 @@ const criticalByAlertId = new Map<number, (typeof ALERT_CATALOG_DATA)[number]>(
 );
 
 /** Resolve a sticky firmware safety word into ordered fault descriptions. */
-export function resolveErrorFlags(value: number): ErrorFlagsReport {
+export function getErrorReport(value: number): ErrorReport {
   if (!Number.isSafeInteger(value)) {
     throw new TypeError("errorFlags must be an integer");
   }

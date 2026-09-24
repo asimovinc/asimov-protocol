@@ -1,8 +1,7 @@
-"""Resolve firmware alerts against the canonical Protocol catalog."""
+"""Look up firmware alert descriptions in the canonical Protocol catalog."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from enum import IntEnum
 
 from ._alert_catalog import (
@@ -10,9 +9,6 @@ from ._alert_catalog import (
     ALERT_COUNT,
     AlertId,
 )
-from .v1.asimov_diagnostics_pb2 import Alert
-
-
 class AlertSeverity(IntEnum):
     """Wire values carried by ``Alert.severity``."""
 
@@ -21,42 +17,33 @@ class AlertSeverity(IntEnum):
     INFO = 2
 
 
-@dataclass(frozen=True, slots=True)
-class ResolvedAlert:
-    """A protobuf alert normalized with Protocol-owned catalog metadata."""
-
-    alert: Alert
-    description: str
-
-
 _ALERT_BY_ID = {entry["alert_id"]: entry for entry in ALERT_CATALOG_DATA}
+_UNKNOWN_ALERT_DESCRIPTION = "Unrecognized firmware alert ID."
 
 
-def resolve_alert(alert: Alert) -> ResolvedAlert:
-    """Return a copy of ``alert`` with canonical severity and description.
+def get_alert_definition(alert_id: int) -> str:
+    """Return the description for one uint32 alert ID.
 
-    Catalog IDs, including reserved slots, receive the severity and description
-    defined by this Protocol version. Unknown IDs retain their reported severity
-    and receive an explicit unrecognized-ID description.
+    Unknown IDs receive an explicit generic description. The lookup does not
+    copy or rewrite a protobuf ``Alert``; callers retain the wire values they
+    received from Firmware.
     """
-    if not isinstance(alert, Alert):
-        raise TypeError("alert must be an asimov_protocol Alert")
+    if isinstance(alert_id, bool) or not isinstance(alert_id, int):
+        raise TypeError("alert_id must be an integer")
+    if alert_id < 0 or alert_id >= 2 ** 32:
+        raise ValueError("alert_id must fit in uint32")
 
-    resolved = Alert()
-    resolved.CopyFrom(alert)
-    definition = _ALERT_BY_ID.get(alert.id)
-    if definition is None:
-        description = f"Unrecognized firmware alert ID {alert.id}."
-    else:
-        resolved.severity = definition["severity_value"]
-        description = definition["description"]
-    return ResolvedAlert(alert=resolved, description=description)
+    definition = _ALERT_BY_ID.get(alert_id)
+    return (
+        definition["description"]
+        if definition is not None
+        else _UNKNOWN_ALERT_DESCRIPTION
+    )
 
 
 __all__ = [
     "ALERT_COUNT",
     "AlertId",
     "AlertSeverity",
-    "ResolvedAlert",
-    "resolve_alert",
+    "get_alert_definition",
 ]

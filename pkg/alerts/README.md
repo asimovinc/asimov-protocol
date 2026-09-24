@@ -14,9 +14,10 @@ comes from the catalog section.
 `scripts/generate.sh` validates the catalog and emits:
 
 - C, Python, and TypeScript symbolic IDs plus row-shaped catalog data;
-- language-native `resolve_alert` APIs, maintained in `pkg/{c,python,ts}`, that
-  return an embedded protobuf `Alert` with canonical severity and description;
-- matching `resolve_error_flags` APIs for the critical-only sticky safety word;
+- language-native `get_alert_definition` APIs, maintained in
+  `pkg/{c,python,ts}`, that return one catalog description without copying or
+  rewriting a protobuf `Alert`;
+- matching `get_error_report` APIs for the critical-only sticky safety word;
 - a Bazel `//proto/gen/c:alert_catalog` target consumed directly by Firmware.
 
 The generated C catalog stores every alert as one
@@ -25,5 +26,6 @@ bit as one `ErrorFlagCatalogEntry_S` row. Fields that describe one definition
 must stay together; do not split them into parallel arrays.
 
 Protocol owns the wire-visible ID, severity, reserved-slot meaning, and
-description. Firmware still owns the conditions, thresholds, debounce,
-metadata, and safety behavior behind each alert.
+description. Firmware emits the canonical severity and still owns the
+conditions, thresholds, debounce, metadata, and safety behavior behind each
+alert.
