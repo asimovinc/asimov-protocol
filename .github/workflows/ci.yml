@@ -208,7 +208,22 @@ jobs:
           echo "::notice::CI is re-running on it; that run is the authoritative result."
           exit 1
 
-      # ── 7. Python smoke: is the package actually INSTALLABLE? ────────────
+      # ── 7. C smoke: does the generated resolver compile and run? ─────────
+      # The generated rows and maintained resolver are consumed together by
+      # Firmware. Compile both against the narrow protobuf type used by this
+      # API so C syntax, headers, struct layout, and resolver behavior are
+      # checked here instead of first failing in the downstream workspace.
+      - name: C — compile + resolver smoke
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror \
+            -I gen/c/include -I gen/c -I tests/c_stubs \
+            gen/c/alert_catalog.c \
+            gen/c/alert_catalog_data.generated.c \
+            tests/test_fault_catalog.c \
+            -o /tmp/test_fault_catalog
+          /tmp/test_fault_catalog
+
+      # ── 8. Python smoke: is the package actually INSTALLABLE? ────────────
       # The drift gate can't see a broken pyproject/packaging — the bytes
       # still "match". So install through the REAL consumer path (git URL +
       # subdirectory, the same shape teammates use; installing from HEAD is
@@ -234,7 +249,7 @@ jobs:
           EOF
           /tmp/venv/bin/python tests/test_fault_catalog.py
 
-      # ── 8. TS smoke: does the package COMPILE as consumers build it? ─────
+      # ── 9. TS smoke: does the package COMPILE as consumers build it? ─────
       # tsc compiles the curated public API (index.ts re-exports) against the
       # generated modules — a type the curated index still references but the
       # protos no longer generate fails here, not on a consumer machine.

@@ -74,8 +74,11 @@ const catalog = JSON.parse(readFileSync(
 const catalogDescriptions = Object.values(catalog.alerts)
   .flatMap((section) => section.alerts)
   .map((alert) => alert.description);
+const longestUnknownAlertDescription =
+  `Unrecognized firmware alert ID ${2 ** 32 - 1}.`;
 const expectedDescriptionBufferSize = Math.max(
   ...catalogDescriptions.map((description) => Buffer.byteLength(description, "utf8")),
+  Buffer.byteLength(longestUnknownAlertDescription, "utf8"),
 ) + 1;
 const layout = validateAlertCatalog(catalog);
 assert.equal(layout.alerts.length, 48);
@@ -147,6 +150,10 @@ assert.match(generatedHeader, /ALERT_BMS_CELL_TEMP_HIGH = 41/);
 assert.match(
   generatedHeader,
   new RegExp(`#define ALERT_DESCRIPTION_MAX_LENGTH ${expectedDescriptionBufferSize}`),
+);
+assert.match(
+  generatedHeader,
+  /#define ALERT_UNKNOWN_DESCRIPTION_FORMAT "Unrecognized firmware alert ID %lu\."/,
 );
 assert.match(publicHeader, /ResolvedAlert_S resolve_alert/);
 assert.match(publicHeader, /ErrorFlagsReport_S resolve_error_flags/);
