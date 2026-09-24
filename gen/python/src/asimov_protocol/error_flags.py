@@ -24,7 +24,7 @@ class SafetyFault:
 
 
 @dataclass(frozen=True, slots=True)
-class ErrorFlagsReport:
+class ErrorReport:
     """Deterministic interpretation of one uint32 firmware fault word."""
 
     value: int
@@ -39,7 +39,7 @@ _CRITICAL_BY_ALERT_ID = {
 }
 
 
-def resolve_error_flags(value: int) -> ErrorFlagsReport:
+def get_error_report(value: int) -> ErrorReport:
     """Resolve a sticky firmware safety word into ordered fault descriptions."""
     if isinstance(value, bool) or not isinstance(value, int):
         raise TypeError("error_flags must be an integer")
@@ -65,7 +65,7 @@ def resolve_error_flags(value: int) -> ErrorFlagsReport:
             ),
         ))
 
-    return ErrorFlagsReport(
+    return ErrorReport(
         value=value,
         latched=bool(value & FAULT_DAMP_LATCHED_FLAG),
         faults=tuple(faults),
@@ -73,7 +73,7 @@ def resolve_error_flags(value: int) -> ErrorFlagsReport:
 
 
 __all__ = [
-    "ErrorFlagsReport",
+    "ErrorReport",
     "SafetyFault",
-    "resolve_error_flags",
+    "get_error_report",
 ]

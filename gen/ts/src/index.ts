@@ -28,12 +28,11 @@ export {
   ALERT_COUNT,
   AlertId,
   AlertSeverity,
-  resolveAlert,
+  getAlertDefinition,
 } from './alerts.js';
 export type {
   AlertIdValue,
   AlertSeverityValue,
-  ResolvedAlert,
 } from './alerts.js';
-export { resolveErrorFlags } from './error_flags.js';
-export type { ErrorFlagsReport, SafetyFault } from './error_flags.js';
+export { getErrorReport } from './error_flags.js';
+export type { ErrorReport, SafetyFault } from './error_flags.js';

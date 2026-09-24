@@ -1,28 +1,18 @@
 #include "asimov_protocol/alert_catalog.h"
 
-#include <stdio.h>
-
 #include "alert_catalog_data.generated.h"
 
-ResolvedAlert_S resolve_alert(asimov_io_Alert alert)
+const char* get_alert_definition(uint32_t alert_id)
 {
-    ResolvedAlert_S resolved = { .alert = alert };
-    if (alert.id < ALERT_COUNT) {
-        const AlertCatalogEntry_S* definition = &ALERT_CATALOG_DATA[alert.id];
-        resolved.alert.severity = (uint32_t)definition->severity;
-        (void)snprintf(resolved.description, sizeof(resolved.description),
-                       "%s", definition->description);
-    } else {
-        (void)snprintf(resolved.description, sizeof(resolved.description),
-                       ALERT_UNKNOWN_DESCRIPTION_FORMAT,
-                       (unsigned long)alert.id);
+    if (alert_id >= ALERT_COUNT) {
+        return "Unrecognized firmware alert ID.";
     }
-    return resolved;
+    return ALERT_CATALOG_DATA[alert_id].description;
 }
 
-ErrorFlagsReport_S resolve_error_flags(uint32_t value)
+ErrorReport_S get_error_report(uint32_t value)
 {
-    ErrorFlagsReport_S report = {
+    ErrorReport_S report = {
         .value = value,
         .latched = (value & FAULT_DAMP_LATCHED_FLAG) != 0U,
     };

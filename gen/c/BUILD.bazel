@@ -14,5 +14,4 @@ cc_library(
         "include/asimov_protocol/alert_catalog.h",
     ],
     includes = ["include"],
-    deps = ["//:asimov_proto_gen"],
 )
