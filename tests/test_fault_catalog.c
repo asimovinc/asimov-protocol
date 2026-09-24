@@ -30,6 +30,10 @@ int main(void)
     assert(fault_only.faults_count == 1U);
     assert(fault_only.faults[0].alert_id == ALERT_MOTOR_COMM_LOSS);
 
+    const ErrorFlagsReport_S reserved = resolve_error_flags(UINT32_C(1) << 17);
+    assert(reserved.faults_count == 1U);
+    assert(!reserved.faults[0].has_alert_id);
+
     puts("C fault resolver OK");
     return 0;
 }
