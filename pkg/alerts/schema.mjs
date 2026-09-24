@@ -81,6 +81,9 @@ export function validateAlertCatalog(catalog) {
       if (!alert.description || typeof alert.description !== "string") {
         throw new Error(`missing description for ${alert.enum_name}`);
       }
+      if (/[\u0000-\u001f\u007f]/.test(alert.description)) {
+        throw new Error(`control character in description for ${alert.enum_name}`);
+      }
       if (enumNames.has(alert.enum_name)) {
         throw new Error(`duplicate alert catalog entry: ${alert.enum_name}`);
       }

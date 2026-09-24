@@ -9,7 +9,7 @@ int main(void)
 {
     assert(strcmp(get_alert_definition(ALERT_BMS_LOW_SOC),
                   "Battery state of charge is low.") == 0);
-    assert(strcmp(get_alert_definition(UINT32_MAX),
+    assert(strcmp(get_alert_definition((AlertId_E)UINT32_MAX),
                   "Unrecognized firmware alert ID.") == 0);
 
     const ErrorReport_S fault_only = get_error_report(UINT32_C(2));
@@ -23,6 +23,7 @@ int main(void)
     const ErrorReport_S reserved = get_error_report(UINT32_C(1) << 17);
     assert(reserved.faults_count == 1U);
     assert(!reserved.faults[0].has_alert_id);
+    assert(reserved.faults[0].alert_id == ALERT_COUNT);
 
     puts("C fault resolver OK");
     return 0;

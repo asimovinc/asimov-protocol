@@ -89,7 +89,7 @@ const cErrorFlagRows = Array.from({ length: layout.wordBits }, (_unused, bit) =>
     `        .bit = ${bit},`,
     `        .flag = UINT32_C(1) << ${bit},`,
     `        .has_alert_id = ${alert === null ? "false" : "true"},`,
-    ...(alert === null ? [] : [`        .alert_id = ${alert.enum_name},`]),
+    `        .alert_id = ${alert === null ? "ALERT_COUNT" : alert.enum_name},`,
     `        .description = ${json(description)},`,
     "    },",
   ].join("\n");
@@ -114,6 +114,25 @@ writeFileSync(
   `#define ERROR_FLAGS_FIRST_ALERT_BIT ${layout.firstAlertBit}\n` +
   `#define FAULT_DAMP_LATCHED_FLAG UINT32_C(${2 ** layout.latchBit})\n\n` +
   "#endif /* ASIMOV_PROTOCOL_ALERT_CATALOG_GENERATED_H */\n",
+);
+
+writeFileSync(
+  new URL("../../gen/c/BUILD.bazel", import.meta.url),
+  'load("@rules_cc//cc:defs.bzl", "cc_library")\n\n' +
+  'package(default_visibility = ["//visibility:public"])\n\n' +
+  'cc_library(\n' +
+  '    name = "alert_catalog",\n' +
+  '    srcs = [\n' +
+  '        "alert_catalog.c",\n' +
+  '        "alert_catalog_data.generated.c",\n' +
+  '        "alert_catalog_data.generated.h",\n' +
+  '    ],\n' +
+  '    hdrs = [\n' +
+  '        "include/asimov_protocol/alert_catalog.generated.h",\n' +
+  '        "include/asimov_protocol/alert_catalog.h",\n' +
+  '    ],\n' +
+  '    includes = ["include"],\n' +
+  ')\n',
 );
 
 writeFileSync(

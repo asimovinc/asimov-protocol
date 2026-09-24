@@ -210,8 +210,8 @@ jobs:
 
       # ── 7. C smoke: does the generated resolver compile and run? ─────────
       # The generated rows and maintained resolver are consumed together by
-      # Firmware. Compile both against the narrow protobuf type used by this
-      # API so C syntax, headers, struct layout, and resolver behavior are
+      # Firmware. Compile the maintained resolver with its generated catalog
+      # rows so C syntax, headers, struct layout, and resolver behavior are
       # checked here instead of first failing in the downstream workspace.
       - name: C — compile + resolver smoke
         run: |

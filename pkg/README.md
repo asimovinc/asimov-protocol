@@ -18,7 +18,6 @@ pkg/
 │   ├── schema.mjs              # validates IDs, tiers, reservations, and latch bits
 │   └── generate.mjs            # emits matching C/Python/TS catalog data
 ├── c/                          → copied into gen/c/
-│   ├── BUILD.bazel             # joins maintained logic + generated rows
 │   ├── README.md               # C consumer and ownership guide
 │   ├── alert_catalog.c         # language-native resolver implementation
 │   └── include/asimov_protocol/
@@ -47,8 +46,9 @@ pkg/
 
 What does NOT live here: generated protobuf modules (`*_pb2.py`, `*_pb.ts`),
 generated catalog data (`_alert_catalog.py`, `_alert_catalog.generated.ts`,
-`alert_catalog*.generated.{h,c}`), the Python `v1/__init__.py`, `py.typed`,
-and `gen/README.md`. Those are produced by the generator itself.
+`alert_catalog*.generated.{h,c}`), the generated C `BUILD.bazel`, the Python
+`v1/__init__.py`, `py.typed`, and `gen/README.md`. Those are produced by the
+generator itself.
 
 Rules of thumb:
 

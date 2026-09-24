@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import {
   AlertId,
   getAlertDefinition,
-} from "../gen/ts/dist/alerts.js";
-import { getErrorReport } from "../gen/ts/dist/error_flags.js";
+  getErrorReport,
+} from "../gen/ts/dist/index.js";
 import { validateAlertCatalog } from "../pkg/alerts/schema.mjs";
 
 
@@ -40,7 +40,10 @@ assert.equal(
   getAlertDefinition(AlertId.RESERVED_CRITICAL_6),
   "Reserved critical alert slot 6.",
 );
-assert.equal(getAlertDefinition(48), "Unrecognized firmware alert ID.");
+assert.equal(
+  getAlertDefinition(48),
+  "Unrecognized firmware alert ID.",
+);
 
 const futureFault = getErrorReport(1 + 2 ** (1 + 6) + 2 ** 17);
 assert.equal(futureFault.faults[0].alertId, AlertId.RESERVED_CRITICAL_6);
@@ -87,11 +90,25 @@ assert.throws(
   /reserved alert 0 must use its canonical enum name/,
 );
 
+const invalidEnumName = structuredClone(catalog);
+invalidEnumName.alerts.critical.alerts[0].enum_name = "ALERT_MOTOR-COMM-LOSS";
+assert.throws(
+  () => validateAlertCatalog(invalidEnumName),
+  /invalid alert enum name: ALERT_MOTOR-COMM-LOSS/,
+);
+
 const missingDescription = structuredClone(catalog);
 missingDescription.alerts.critical.alerts[0].description = "";
 assert.throws(
   () => validateAlertCatalog(missingDescription),
   /missing description for ALERT_MOTOR_COMM_LOSS/,
+);
+
+const controlCharacter = structuredClone(catalog);
+controlCharacter.alerts.critical.alerts[0].description = "Motor\ncommunication loss.";
+assert.throws(
+  () => validateAlertCatalog(controlCharacter),
+  /control character in description for ALERT_MOTOR_COMM_LOSS/,
 );
 
 const wrongSeverity = structuredClone(catalog);
