@@ -25,3 +25,9 @@ lint:
 breaking:
   use:
     - FILE
+  except:
+    # ControlMode: STAND renamed to STATIC (same number) and the reserved
+    # number 3 reused for SQUAT. Deliberate one-time break; every consumer
+    # moves to the new names together. Remove these once merged.
+    - ENUM_VALUE_SAME_NAME
+    - RESERVED_ENUM_NO_DELETE
