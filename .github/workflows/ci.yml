@@ -258,4 +258,11 @@ jobs:
         run: |
           docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
             -v "$PWD:/work" -w /work/gen/ts --entrypoint pnpm asimov-protocol-gen run build
+          gen/ts/node_modules/.bin/tsc --noEmit \
+            --strict \
+            --skipLibCheck \
+            --target ES2022 \
+            --module ES2022 \
+            --moduleResolution Bundler \
+            tests/test_public_api.mts
           node tests/test_fault_catalog.mjs

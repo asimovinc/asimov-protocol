@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import {
   AlertId,
   getAlertDefinition,
-  getErrorReport,
-} from "../gen/ts/dist/index.js";
+} from "../gen/ts/dist/alerts.js";
+import { getErrorReport } from "../gen/ts/dist/error_flags.js";
 import { validateAlertCatalog } from "../pkg/alerts/schema.mjs";
 
 
