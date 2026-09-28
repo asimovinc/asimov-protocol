@@ -61,9 +61,9 @@ typedef enum {
     ALERT_RESERVED_INFO_45 = 45,  /**< Reserved info alert slot 45. */
     ALERT_RESERVED_INFO_46 = 46,  /**< Reserved info alert slot 46. */
     ALERT_RESERVED_INFO_47 = 47,  /**< Reserved info alert slot 47. */
-    ALERT_COUNT = 48
 } AlertId_E;
 
+#define ALERT_COUNT 48
 #define ERROR_FLAGS_WORD_BITS 32
 #define ERROR_FLAGS_FIRST_ALERT_BIT 1
 #define FAULT_DAMP_LATCHED_FLAG UINT32_C(1)
