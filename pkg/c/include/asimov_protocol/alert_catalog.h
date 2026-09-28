@@ -7,6 +7,10 @@
 
 #include "asimov_protocol/alert_catalog.generated.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct {
     uint8_t bit;
     uint32_t flag;
@@ -32,5 +36,9 @@ const char* get_alert_definition(uint32_t alert_id);
 
 /* Caller-owned output avoids returning the roughly 500-630 byte report by value. */
 void get_error_report(uint32_t value, ErrorReport_S* report);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* ASIMOV_PROTOCOL_ALERT_CATALOG_H */

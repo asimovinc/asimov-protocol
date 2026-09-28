@@ -118,7 +118,15 @@ cCommentTerminator.alerts.critical.alerts[0].description =
   "Motor voltage */ current mismatch.";
 assert.throws(
   () => validateAlertCatalog(cCommentTerminator),
-  /C comment terminator in description for ALERT_MOTOR_COMM_LOSS/,
+  /C comment delimiter \*\/ in description for ALERT_MOTOR_COMM_LOSS/,
+);
+
+const cCommentOpener = structuredClone(catalog);
+cCommentOpener.alerts.critical.alerts[0].description =
+  "Motor voltage /\* current mismatch.";
+assert.throws(
+  () => validateAlertCatalog(cCommentOpener),
+  /C comment delimiter \/\* in description for ALERT_MOTOR_COMM_LOSS/,
 );
 
 const wrongSeverity = structuredClone(catalog);
@@ -157,6 +165,7 @@ assert.match(
 );
 assert.match(publicHeader, /const char\* get_alert_definition/);
 assert.match(publicHeader, /void get_error_report\(uint32_t value, ErrorReport_S\* report\)/);
+assert.match(publicHeader, /#ifdef __cplusplus\nextern "C" \{/);
 assert.doesNotMatch(publicHeader, /asimov_diagnostics\.pb\.h/);
 const cResolver = readFileSync(
   new URL("../gen/c/alert_catalog.c", import.meta.url),
