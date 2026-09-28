@@ -21,7 +21,8 @@ asimov-protocol/
 │   ├── edge_eol.proto           # end-of-line / calibration
 │   └── nanopb.proto             # nanopb options (embedded firmware)
 ├── pkg/                # HAND-MAINTAINED package scaffolding + curated API
-│   ├── c/              #   resolver implementation, public header, Bazel package
+│   ├── alerts/         #   alert catalog, schema validation, and generators
+│   ├── c/              #   resolver implementation, public header, and README
 │   ├── python/         #   resolver modules, pyproject, README, package __init__
 │   └── ts/             #   resolver modules, package.json, curated exports
 ├── gen/                # GENERATED consumer packages; never edit directly

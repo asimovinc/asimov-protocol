@@ -20,7 +20,7 @@ class FaultCatalogTests(unittest.TestCase):
         self.assertEqual(AlertId.RESERVED_CRITICAL_6, 6)
         self.assertEqual([member.value for member in AlertId], list(range(48)))
         self.assertEqual(len(AlertId.__members__), 48)
-        self.assertNotIn("ALERT_COUNT", AlertId.__members__)
+        self.assertNotIn("COUNT", AlertId.__members__)
 
     def test_generated_severities_match_the_wire_contract(self):
         self.assertEqual(

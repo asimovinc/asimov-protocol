@@ -68,7 +68,7 @@ assert.equal(AlertId.RESERVED_CRITICAL_6, 6);
 assert.deepEqual(Object.values(AlertId),
   Array.from({ length: 48 }, (_unused, index) => index));
 assert.equal(new Set(Object.values(AlertId)).size, 48);
-assert.equal(Object.hasOwn(AlertId, "ALERT_COUNT"), false);
+assert.equal(Object.hasOwn(AlertId, "COUNT"), false);
 assert.deepEqual(AlertSeverity, { Critical: 0, Warning: 1, Info: 2 });
 assert.equal(layout.alertsPerSeverity, 16);
 assert.equal(layout.criticalAlertCount, 16);
