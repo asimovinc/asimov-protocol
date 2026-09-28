@@ -122,6 +122,11 @@ writeFileSync(
   `${cAlerts}\n` +
   "} AlertId_E;\n\n" +
   `#define ALERT_COUNT ${layout.alertCount}\n` +
+  "/*\n" +
+  " * UINT32_C gives mask literals an unsigned 32-bit type before shifting.\n" +
+  " * This keeps high error_flags bits, including bit 31, defined on targets\n" +
+  " * where a plain literal would otherwise use a signed or narrower type.\n" +
+  " */\n" +
   `#define ERROR_FLAGS_WORD_BITS ${layout.wordBits}\n` +
   `#define ERROR_FLAGS_FIRST_ALERT_BIT ${layout.firstAlertBit}\n` +
   `#define FAULT_DAMP_LATCHED_FLAG UINT32_C(${2 ** layout.latchBit})\n\n` +

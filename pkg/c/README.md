@@ -57,8 +57,10 @@ for (size_t i = 0; i < report.faults_count; ++i) {
 `null`. It is false only when an unexpected or future `error_flags` bit has no
 critical alert mapping; warning and info alerts use `active_alerts` instead.
 The `_E` and `_S` suffixes follow Firmware's enum/struct naming convention.
-`UINT32_C(...)` is the standard `<stdint.h>` macro used by generated masks so
-left shifts keep an unsigned 32-bit type.
+`UINT32_C(...)` is the standard `<stdint.h>` macro used by generated masks. It
+gives the literal an unsigned 32-bit type *before* a left shift, so masks for
+high `error_flags` bits—including bit 31—remain defined even on targets where
+a plain literal would otherwise use a signed or narrower integer type.
 
 Edit maintained files under `pkg/c/`, never their generated copies under
 `gen/c/`. Change alert IDs, severities, descriptions, or error-flag mappings in

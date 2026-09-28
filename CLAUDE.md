@@ -41,7 +41,8 @@ gen/         GENERATED — never edit ANYTHING under gen/, including its README.
 4. Push both in the same PR. CI checks the PR head, so the intermediate
    proto-only commit doesn't need to be self-consistent — only the head does.
    CI runs: `buf lint` → `buf breaking` (against the PR base) → full
-   regenerate → drift gate → Python install/round-trip smoke → TS build and
+   regenerate → drift gate → C compile/resolver smoke (normal and
+   `-fshort-enums`) → Python install/round-trip smoke → TS build and
    alert-catalog/header checks.
 5. After merge, tag: `git tag v1.x.y && git push origin v1.x.y`. Tags are the
    releases. The tag must equal the pyproject version; `publish-python.yml`
