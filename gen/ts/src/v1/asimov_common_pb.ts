@@ -17,11 +17,11 @@ export enum ControlMode {
   DAMP = 0,
 
   /**
-   * Hold the static (stand) posture; was CONTROL_MODE_STAND
+   * Move to stand posture
    *
-   * @generated from enum value: CONTROL_MODE_STATIC = 1;
+   * @generated from enum value: CONTROL_MODE_STAND = 1;
    */
-  STATIC = 1,
+  STAND = 1,
 
   /**
    * Policy control with velocity commands
@@ -29,20 +29,12 @@ export enum ControlMode {
    * @generated from enum value: CONTROL_MODE_MOVE = 2;
    */
   MOVE = 2,
-
-  /**
-   * Squat posture: leg pitch joints compliant so an operator can lower the robot
-   *
-   * @generated from enum value: CONTROL_MODE_SQUAT = 3;
-   */
-  SQUAT = 3,
 }
 // Retrieve enum metadata with: proto3.getEnumType(ControlMode)
 proto3.util.setEnumType(ControlMode, "asimov.io.ControlMode", [
   { no: 0, name: "CONTROL_MODE_DAMP" },
-  { no: 1, name: "CONTROL_MODE_STATIC" },
+  { no: 1, name: "CONTROL_MODE_STAND" },
   { no: 2, name: "CONTROL_MODE_MOVE" },
-  { no: 3, name: "CONTROL_MODE_SQUAT" },
 ]);
 
 /**
