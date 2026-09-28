@@ -8,8 +8,8 @@ that property on every slot.
 
 `error_flags_layout` separately records the irreducible mapping for the sticky
 `RobotState.error_flags` word: the DAMP latch bit and the first critical-alert
-bit. The uint32 width comes from the protobuf field, and the critical slot count
-comes from the catalog section.
+bit. The schema fixes the protobuf word width at 32 bits and each severity at
+16 slots, then validates that the critical section fits after the latch bit.
 
 `scripts/generate.sh` validates the catalog and emits:
 

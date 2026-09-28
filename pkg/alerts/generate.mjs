@@ -120,8 +120,8 @@ writeFileSync(
   `#define ALERTS_PER_SEVERITY ${layout.alertsPerSeverity}\n\n` +
   "typedef enum {\n" +
   `${cAlerts}\n` +
-  `    ALERT_COUNT = ${layout.alertCount}\n` +
   "} AlertId_E;\n\n" +
+  `#define ALERT_COUNT ${layout.alertCount}\n` +
   `#define ERROR_FLAGS_WORD_BITS ${layout.wordBits}\n` +
   `#define ERROR_FLAGS_FIRST_ALERT_BIT ${layout.firstAlertBit}\n` +
   `#define FAULT_DAMP_LATCHED_FLAG UINT32_C(${2 ** layout.latchBit})\n\n` +

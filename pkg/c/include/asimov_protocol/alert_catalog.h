@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "asimov_protocol/alert_catalog.generated.h"
+
 typedef struct {
     uint8_t bit;
     uint32_t flag;

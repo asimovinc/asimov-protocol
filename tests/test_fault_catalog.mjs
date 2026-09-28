@@ -141,6 +141,8 @@ const generatedData = readFileSync(
 );
 assert.match(generatedHeader, /ALERT_MOTOR_COMM_LOSS = 0/);
 assert.match(generatedHeader, /ALERT_BMS_CELL_TEMP_HIGH = 41/);
+assert.match(generatedHeader, /#define ALERT_COUNT 48/);
+assert.doesNotMatch(generatedHeader, /ALERT_COUNT = 48/);
 assert.match(publicHeader, /const char\* get_alert_definition/);
 assert.match(publicHeader, /void get_error_report\(uint32_t value, ErrorReport_S\* report\)/);
 assert.doesNotMatch(publicHeader, /asimov_diagnostics\.pb\.h/);

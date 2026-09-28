@@ -44,18 +44,20 @@ class FaultCatalogTests(unittest.TestCase):
             "Unrecognized firmware alert ID.",
         )
 
-    def test_old_catalog_surface_is_not_public(self):
-        for name in (
-            "ALERT_CATALOG",
-            "KNOWN_ALERTS",
-            "AlertDefinition",
-            "get_alert_severity",
-            "ResolvedAlert",
-            "resolve_alert",
-            "ErrorFlagsReport",
-            "resolve_error_flags",
-        ):
-            self.assertFalse(hasattr(asimov_protocol, name), name)
+    def test_public_catalog_surface_is_explicit(self):
+        self.assertEqual(
+            set(asimov_protocol.__all__),
+            {
+                "ALERT_COUNT",
+                "AlertId",
+                "AlertSeverity",
+                "ErrorReport",
+                "SafetyFault",
+                "get_alert_definition",
+                "get_error_report",
+                "v1",
+            },
+        )
 
     def test_zero_is_not_latched(self):
         report = get_error_report(0)
