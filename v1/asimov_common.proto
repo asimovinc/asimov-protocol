@@ -8,9 +8,9 @@ package asimov.io;
 
 enum ControlMode {
     CONTROL_MODE_DAMP = 0;      // Motors compliant/damping
-    CONTROL_MODE_STATIC = 1;    // Hold the static (stand) posture; was CONTROL_MODE_STAND
+    CONTROL_MODE_STAND = 1;     // Move to stand posture
     CONTROL_MODE_MOVE = 2;      // Policy control with velocity commands
-    CONTROL_MODE_SQUAT = 3;     // Squat posture: leg pitch joints compliant so an operator can lower the robot
+    reserved 3;
 }
 
 // Command control type - determines how commands are interpreted
