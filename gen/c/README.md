@@ -14,17 +14,51 @@ names describe both trees:
 - `alert_catalog_data.generated.{h,c}` contains the private row-shaped catalog
   consumed by `alert_catalog.c`.
 
-The generated C package is a self-contained catalog library. It does not depend
-on nanopb or a generated protobuf `Alert` type. Firmware mounts this repository
-as `proto/`, includes the public header, and depends on the generated target:
+The generated C package is a self-contained alert-catalog library. It does not
+depend on nanopb or a generated protobuf `Alert` type. Firmware mounts this
+repository as `proto/` and depends on the generated target:
+
+```text
+//proto/gen/c:alert_catalog
+```
+
+Include the public API:
 
 ```c
 #include "asimov_protocol/alert_catalog.h"
 ```
 
-```text
-//proto/gen/c:alert_catalog
+Use `AlertId_E` for named catalog IDs. Pass the protobuf's raw `uint32_t`
+`Alert.id` to the lookup so an unknown future ID cannot be truncated by a
+short-enum build before it reaches the range check:
+
+```c
+const AlertId_E id = ALERT_BMS_LOW_SOC;
+const char* known = get_alert_definition((uint32_t)id);
+const char* from_wire = get_alert_definition(alert.id);
 ```
+
+Decode the firmware's critical-only sticky safety-fault word separately. The
+caller owns the report storage so Firmware can choose its stack/static owner:
+
+```c
+ErrorReport_S report;
+get_error_report(robot_state.error_flags, &report);
+
+for (size_t i = 0; i < report.faults_count; ++i) {
+    const SafetyFault_S* fault = &report.faults[i];
+    if (fault->has_alert_id) {
+        /* fault->alert_id is a valid AlertId_E. */
+    }
+}
+```
+
+`has_alert_id` is C's explicit equivalent of Python `None` and TypeScript
+`null`. It is false only when an unexpected or future `error_flags` bit has no
+critical alert mapping; warning and info alerts use `active_alerts` instead.
+The `_E` and `_S` suffixes follow Firmware's enum/struct naming convention.
+`UINT32_C(...)` is the standard `<stdint.h>` macro used by generated masks so
+left shifts keep an unsigned 32-bit type.
 
 Edit maintained files under `pkg/c/`, never their generated copies under
 `gen/c/`. Change alert IDs, severities, descriptions, or error-flag mappings in

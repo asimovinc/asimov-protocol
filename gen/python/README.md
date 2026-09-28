@@ -48,6 +48,10 @@ for fault in report.faults:
     print(fault.alert_id, fault.description)
 ```
 
+`SafetyFault.alert_id` is `None` only when an unexpected or future
+`error_flags` bit has no critical alert mapping. Warning and info alerts are
+reported through `active_alerts`, not through the sticky safety word.
+
 Ships `.pyi` stubs + `py.typed` (mypy/pyright work out of the box). The
 `protobuf` dependency floor tracks the generator version pinned in
 `buf.gen.yaml` (repo root) — bump both together.

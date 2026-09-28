@@ -4,18 +4,15 @@ import {
   ALERT_CATALOG_DATA,
   ALERT_COUNT,
   AlertId,
+  AlertSeverity,
 } from "./_alert_catalog.generated.js";
-import type { AlertIdValue } from "./_alert_catalog.generated.js";
-export const AlertSeverity = {
-  Critical: 0,
-  Warning: 1,
-  Info: 2,
-} as const;
+import type {
+  AlertIdValue,
+  AlertSeverityValue,
+} from "./_alert_catalog.generated.js";
 
-export type AlertSeverityValue = typeof AlertSeverity[keyof typeof AlertSeverity];
-
-export { ALERT_COUNT, AlertId };
-export type { AlertIdValue };
+export { ALERT_COUNT, AlertId, AlertSeverity };
+export type { AlertIdValue, AlertSeverityValue };
 
 const alertById = new Map<number, (typeof ALERT_CATALOG_DATA)[number]>(
   ALERT_CATALOG_DATA.map((alert) => [alert.alertId, alert]),

@@ -3,6 +3,14 @@
 from enum import IntEnum
 
 
+class AlertSeverity(IntEnum):
+    """Wire values carried by ``Alert.severity``."""
+
+    CRITICAL = 0
+    WARNING = 1
+    INFO = 2
+
+
 class AlertId(IntEnum):
     """Stable IDs carried by ``Alert.id``."""
 

@@ -49,6 +49,10 @@ report.faults.forEach(({ alertId, description }) => {
 });
 ```
 
+`SafetyFault.alertId` is `null` only when an unexpected or future
+`errorFlags` bit has no critical alert mapping. Warning and info alerts are
+reported through `activeAlerts`, not through the sticky safety word.
+
 Peer dependency: `@bufbuild/protobuf` (same major as the pinned
 `@bufbuild/protoc-gen-es` in devDependencies — bump together).
 

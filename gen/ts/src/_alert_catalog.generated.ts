@@ -1,5 +1,12 @@
 // Generated from pkg/alerts/catalog.json by scripts/generate.sh. Do not edit.
 
+export const AlertSeverity = {
+  Critical: 0,
+  Warning: 1,
+  Info: 2,
+} as const;
+export type AlertSeverityValue = typeof AlertSeverity[keyof typeof AlertSeverity];
+
 export const AlertId = {
   MOTOR_COMM_LOSS: 0,
   MOTOR_OVERCURRENT: 1,
