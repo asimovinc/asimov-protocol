@@ -21,7 +21,15 @@ typedef struct {
     size_t faults_count;
 } ErrorReport_S;
 
-const char* get_alert_definition(AlertId_E alert_id);
-ErrorReport_S get_error_report(uint32_t value);
+/*
+ * Alert.id is uint32 on the protobuf wire. Keep this boundary raw instead of
+ * accepting AlertId_E: C enum width is implementation-defined, and builds
+ * using -fshort-enums can truncate an unknown future ID before the resolver
+ * has a chance to reject it. AlertId_E remains the named catalog vocabulary.
+ */
+const char* get_alert_definition(uint32_t alert_id);
+
+/* Caller-owned output avoids returning the roughly 500-630 byte report by value. */
+void get_error_report(uint32_t value, ErrorReport_S* report);
 
 #endif /* ASIMOV_PROTOCOL_ALERT_CATALOG_H */

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 
 import {
   AlertId,
+  AlertSeverity,
   getAlertDefinition,
 } from "../gen/ts/dist/alerts.js";
 import { getErrorReport } from "../gen/ts/dist/error_flags.js";
@@ -68,6 +69,7 @@ assert.deepEqual(Object.values(AlertId),
   Array.from({ length: 48 }, (_unused, index) => index));
 assert.equal(new Set(Object.values(AlertId)).size, 48);
 assert.equal(Object.hasOwn(AlertId, "ALERT_COUNT"), false);
+assert.deepEqual(AlertSeverity, { Critical: 0, Warning: 1, Info: 2 });
 assert.equal(layout.alertsPerSeverity, 16);
 assert.equal(layout.criticalAlertCount, 16);
 assert.deepEqual(
@@ -140,7 +142,7 @@ const generatedData = readFileSync(
 assert.match(generatedHeader, /ALERT_MOTOR_COMM_LOSS = 0/);
 assert.match(generatedHeader, /ALERT_BMS_CELL_TEMP_HIGH = 41/);
 assert.match(publicHeader, /const char\* get_alert_definition/);
-assert.match(publicHeader, /ErrorReport_S get_error_report/);
+assert.match(publicHeader, /void get_error_report\(uint32_t value, ErrorReport_S\* report\)/);
 assert.doesNotMatch(publicHeader, /asimov_diagnostics\.pb\.h/);
 const cResolver = readFileSync(
   new URL("../gen/c/alert_catalog.c", import.meta.url),

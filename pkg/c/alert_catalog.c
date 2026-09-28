@@ -2,17 +2,17 @@
 
 #include "alert_catalog_data.generated.h"
 
-const char* get_alert_definition(AlertId_E alert_id)
+const char* get_alert_definition(uint32_t alert_id)
 {
-    if ((uint32_t)alert_id >= ALERT_COUNT) {
+    if (alert_id >= ALERT_COUNT) {
         return "Unrecognized firmware alert ID.";
     }
     return ALERT_CATALOG_DATA[alert_id].description;
 }
 
-ErrorReport_S get_error_report(uint32_t value)
+void get_error_report(uint32_t value, ErrorReport_S* report)
 {
-    ErrorReport_S report = {
+    *report = (ErrorReport_S) {
         .value = value,
         .latched = (value & FAULT_DAMP_LATCHED_FLAG) != 0U,
     };
@@ -23,12 +23,11 @@ ErrorReport_S get_error_report(uint32_t value)
             continue;
         }
 
-        SafetyFault_S* fault = &report.faults[report.faults_count++];
+        SafetyFault_S* fault = &report->faults[report->faults_count++];
         fault->bit = definition->bit;
         fault->flag = definition->flag;
         fault->has_alert_id = definition->has_alert_id;
         fault->alert_id = definition->alert_id;
         fault->description = definition->description;
     }
-    return report;
 }

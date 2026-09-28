@@ -22,6 +22,12 @@ class FaultCatalogTests(unittest.TestCase):
         self.assertEqual(len(AlertId.__members__), 48)
         self.assertNotIn("ALERT_COUNT", AlertId.__members__)
 
+    def test_generated_severities_match_the_wire_contract(self):
+        self.assertEqual(
+            {member.name: member.value for member in AlertSeverity},
+            {"CRITICAL": 0, "WARNING": 1, "INFO": 2},
+        )
+
     def test_get_alert_definition_returns_description(self):
         self.assertEqual(
             get_alert_definition(AlertId.BMS_LOW_SOC),

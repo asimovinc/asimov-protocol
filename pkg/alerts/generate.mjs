@@ -15,6 +15,9 @@ const criticalAlertById = new Map(
 const pythonAlertIds = layout.alerts.map((alert) =>
   `    ${alertMemberName(alert)} = ${alert.alert_id}`
 ).join("\n");
+const pythonSeverities = layout.severities.map((severity) =>
+  `    ${severity.name.toUpperCase()} = ${severity.value}`
+).join("\n");
 
 const pythonAlerts = layout.alerts.map((alert) => [
   "    {",
@@ -28,6 +31,9 @@ writeFileSync(
   new URL("../../gen/python/src/asimov_protocol/_alert_catalog.py", import.meta.url),
   "# Generated from pkg/alerts/catalog.json by scripts/generate.sh. Do not edit.\n\n" +
   "from enum import IntEnum\n\n\n" +
+  "class AlertSeverity(IntEnum):\n" +
+  "    \"\"\"Wire values carried by ``Alert.severity``.\"\"\"\n\n" +
+  `${pythonSeverities}\n\n\n` +
   "class AlertId(IntEnum):\n" +
   "    \"\"\"Stable IDs carried by ``Alert.id``.\"\"\"\n\n" +
   `${pythonAlertIds}\n\n\n` +
@@ -42,6 +48,9 @@ writeFileSync(
 const typescriptAlertIds = layout.alerts.map((alert) =>
   `  ${alertMemberName(alert)}: ${alert.alert_id},`
 ).join("\n");
+const typescriptSeverities = layout.severities.map((severity) =>
+  `  ${severity.name[0].toUpperCase()}${severity.name.slice(1)}: ${severity.value},`
+).join("\n");
 
 const typescriptAlerts = layout.alerts.map((alert) => [
   "  {",
@@ -54,6 +63,9 @@ const typescriptAlerts = layout.alerts.map((alert) => [
 writeFileSync(
   new URL("../../gen/ts/src/_alert_catalog.generated.ts", import.meta.url),
   "// Generated from pkg/alerts/catalog.json by scripts/generate.sh. Do not edit.\n\n" +
+  `export const AlertSeverity = {\n${typescriptSeverities}\n} as const;\n` +
+  "export type AlertSeverityValue = " +
+  "typeof AlertSeverity[keyof typeof AlertSeverity];\n\n" +
   `export const AlertId = {\n${typescriptAlertIds}\n} as const;\n` +
   "export type AlertIdValue = typeof AlertId[keyof typeof AlertId];\n\n" +
   `export const ALERT_COUNT = ${layout.alertCount};\n` +

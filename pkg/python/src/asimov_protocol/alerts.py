@@ -2,19 +2,12 @@
 
 from __future__ import annotations
 
-from enum import IntEnum
-
 from ._alert_catalog import (
     ALERT_CATALOG_DATA,
     ALERT_COUNT,
     AlertId,
+    AlertSeverity,
 )
-class AlertSeverity(IntEnum):
-    """Wire values carried by ``Alert.severity``."""
-
-    CRITICAL = 0
-    WARNING = 1
-    INFO = 2
 
 
 _ALERT_BY_ID = {entry["alert_id"]: entry for entry in ALERT_CATALOG_DATA}
