@@ -22,6 +22,7 @@ int main(void)
     assert(latch_and_fault.latched);
     assert(fault_only.faults_count == latch_and_fault.faults_count);
     assert(fault_only.faults_count == 1U);
+    assert(fault_only.faults[0].has_alert_id);
     assert(fault_only.faults[0].alert_id == ALERT_MOTOR_COMM_LOSS);
 
     ErrorReport_S reserved;
