@@ -34,7 +34,10 @@ typedef struct {
  */
 const char* get_alert_definition(uint32_t alert_id);
 
-/* Caller-owned output avoids returning the roughly 500-630 byte report by value. */
+/*
+ * Caller-owned output avoids returning the roughly 500-630 byte report by
+ * value on 32-bit targets.
+ */
 void get_error_report(uint32_t value, ErrorReport_S* report);
 
 #ifdef __cplusplus
