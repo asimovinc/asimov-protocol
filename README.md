@@ -43,7 +43,7 @@ on every `v*` tag (see `.github/workflows/publish-python.yml`):
 ```bash
 uv add asimov-protocol
 # or pin an unreleased commit / tag straight from git:
-pip install "asimov-protocol @ git+https://github.com/menloresearch/asimov-protocol@v1.2.1rc2#subdirectory=gen/python"
+pip install "asimov-protocol @ git+https://github.com/menloresearch/asimov-protocol@v1.2.2rc2#subdirectory=gen/python"
 ```
 
 **TypeScript** (pnpm):
@@ -114,7 +114,7 @@ output via the `protocols/asimov` submodule pin.
    workflow checks that, builds `gen/python` and uploads it to PyPI via
    trusted publishing (the `pypi` environment). Consumers upgrade by bumping
    the version in their dependency line. Which number to pick (candidates are
-   `1.2.1rc2`, PEP 440 spelling): `RELEASING.md`.
+   `1.2.2rc2`, PEP 440 spelling): `RELEASING.md`.
 
 **Never hand-edit anything under `gen/`** — it is 100% script-produced
 (generated code and verbatim copies of `pkg/`), and the drift gate rejects any

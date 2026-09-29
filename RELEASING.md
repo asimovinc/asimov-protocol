@@ -9,7 +9,7 @@ wire itself are in `CLAUDE.md`.
 - **The wire version** is the proto directory (`v1/`) and the `protocol_version` integer
   the robot reports. It changes only for a breaking wire change, which is a new directory
   (`v2/`), never an edit to `v1/`. Consumers check it at connect time.
-- **The package version** is what pip and pnpm see: `1.2.1rc2`, declared in three files that
+- **The package version** is what pip and pnpm see: `1.2.2rc2`, declared in three files that
   must agree (`scripts/generate.sh` refuses to regenerate otherwise):
   `pkg/python/pyproject.toml`, `pkg/python/src/asimov_protocol/__init__.py`,
   `pkg/ts/package.json`. `gen/` carries verbatim copies.
@@ -24,13 +24,13 @@ wire itself are in `CLAUDE.md`.
 | MINOR | an additive schema change: new field, message or enum value (`buf breaking` passes) | `1.1.0` → `1.2.0` |
 | PATCH | no schema change: regenerated code, toolchain pin, packaging, docs | `1.1.0` → `1.1.1` |
 
-**Pre-releases use PEP 440 spelling: `1.2.1rc2`.** No hyphen, no dot before `rc`; the
+**Pre-releases use PEP 440 spelling: `1.2.2rc2`.** No hyphen, no dot before `rc`; the
 publish workflow compares the string with the tag byte for byte. pip and uv skip an rc
-unless asked (`pip install --pre asimov-protocol`, or a pin `==1.2.1rc2`), which is the
+unless asked (`pip install --pre asimov-protocol`, or a pin `==1.2.2rc2`), which is the
 point: consumers who did not opt in never see it. `.dev` is not used here: `main` carries
 the last released version, not the next one. (The TypeScript package under `gen/ts` carries
 the same string; it is consumed from git tags, not published to npm, and `tsc` does not
-care. Should it ever be published, npm would want `1.2.1-rc.1`, and that is the day to
+care. Should it ever be published, npm would want `1.2.2-rc.2`, and that is the day to
 revisit.)
 
 So `main` carries the **last released** version, not the next one. The version only moves in
@@ -38,7 +38,7 @@ the release PR.
 
 ## The ritual
 
-1. **Release PR.** Bump the three declarations together (`1.2.1rc2`, then `1.2.1`) (they must be identical strings),
+1. **Release PR.** Bump the three declarations together (`1.2.2rc2`, then `1.2.2`) (they must be identical strings),
    run `./scripts/generate-docker.sh`, commit the source change and then the
    `gen: regenerate …` commit, as for any change. Merge. CI's drift gate proves `gen/` is
    honest.
@@ -46,7 +46,7 @@ the release PR.
 
    ```bash
    git switch main && git pull --ff-only
-   git tag v1.2.1rc2 && git push origin v1.2.1rc2
+   git tag v1.2.2rc2 && git push origin v1.2.2rc2
    ```
 
 3. `publish-python.yml` refuses a tag that is not on `main`, builds `gen/python`, refuses

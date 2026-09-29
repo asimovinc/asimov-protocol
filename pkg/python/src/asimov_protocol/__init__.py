@@ -20,7 +20,7 @@ from .error_flags import (
     get_error_report,
 )
 
-__version__ = "1.2.1rc2"
+__version__ = "1.2.2rc2"
 __all__ = [
     "ALERT_COUNT",
     "AlertId",
