@@ -22,3 +22,17 @@
 
 // Re-export v1 as the default
 export * as v1 from './v1/index.js';
+
+// Complete active-alert vocabulary plus the critical-only errorFlags decoder.
+export {
+  ALERT_COUNT,
+  AlertId,
+  AlertSeverity,
+  getAlertDefinition,
+} from './alerts.js';
+export type {
+  AlertIdValue,
+  AlertSeverityValue,
+} from './alerts.js';
+export { getErrorReport } from './error_flags.js';
+export type { ErrorReport, SafetyFault } from './error_flags.js';

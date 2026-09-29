@@ -7,20 +7,22 @@ The agent rulebook for this repo — the **source of truth** for how to work her
 
 The Asimov robot protobuf definitions (`v1/*.proto`) — the wire contract shared
 by mono services, asimov-edge, and the C firmware (via nanopb) — plus the
-**committed, installable language packages** built from them under `gen/`.
-The Python package is published to PyPI as `asimov-protocol` on every `v*` tag; the TypeScript package is still consumed from git tags.
+**committed, installable language packages and C contract headers** built from
+them under `gen/`. The Python package is published to PyPI as
+`asimov-protocol` on every `v*` tag; the TypeScript package and C artifacts are
+consumed from git tags.
 
 ## Layout — three zones, three rules
 
 ```
 v1/*.proto   SOURCE OF TRUTH — the protocol. Edit here.
-pkg/         HAND-MAINTAINED — package scaffolding + curated public API
-             (pyproject/package.json/tsconfig/READMEs, python __init__,
-             ts index.ts + v1/index.ts). Edit here.
+pkg/         HAND-MAINTAINED — C/Python/TS package structure, language-native
+             resolver logic, packaging metadata, READMEs, and curated exports.
+             Edit here.
 gen/         GENERATED — never edit ANYTHING under gen/, including its README.
-             100% produced by scripts/generate.sh (generated code AND verbatim
-             copies of pkg/). CI regenerates every PR and fails on any diff,
-             so a hand-edit here cannot merge.
+             100% produced by scripts/generate.sh (generated protobuf/catalog
+             data AND verbatim copies of pkg/{c,python,ts}). CI regenerates
+             every PR and fails on any diff, so a hand-edit here cannot merge.
 ```
 
 ## The workflow (non-negotiable)
@@ -39,7 +41,9 @@ gen/         GENERATED — never edit ANYTHING under gen/, including its README.
 4. Push both in the same PR. CI checks the PR head, so the intermediate
    proto-only commit doesn't need to be self-consistent — only the head does.
    CI runs: `buf lint` → `buf breaking` (against the PR base) → full
-   regenerate → drift gate → Python install/round-trip smoke → TS build.
+   regenerate → drift gate → C compile/resolver smoke (normal and
+   `-fshort-enums`) → Python install/round-trip smoke → TS build and
+   alert-catalog/header checks.
 5. After merge, tag: `git tag v1.x.y && git push origin v1.x.y`. Tags are the
    releases. The tag must equal the pyproject version; `publish-python.yml`
    verifies that, then builds `gen/python` and publishes it to PyPI (trusted
@@ -71,22 +75,24 @@ In order (each step exists for a reason; don't reorder casually):
    overrides.
 2. **`rm -rf gen/`** — clean slate, so deletions in protos or `pkg/` propagate
    (no stale generated files can survive).
-3. **Copy `pkg/` → `gen/`** verbatim — scaffolding (pyproject, package.json,
-   tsconfig, READMEs) and the curated public-API files.
-4. **`pnpm install --frozen-lockfile --ignore-scripts`** in `gen/ts` — installs
+3. **Copy `pkg/{c,python,ts}` → `gen/`** verbatim — package scaffolding,
+   language-native resolver logic, READMEs, and curated public-API files.
+4. **Generate the alert catalog** — validates every critical/warning/info wire
+   slot and emits matching C/Python/TS IDs plus row-shaped catalog data.
+5. **`pnpm install --frozen-lockfile --ignore-scripts`** in `gen/ts` — installs
    the exact pinned `protoc-gen-es` from the lockfile (scripts skipped: the
    package's `prepare`/tsc runs at consume time, not now).
-5. **`buf generate`** — compiles `v1/*.proto` and dispatches to the plugins:
+6. **`buf generate`** — compiles `v1/*.proto` and dispatches to the plugins:
    Python + `.pyi` via version+revision-pinned REMOTE plugins (run on buf's
    servers → machine-independent bytes), TS via the local `protoc-gen-es`.
-6. **Python import rewrite** — protoc emits bare sibling imports
+7. **Python import rewrite** — protoc emits bare sibling imports
    (`import x_pb2`) because the protos compile at module root; a portable sed
    rewrites them to relative (`from . import x_pb2`) so the package needs no
    `sys.path` tricks.
-7. **Regenerate `v1/__init__.py`** (auto-exports every module — a new proto is
+8. **Regenerate `v1/__init__.py`** (auto-exports every module — a new proto is
    exported without human action) and drop the `py.typed` marker.
-8. **Emit `gen/README.md`** — the do-not-edit guide, itself generated.
-9. **Assertions** (fail loudly, exit 1): the curated TS `v1/index.ts` exports
+9. **Emit `gen/README.md`** — the do-not-edit guide, itself generated.
+10. **Assertions** (fail loudly, exit 1): the curated TS `v1/index.ts` exports
    every generated `*_pb.ts` (a new proto can't be silently unreachable to TS
    consumers); the version agrees across pyproject / package.json /
    `__version__` (tags are immutable — a mismatch must die before tagging).
@@ -139,7 +145,9 @@ onlyBuiltDependencies:
 - **asimov-edge**: compiles raw `v1/*.proto` (own committed bindings today;
   migrating to the pip package). Unaffected by buf config changes.
 - **asimov-firmware**: compiles `v1/*.proto` with nanopb. Raw protoc paths —
-  unaffected by buf config changes.
+  unaffected by buf config changes. Its alert-catalog integration is a separate
+  consumer change that will replace the duplicated Firmware vocabulary before
+  including the generated resolver from `gen/c/`.
 
 ## Branches
 

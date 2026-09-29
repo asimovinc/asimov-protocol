@@ -8,6 +8,26 @@ Usage:
 """
 
 from . import v1
+from .alerts import (
+    ALERT_COUNT,
+    AlertId,
+    AlertSeverity,
+    get_alert_definition,
+)
+from .error_flags import (
+    ErrorReport,
+    SafetyFault,
+    get_error_report,
+)
 
 __version__ = "1.2.1rc2"
-__all__ = ["v1"]
+__all__ = [
+    "ALERT_COUNT",
+    "AlertId",
+    "AlertSeverity",
+    "ErrorReport",
+    "SafetyFault",
+    "get_alert_definition",
+    "get_error_report",
+    "v1",
+]

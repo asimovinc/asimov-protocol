@@ -208,7 +208,33 @@ jobs:
           echo "::notice::CI is re-running on it; that run is the authoritative result."
           exit 1
 
-      # ── 7. Python smoke: is the package actually INSTALLABLE? ────────────
+      # ── 7. C smoke: does the generated resolver compile and run? ─────────
+      # The generated rows and maintained resolver are consumed together by
+      # Firmware. Compile the maintained resolver with its generated catalog
+      # rows so C syntax, headers, struct layout, and resolver behavior are
+      # checked here instead of first failing in the downstream workspace.
+      - name: C — compile + resolver smoke
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$PWD:/work" -w /work --entrypoint sh asimov-protocol-gen -c '
+              set -eu
+              cc -std=c11 -Wall -Wextra -Werror \
+                -I gen/c/include -I gen/c \
+                gen/c/alert_catalog.c \
+                gen/c/alert_catalog_data.generated.c \
+                tests/test_fault_catalog.c \
+                -o /tmp/test_fault_catalog
+              /tmp/test_fault_catalog
+              cc -std=c11 -Wall -Wextra -Werror -fshort-enums \
+                -I gen/c/include -I gen/c \
+                gen/c/alert_catalog.c \
+                gen/c/alert_catalog_data.generated.c \
+                tests/test_fault_catalog.c \
+                -o /tmp/test_fault_catalog_short_enums
+              /tmp/test_fault_catalog_short_enums
+            '
+
+      # ── 8. Python smoke: is the package actually INSTALLABLE? ────────────
       # The drift gate can't see a broken pyproject/packaging — the bytes
       # still "match". So install through the REAL consumer path (git URL +
       # subdirectory, the same shape teammates use; installing from HEAD is
@@ -232,8 +258,9 @@ jobs:
           assert (pkg.parent / "py.typed").exists(), "py.typed marker missing from install"
           print("python package OK (installed via git+subdirectory, stubs present)")
           EOF
+          /tmp/venv/bin/python tests/test_fault_catalog.py
 
-      # ── 8. TS smoke: does the package COMPILE as consumers build it? ─────
+      # ── 9. TS smoke: does the package COMPILE as consumers build it? ─────
       # tsc compiles the curated public API (index.ts re-exports) against the
       # generated modules — a type the curated index still references but the
       # protos no longer generate fails here, not on a consumer machine.
@@ -241,4 +268,15 @@ jobs:
       - name: TypeScript — build (also type-checks the curated index re-exports)
         run: |
           docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-            -v "$PWD:/work" -w /work/gen/ts --entrypoint pnpm asimov-protocol-gen run build
+            -v "$PWD:/work" -w /work --entrypoint sh asimov-protocol-gen -c '
+              set -eu
+              pnpm --dir gen/ts run build
+              gen/ts/node_modules/.bin/tsc --noEmit \
+                --strict \
+                --skipLibCheck \
+                --target ES2022 \
+                --module ES2022 \
+                --moduleResolution Bundler \
+                tests/test_public_api.mts
+              node tests/test_fault_catalog.mjs
+            '

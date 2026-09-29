@@ -13,3 +13,4 @@ merge. See ../CLAUDE.md for the full rules.
 Installable packages:
   * `python/` → pip/uv, `#subdirectory=gen/python`
   * `ts/`     → pnpm,  `#…&path:gen/ts`
+  * `c/`      → maintained resolver API + generated catalog data for Firmware

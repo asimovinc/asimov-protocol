@@ -24,8 +24,37 @@ state = asimov_state_pb2.RobotState()
 state.ParseFromString(payload_from_the_robot)
 ```
 
-Ships `.pyi` stubs and `py.typed`, so mypy and pyright work out of the box. The only
-dependency is `protobuf`.
+Use generated symbolic IDs when producing alerts. Look up display text without
+copying or rewriting the protobuf alert received from Firmware:
+
+```python
+from typing import cast
+
+from asimov_protocol import AlertId, get_alert_definition
+
+assert AlertId.BMS_LOW_SOC == 27
+
+alert = robot_state.active_alerts[0]
+print(alert.severity, get_alert_definition(cast(AlertId, alert.id)))
+```
+
+Decode the firmware's critical-only sticky safety-fault word separately:
+
+```python
+from asimov_protocol import get_error_report
+
+report = get_error_report(robot_state.error_flags)
+for fault in report.faults:
+    print(fault.alert_id, fault.description)
+```
+
+`SafetyFault.alert_id` is `None` only when an unexpected or future
+`error_flags` bit has no critical alert mapping. Warning and info alerts are
+reported through `active_alerts`, not through the sticky safety word.
+
+Ships `.pyi` stubs + `py.typed` (mypy/pyright work out of the box). The
+`protobuf` dependency floor tracks the generator version pinned in
+`buf.gen.yaml` (repo root) — bump both together.
 
 ## Versioning
 
