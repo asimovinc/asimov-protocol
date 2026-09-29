@@ -64,13 +64,13 @@ typedef enum {
 } AlertId_E;
 
 #define ALERT_COUNT 48
+#define ERROR_FLAGS_WORD_BITS 32
+#define ERROR_FLAGS_FIRST_ALERT_BIT 1
 /*
  * UINT32_C gives mask literals an unsigned 32-bit type before shifting.
  * This keeps high error_flags bits, including bit 31, defined on targets
  * where a plain literal would otherwise use a signed or narrower type.
  */
-#define ERROR_FLAGS_WORD_BITS 32
-#define ERROR_FLAGS_FIRST_ALERT_BIT 1
 #define FAULT_DAMP_LATCHED_FLAG UINT32_C(1)
 
 #endif /* ASIMOV_PROTOCOL_ALERT_CATALOG_GENERATED_H */
