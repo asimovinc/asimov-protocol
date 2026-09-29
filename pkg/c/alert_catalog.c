@@ -12,10 +12,9 @@ const char* get_alert_definition(uint32_t alert_id)
 
 void get_error_report(uint32_t value, ErrorReport_S* report)
 {
-    *report = (ErrorReport_S) {
-        .value = value,
-        .latched = (value & FAULT_DAMP_LATCHED_FLAG) != 0U,
-    };
+    report->value = value;
+    report->latched = (value & FAULT_DAMP_LATCHED_FLAG) != 0U;
+    report->faults_count = 0U;
     for (uint8_t bit = 0; bit < ERROR_FLAGS_WORD_BITS; ++bit) {
         const ErrorFlagCatalogEntry_S* definition = &ERROR_FLAG_CATALOG_DATA[bit];
         if (definition->flag == FAULT_DAMP_LATCHED_FLAG ||

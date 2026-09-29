@@ -55,6 +55,11 @@ assert.equal(
   "Unrecognized firmware safety fault (bit 17).",
 );
 
+const allBits = getErrorReport(2 ** 32 - 1);
+assert.equal(allBits.latched, true);
+assert.equal(allBits.faults.length, 31);
+assert.equal(allBits.faults.at(-1).bit, 31);
+
 const catalog = JSON.parse(readFileSync(
   new URL("../pkg/alerts/catalog.json", import.meta.url),
   "utf8",
@@ -98,6 +103,19 @@ assert.throws(
   () => validateAlertCatalog(invalidEnumName),
   /invalid alert enum name: ALERT_MOTOR-COMM-LOSS/,
 );
+
+for (const generatedName of [
+  "ALERT_CATALOG_DATA",
+  "ALERT_COUNT",
+  "ALERT_SEVERITY_CRITICAL",
+]) {
+  const generatedNameCollision = structuredClone(catalog);
+  generatedNameCollision.alerts.critical.alerts[0].enum_name = generatedName;
+  assert.throws(
+    () => validateAlertCatalog(generatedNameCollision),
+    new RegExp(`alert enum name collides with generated C API: ${generatedName}`),
+  );
+}
 
 const missingDescription = structuredClone(catalog);
 missingDescription.alerts.critical.alerts[0].description = "";
@@ -173,7 +191,7 @@ const cResolver = readFileSync(
 );
 assert.match(
   cResolver,
-  /\.latched = \(value & FAULT_DAMP_LATCHED_FLAG\) != 0U/,
+  /report->latched = \(value & FAULT_DAMP_LATCHED_FLAG\) != 0U/,
 );
 assert.match(generatedData, /const AlertCatalogEntry_S ALERT_CATALOG_DATA/);
 assert.match(generatedData, /\.alert_id = ALERT_BMS_LOW_SOC/);

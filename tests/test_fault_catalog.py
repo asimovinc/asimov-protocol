@@ -103,6 +103,13 @@ class FaultCatalogTests(unittest.TestCase):
             "Unrecognized firmware safety fault (bit 17).",
         )
 
+    def test_full_uint32_word_includes_bit_31(self):
+        report = get_error_report((1 << 32) - 1)
+
+        self.assertTrue(report.latched)
+        self.assertEqual(len(report.faults), 31)
+        self.assertEqual(report.faults[-1].bit, 31)
+
     def test_non_uint32_values_are_rejected(self):
         with self.assertRaises(TypeError):
             get_error_report(True)

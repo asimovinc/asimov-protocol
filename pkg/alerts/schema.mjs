@@ -8,6 +8,13 @@ const EXPECTED_SEVERITIES = [
   { name: "warning", value: 1, firstAlertId: 16 },
   { name: "info", value: 2, firstAlertId: 32 },
 ];
+const RESERVED_GENERATED_C_NAMES = new Set([
+  "ALERT_CATALOG_DATA",
+  "ALERT_COUNT",
+  "ALERT_SEVERITY_CRITICAL",
+  "ALERT_SEVERITY_WARNING",
+  "ALERT_SEVERITY_INFO",
+]);
 
 
 export function validateAlertCatalog(catalog) {
@@ -67,6 +74,9 @@ export function validateAlertCatalog(catalog) {
       }
       if (!/^ALERT_[A-Z][A-Z0-9_]*$/.test(alert.enum_name)) {
         throw new Error(`invalid alert enum name: ${alert.enum_name}`);
+      }
+      if (RESERVED_GENERATED_C_NAMES.has(alert.enum_name)) {
+        throw new Error(`alert enum name collides with generated C API: ${alert.enum_name}`);
       }
       const reservedPrefix = `ALERT_RESERVED_${expectedSeverity.name.toUpperCase()}_`;
       if (alert.enum_name.startsWith("ALERT_RESERVED_") &&

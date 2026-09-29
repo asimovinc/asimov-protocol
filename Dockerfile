@@ -11,9 +11,10 @@
 FROM node:22-bookworm-slim
 
 # git: generate.sh's dirty-gen/ guard; curl/ca-certificates: buf download +
-# the remote-plugin calls buf makes at generate time.
+# the remote-plugin calls buf makes at generate time; gcc/libc6-dev: compile the
+# generated C resolver in the same pinned image that produces its catalog data.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git curl ca-certificates \
+    && apt-get install -y --no-install-recommends git curl ca-certificates gcc libc6-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # buf — exact version, must match BUF_VERSION in scripts/generate.sh.

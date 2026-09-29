@@ -63,9 +63,10 @@ is mounted as Firmware's `proto/` submodule.
 
 The catalog is the source of truth for all 48 wire-visible alert slots. Each
 language package keeps its resolver logic under `pkg/{c,python,ts}` and receives
-generated IDs plus row-shaped catalog data during generation. Firmware uses
-the C resolver when constructing telemetry that Edge and Manager resolve with
-the matching Python and TypeScript APIs.
+generated IDs plus row-shaped catalog data during generation. A separate
+Firmware consumer change will replace its legacy duplicate ID/severity types
+before adopting the C resolver; Edge and Manager can then resolve the same data
+with the matching Python and TypeScript APIs.
 
 pnpm ≥10 blocks dependency build scripts by default; the package builds its
 `dist/` via `prepare` on install, so whitelist it once in your

@@ -145,8 +145,9 @@ onlyBuiltDependencies:
 - **asimov-edge**: compiles raw `v1/*.proto` (own committed bindings today;
   migrating to the pip package). Unaffected by buf config changes.
 - **asimov-firmware**: compiles `v1/*.proto` with nanopb. Raw protoc paths —
-  unaffected by buf config changes. It also consumes the generated alert
-  resolver from `gen/c/` through its pinned Protocol submodule.
+  unaffected by buf config changes. Its alert-catalog integration is a separate
+  consumer change that will replace the duplicated Firmware vocabulary before
+  including the generated resolver from `gen/c/`.
 
 ## Branches
 

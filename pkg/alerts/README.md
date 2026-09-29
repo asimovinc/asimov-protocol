@@ -18,7 +18,8 @@ bit. The schema fixes the protobuf word width at 32 bits and each severity at
   `pkg/{c,python,ts}`, that return one catalog description without copying or
   rewriting a protobuf `Alert`;
 - matching `get_error_report` APIs for the critical-only sticky safety word;
-- a Bazel `//proto/gen/c:alert_catalog` target consumed directly by Firmware.
+- a generated `gen/c:alert_catalog` Bazel target for the separate Firmware
+  consumer migration.
 
 The generated C catalog stores every alert as one
 `AlertCatalogEntry_S { alert_id, severity, description }` row and every safety

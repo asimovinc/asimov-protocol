@@ -15,8 +15,10 @@ names describe both trees:
   consumed by `alert_catalog.c`.
 
 The generated C package is a self-contained alert-catalog library. It does not
-depend on nanopb or a generated protobuf `Alert` type. Firmware mounts this
-repository as `proto/` and depends on the generated target:
+depend on nanopb or a generated protobuf `Alert` type. A separate Firmware
+consumer migration will replace Firmware's duplicate alert vocabulary before
+depending on this package's generated target. If that migration keeps
+Firmware's existing `proto/` repository mount, the target resolves as:
 
 ```text
 //proto/gen/c:alert_catalog
@@ -27,6 +29,13 @@ Include the public API:
 ```c
 #include "asimov_protocol/alert_catalog.h"
 ```
+
+Firmware currently declares the same `AlertId_E`, `AlertSeverity_E`,
+`ALERT_*`, and `ALERT_COUNT` vocabulary in `source/lib/alert_types.h`. Adopting
+this package is therefore an atomic consumer migration: remove those duplicate
+declarations before including this header, and retain or relocate only the
+Firmware-owned metadata/helpers that are not part of Protocol. Do not include
+both vocabularies in one translation unit.
 
 Use `AlertId_E` for named catalog IDs. Pass the protobuf's raw `uint32_t`
 `Alert.id` to the lookup so an unknown future ID cannot be truncated by a

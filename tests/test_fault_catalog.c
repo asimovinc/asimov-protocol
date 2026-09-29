@@ -30,6 +30,12 @@ int main(void)
     assert(!reserved.faults[0].has_alert_id);
     assert(reserved.faults[0].alert_id == ALERT_COUNT);
 
+    ErrorReport_S all_bits;
+    get_error_report(UINT32_MAX, &all_bits);
+    assert(all_bits.latched);
+    assert(all_bits.faults_count == ERROR_FLAGS_WORD_BITS - 1U);
+    assert(all_bits.faults[all_bits.faults_count - 1U].bit == 31U);
+
     puts("C fault resolver OK");
     return 0;
 }
