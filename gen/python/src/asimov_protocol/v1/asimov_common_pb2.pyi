@@ -9,6 +9,7 @@ class ControlMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CONTROL_MODE_DAMP: _ClassVar[ControlMode]
     CONTROL_MODE_STAND: _ClassVar[ControlMode]
     CONTROL_MODE_MOVE: _ClassVar[ControlMode]
+    CONTROL_MODE_FAULT_DAMP: _ClassVar[ControlMode]
 
 class CommandControl(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -24,6 +25,7 @@ class EolAction(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
 CONTROL_MODE_DAMP: ControlMode
 CONTROL_MODE_STAND: ControlMode
 CONTROL_MODE_MOVE: ControlMode
+CONTROL_MODE_FAULT_DAMP: ControlMode
 COMMAND_CONTROL_POLICY: CommandControl
 COMMAND_CONTROL_TRAJECTORY: CommandControl
 EOL_MOVE_MOTOR: EolAction
