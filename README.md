@@ -38,7 +38,7 @@ asimov-protocol/
 ## Installing the packages
 
 **Python** is published to PyPI as [`asimov-protocol`](https://pypi.org/project/asimov-protocol/)
-on every `v*` tag (see `.github/workflows/publish-python.yml`):
+on every release (see `RELEASING.md`):
 
 ```bash
 uv add asimov-protocol
@@ -109,9 +109,9 @@ output via the `protocols/asimov` submodule pin.
    drift gate (fails if you forgot step 2/3), a Python install/round-trip
    smoke, and a TypeScript build. See CLAUDE.md for the step-by-step
    generation flow.
-5. After merge, tag a release: `git tag v1.x.y && git push origin v1.x.y`.
-   The tag must equal the version in `pkg/python/pyproject.toml`; the publish
-   workflow checks that, builds `gen/python` and uploads it to PyPI via
+5. Releases are cut in robot (`RELEASING.md`): `prepare-release` opens the
+   version PR, then a `protocol/v1.x.y` tag on its merge. The tag must equal the
+   version in `pkg/python/pyproject.toml`; robot's `protocol-release.yml` checks that, builds `gen/python` and uploads it to PyPI via
    trusted publishing (the `pypi` environment). Consumers upgrade by bumping
    the version in their dependency line. Which number to pick (candidates are
    `1.3.0rc1`, PEP 440 spelling): `RELEASING.md`.

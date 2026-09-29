@@ -38,39 +38,44 @@ the release PR.
 
 ## The ritual
 
-1. **Release PR.** Bump the three declarations together (`1.3.0rc1`, then `1.3.0`) (they must be identical strings),
-   run `./scripts/generate-docker.sh`, commit the source change and then the
-   `gen: regenerate …` commit, as for any change. Merge. CI's drift gate proves `gen/` is
-   honest.
-2. **Tag the merge commit** with `v` + the exact version, and push the tag:
+This directory is `protocol/` of Menlo's robot repository; menloresearch/asimov-protocol is its
+mirror. Releases start in robot.
+
+1. **Release PR.** Run the `prepare-release` workflow in robot (Actions → prepare-release →
+   package `protocol`, version `1.3.0rc3`), or
+   `gh workflow run prepare-release.yml -R menloresearch/robot -f package=protocol -f version=1.3.0rc3`.
+   It bumps the three declarations together, regenerates `gen/`, and opens the PR. It refuses a
+   version that is not above the current one, already tagged or already on PyPI. Merge. By hand,
+   the same edit is `tools/release/bump.py protocol 1.3.0rc3` and `./scripts/generate-docker.sh`
+   (or push without regenerating: CI's drift gate appends the `gen: regenerate …` commit).
+2. **Tag the merge commit in robot** with `protocol/v` + the exact version, annotated, and push:
 
    ```bash
    git switch main && git pull --ff-only
-   git tag -a v1.3.0rc1 -m "asimov-protocol 1.3.0rc1"
-   git push origin v1.3.0rc1
+   git tag -a protocol/v1.3.0rc3 -m "asimov-protocol 1.3.0rc3" && git push origin protocol/v1.3.0rc3
    ```
 
-3. `publish-python.yml` refuses a tag that is not on `main`, builds `gen/python`, refuses
-   if the tag and the pyproject version differ, twine-checks, then waits for the `pypi`
-   environment's reviewer. Approve; it uploads
-   `asimov-protocol` to PyPI. (The TypeScript package is still consumed from the git tag.)
+3. Robot's `protocol-release.yml` refuses a tag that is not on `main`, runs the CI checks on the
+   tagged tree, builds `gen/python`, refuses if the tag and the package version differ,
+   twine-checks, then waits for the `pypi` environment's reviewer. Approve; it waits for the
+   mirror to hold that tree, uploads `asimov-protocol` to PyPI, tags the mirrored commit
+   `v1.3.0rc3` on asimov-protocol and publishes the GitHub Release there. (The TypeScript
+   package and the C artifacts are consumed from that tag.)
 4. Consumers bump: edge and manager change their dependency line to the new version; the SDK
-   re-vendors with `make vendor-protocol REF=v1.2.0`.
+   bumps `asimov-protocol` in `sdk/pyproject.toml`. The firmware compiles `protocol/` itself.
 
 Tags never move and PyPI never accepts a version twice. A mistake gets a new PATCH.
 
 ## What stops a wrong release
 
-Releases are tagged on `main`; there are no release branches. Three things make a wrong
-release impossible rather than merely discouraged: a **tag ruleset** on `v*` (only
-maintainers may create these tags, nobody may move or delete one), the **`pypi`
-environment** (deployments from tags `v*` only, one required reviewer), and the
-**ancestry check** in `publish-python.yml` (the tagged commit must be reachable from
-`main`).
+Releases are tagged on robot `main`; there are no release branches. The **`pypi` environment**
+(one required reviewer) and the **ancestry check** in `protocol-release.yml` (the tagged commit
+is on `main`'s first-parent line) make a wrong release impossible rather than merely
+discouraged. On asimov-protocol only the mirror App writes `main` and `v*` tags.
 
 ## Dry run
 
-`workflow_dispatch` on `publish-python.yml` runs the build job only. Locally:
+Locally:
 
 ```bash
 (cd gen/python && uv build && uvx twine check dist/*)
@@ -80,6 +85,6 @@ environment** (deployments from tags `v*` only, one required reviewer), and the
 
 There is no PyPI token. The publish job holds `id-token: write`; GitHub mints a short-lived
 OIDC token for the run and PyPI exchanges it for a 15-minute upload token because a
-*trusted publisher* rule on the project says: owner `menloresearch`, repo `asimov-protocol`,
-workflow `publish-python.yml`, environment `pypi`. The `pypi` environment's required
+*trusted publisher* rule on the project says: owner `menloresearch`, repo `robot`,
+workflow `protocol-release.yml`, environment `pypi`. The `pypi` environment's required
 reviewer is the human gate.

@@ -9,8 +9,8 @@ The Asimov robot protobuf definitions (`v1/*.proto`) — the wire contract share
 by mono services, asimov-edge, and the C firmware (via nanopb) — plus the
 **committed, installable language packages and C contract headers** built from
 them under `gen/`. The Python package is published to PyPI as
-`asimov-protocol` on every `v*` tag; the TypeScript package and C artifacts are
-consumed from git tags.
+`asimov-protocol` on every release (RELEASING.md); the TypeScript package and C
+artifacts are consumed from git tags.
 
 ## Layout — three zones, three rules
 
@@ -44,10 +44,10 @@ gen/         GENERATED — never edit ANYTHING under gen/, including its README.
    regenerate → drift gate → C compile/resolver smoke (normal and
    `-fshort-enums`) → Python install/round-trip smoke → TS build and
    alert-catalog/header checks.
-5. After merge, tag: `git tag v1.x.y && git push origin v1.x.y`. Tags are the
-   releases. The tag must equal the pyproject version; `publish-python.yml`
-   verifies that, then builds `gen/python` and publishes it to PyPI (trusted
-   publishing, `pypi` environment). Consumers bump the version.
+5. Releases are cut in robot, not here: the `prepare-release` workflow opens the
+   version PR, and a `protocol/v1.x.y` tag on its merge makes robot's
+   `protocol-release.yml` publish to PyPI and tag `v1.x.y` on the asimov-protocol
+   mirror (RELEASING.md). Consumers bump the version.
 
 **Auto-fix**: if you push only the source commit and forget step 2–3, the PR
 drift gate regenerates and pushes the `gen: regenerate …` commit for you. The
