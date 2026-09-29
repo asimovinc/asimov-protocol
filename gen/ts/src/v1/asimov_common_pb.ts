@@ -29,12 +29,20 @@ export enum ControlMode {
    * @generated from enum value: CONTROL_MODE_MOVE = 2;
    */
   MOVE = 2,
+
+  /**
+   * Latched emergency damping; explicit recovery is required before motion resumes.
+   *
+   * @generated from enum value: CONTROL_MODE_FAULT_DAMP = 5;
+   */
+  FAULT_DAMP = 5,
 }
 // Retrieve enum metadata with: proto3.getEnumType(ControlMode)
 proto3.util.setEnumType(ControlMode, "asimov.io.ControlMode", [
   { no: 0, name: "CONTROL_MODE_DAMP" },
   { no: 1, name: "CONTROL_MODE_STAND" },
   { no: 2, name: "CONTROL_MODE_MOVE" },
+  { no: 5, name: "CONTROL_MODE_FAULT_DAMP" },
 ]);
 
 /**
