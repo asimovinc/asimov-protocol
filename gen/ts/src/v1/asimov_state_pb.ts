@@ -162,6 +162,15 @@ export class RobotState extends Message<RobotState> {
    */
   battery?: BatteryState;
 
+  /**
+   * Non-zero opaque identity of this Firmware process lifetime; stable across
+   * all packets/modes/clients, changes on process restart. Zero means absent
+   * (legacy firmware). Not a timestamp, sequence number, or protocol version.
+   *
+   * @generated from field: uint64 firmware_epoch_id = 30;
+   */
+  firmwareEpochId = protoInt64.zero;
+
   constructor(data?: PartialMessage<RobotState>) {
     super();
     proto3.util.initPartial(data, this);
@@ -191,6 +200,7 @@ export class RobotState extends Message<RobotState> {
     { no: 26, name: "eol_status", kind: "message", T: EolMotorStatus },
     { no: 27, name: "eol_complete", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
     { no: 28, name: "battery", kind: "message", T: BatteryState },
+    { no: 30, name: "firmware_epoch_id", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): RobotState {

@@ -55,6 +55,11 @@ message RobotState {
     // 29 is already used by the firmware's vendored proto (OtaStatusSummary,
     // not yet ported here). Reserved so no other field can collide with it.
     reserved 29;
+
+    // Non-zero opaque identity of this Firmware process lifetime; stable across
+    // all packets/modes/clients, changes on process restart. Zero means absent
+    // (legacy firmware). Not a timestamp, sequence number, or protocol version.
+    uint64 firmware_epoch_id = 30;
 }
 
 // Battery management system summary

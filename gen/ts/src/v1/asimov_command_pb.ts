@@ -257,6 +257,16 @@ export class RobotCommand extends Message<RobotCommand> {
    */
   protocolVersion = 0;
 
+  /**
+   * Process identity this ordinary command targets. Firmware rejects ordinary
+   * commands unless this matches its own non-zero process epoch, so an Edge
+   * heartbeat admitted before a restart cannot actuate the replacement
+   * process. FAULT_DAMP remains the fail-safer exception and may use zero.
+   *
+   * @generated from field: uint64 firmware_epoch_id = 11;
+   */
+  firmwareEpochId = protoInt64.zero;
+
   constructor(data?: PartialMessage<RobotCommand>) {
     super();
     proto3.util.initPartial(data, this);
@@ -273,6 +283,7 @@ export class RobotCommand extends Message<RobotCommand> {
     { no: 6, name: "timestamp_us", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
     { no: 7, name: "sequence", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
     { no: 8, name: "protocol_version", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+    { no: 11, name: "firmware_epoch_id", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): RobotCommand {

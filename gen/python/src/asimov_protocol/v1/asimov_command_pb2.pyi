@@ -44,7 +44,7 @@ class EolCommand(_message.Message):
     def __init__(self, action: _Optional[_Union[_asimov_common_pb2.EolAction, str]] = ..., motor_id: _Optional[int] = ..., position: _Optional[float] = ..., kp: _Optional[float] = ..., kd: _Optional[float] = ..., new_can_id: _Optional[int] = ...) -> None: ...
 
 class RobotCommand(_message.Message):
-    __slots__ = ("mode", "command_control", "policy", "all_trajectory", "eol", "timestamp_us", "sequence", "protocol_version")
+    __slots__ = ("mode", "command_control", "policy", "all_trajectory", "eol", "timestamp_us", "sequence", "protocol_version", "firmware_epoch_id")
     MODE_FIELD_NUMBER: _ClassVar[int]
     COMMAND_CONTROL_FIELD_NUMBER: _ClassVar[int]
     POLICY_FIELD_NUMBER: _ClassVar[int]
@@ -53,6 +53,7 @@ class RobotCommand(_message.Message):
     TIMESTAMP_US_FIELD_NUMBER: _ClassVar[int]
     SEQUENCE_FIELD_NUMBER: _ClassVar[int]
     PROTOCOL_VERSION_FIELD_NUMBER: _ClassVar[int]
+    FIRMWARE_EPOCH_ID_FIELD_NUMBER: _ClassVar[int]
     mode: _asimov_common_pb2.ControlMode
     command_control: _asimov_common_pb2.CommandControl
     policy: VelocityCommand
@@ -61,4 +62,5 @@ class RobotCommand(_message.Message):
     timestamp_us: int
     sequence: int
     protocol_version: int
-    def __init__(self, mode: _Optional[_Union[_asimov_common_pb2.ControlMode, str]] = ..., command_control: _Optional[_Union[_asimov_common_pb2.CommandControl, str]] = ..., policy: _Optional[_Union[VelocityCommand, _Mapping]] = ..., all_trajectory: _Optional[_Union[AllTrajectory, _Mapping]] = ..., eol: _Optional[_Union[EolCommand, _Mapping]] = ..., timestamp_us: _Optional[int] = ..., sequence: _Optional[int] = ..., protocol_version: _Optional[int] = ...) -> None: ...
+    firmware_epoch_id: int
+    def __init__(self, mode: _Optional[_Union[_asimov_common_pb2.ControlMode, str]] = ..., command_control: _Optional[_Union[_asimov_common_pb2.CommandControl, str]] = ..., policy: _Optional[_Union[VelocityCommand, _Mapping]] = ..., all_trajectory: _Optional[_Union[AllTrajectory, _Mapping]] = ..., eol: _Optional[_Union[EolCommand, _Mapping]] = ..., timestamp_us: _Optional[int] = ..., sequence: _Optional[int] = ..., protocol_version: _Optional[int] = ..., firmware_epoch_id: _Optional[int] = ...) -> None: ...

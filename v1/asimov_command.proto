@@ -59,4 +59,10 @@ message RobotCommand {
     // Protocol version for firmware/client compatibility detection.
     // Must match ASIMOV_PROTOCOL_VERSION in firmware. Mismatched commands are rejected.
     uint32 protocol_version = 8;
+
+    // Process identity this ordinary command targets. Firmware rejects ordinary
+    // commands unless this matches its own non-zero process epoch, so an Edge
+    // heartbeat admitted before a restart cannot actuate the replacement
+    // process. FAULT_DAMP remains the fail-safer exception and may use zero.
+    uint64 firmware_epoch_id = 11;
 }
