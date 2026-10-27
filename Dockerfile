@@ -12,10 +12,26 @@ FROM node:22-bookworm-slim
 
 # git: generate.sh's dirty-gen/ guard; curl/ca-certificates: buf download +
 # the remote-plugin calls buf makes at generate time; gcc/libc6-dev: compile the
-# generated C resolver in the same pinned image that produces its catalog data.
+# generated C resolver and the nanopb messages in the same pinned image that
+# produces them; python3/venv: the nanopb generator below.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git curl ca-certificates gcc libc6-dev \
+    && apt-get install -y --no-install-recommends git curl ca-certificates gcc libc6-dev python3 python3-venv \
     && rm -rf /var/lib/apt/lists/*
+
+# nanopb — the protoc plugin that writes gen/c/v1/*.pb.{c,h} (buf.gen.nanopb.yaml), as the
+# PyPI wheel, hash-pinned, in a venv of its own with the protobuf runtime it imports. The
+# version MUST be the vendored runtime's (pkg/c/nanopb/README.md): generate.sh checks.
+ARG NANOPB_VERSION=0.4.9.1
+RUN set -eux; \
+    python3 -m venv /opt/nanopb; \
+    printf '%s\n' \
+        "nanopb==${NANOPB_VERSION} --hash=sha256:9bd159eb50e7568b49dc3051839f346f9a2408454cddfc4cf100ab95470a73d4" \
+        "protobuf==5.29.3 --hash=sha256:0a18ed4a24198528f2333802eb075e59dea9d679ab7a6c5efb017a59004d849f --hash=sha256:c027e08a08be10b67c06bf2370b99c811c466398c357e615ca88c91c07f0910f --hash=sha256:daaf63f70f25e8689c072cfad4334ca0ac1d1e05a92fc15c54eb9cf23c3efd84" \
+        > /tmp/nanopb-requirements.txt; \
+    /opt/nanopb/bin/pip install --no-cache-dir --no-deps --require-hashes -r /tmp/nanopb-requirements.txt; \
+    rm /tmp/nanopb-requirements.txt; \
+    test "$(/opt/nanopb/bin/nanopb_generator --version)" = "nanopb-${NANOPB_VERSION}"
+ENV PATH="/opt/nanopb/bin:${PATH}"
 
 # buf — exact version, must match BUF_VERSION in scripts/generate.sh.
 # sha256-verified: release assets are silently replaceable upstream, and this

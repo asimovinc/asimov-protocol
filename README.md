@@ -11,6 +11,8 @@ that CI guarantees can never drift (every PR regenerates and diffs).
 asimov-protocol/
 ├── buf.yaml            # buf workspace (lint, breaking-change rules)
 ├── buf.gen.yaml        # codegen config (pinned plugin versions)
+├── buf.gen.nanopb.yaml # the nanopb C template (the four files the firmware compiles)
+├── MODULE.bazel        # the directory as a Bazel module (consumed by path by the firmware)
 ├── v1/                 # protocol v1 — the .proto SOURCES OF TRUTH
 │   ├── asimov_common.proto      # shared enums/types (robot ↔ firmware)
 │   ├── asimov_state.proto       # robot state
@@ -26,7 +28,7 @@ asimov-protocol/
 │   ├── python/         #   resolver modules, pyproject, README, package __init__
 │   └── ts/             #   resolver modules, package.json, curated exports
 ├── gen/                # GENERATED consumer packages; never edit directly
-│   ├── c/              #   pkg/c + generated IDs and row-shaped catalog data
+│   ├── c/              #   pkg/c + generated catalog data + v1/ nanopb C (+ BUILD targets)
 │   ├── python/         #   pkg/python + generated protobuf/catalog modules
 │   └── ts/             #   pkg/ts + generated protobuf/catalog modules
 ├── scripts/generate.sh        # the ONLY writer of gen/
@@ -52,14 +54,17 @@ pip install "asimov-protocol @ git+https://github.com/menloresearch/asimov-proto
 pnpm add "menloresearch/asimov-protocol#v1.0.0&path:gen/ts"
 ```
 
-**Firmware C package** (through the pinned Protocol submodule):
+**C, with Bazel** (the firmware: `MODULE.bazel` makes this directory the module
+`asimov_protocol`, consumed by path):
 
 ```c
-#include "asimov_protocol/alert_catalog.h"
+#include "asimov_protocol/alert_catalog.h"            // @asimov_protocol//gen/c:alert_catalog
+#include "asimov_protocol/v1/asimov_command.pb.h"     // @asimov_protocol//gen/c:v1 (nanopb)
 ```
 
-The generated Bazel target is `//proto/gen/c:alert_catalog` when the repository
-is mounted as Firmware's `proto/` submodule.
+`gen/c/v1/*.pb.{c,h}` are the v1 messages as nanopb C, generated and committed like
+the Python and TypeScript packages, with the matching nanopb runtime vendored in
+`gen/c/nanopb/`. Nothing is generated at a consumer's build time.
 
 The catalog is the source of truth for all 48 wire-visible alert slots. Each
 language package keeps its resolver logic under `pkg/{c,python,ts}` and receives

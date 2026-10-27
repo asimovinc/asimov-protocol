@@ -1,0 +1,2 @@
+# npm packages ship BUILD files of their own; keep them out of this module's package tree.
+gen/ts/node_modules

@@ -232,6 +232,15 @@ jobs:
                 tests/test_fault_catalog.c \
                 -o /tmp/test_fault_catalog_short_enums
               /tmp/test_fault_catalog_short_enums
+              # The nanopb messages (gen/c/v1) with the vendored runtime (gen/c/nanopb), as
+              # the firmware compiles them, then a RobotCommand round trip.
+              for f in gen/c/v1/*.pb.c gen/c/nanopb/*.c; do
+                cc -std=c11 -Wall -Wextra -Werror -I gen/c/nanopb -c "$f" -o /tmp/smoke.o
+              done
+              cc -std=c11 -Wall -Wextra -Werror -I gen/c/nanopb -I gen/c/v1 \
+                gen/c/v1/*.pb.c gen/c/nanopb/*.c tests/test_nanopb_roundtrip.c \
+                -o /tmp/test_nanopb_roundtrip
+              /tmp/test_nanopb_roundtrip
             '
 
       # ── 8. Python smoke: is the package actually INSTALLABLE? ────────────

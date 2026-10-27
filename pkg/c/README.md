@@ -7,21 +7,21 @@ names describe both trees:
 
 - `include/asimov_protocol/alert_catalog.h` owns the public resolver API;
 - `alert_catalog.c` owns the resolver behavior;
-- generated `BUILD.bazel` assembles the maintained implementation with the
-  catalog rows that exist only under `gen/c/`;
 - `alert_catalog.generated.h` provides generated IDs, severities, and layout
   constants;
 - `alert_catalog_data.generated.{h,c}` contains the private row-shaped catalog
-  consumed by `alert_catalog.c`.
+  consumed by `alert_catalog.c`;
+- `BUILD.bazel` (copied verbatim) declares the Bazel targets: `alert_catalog`,
+  `nanopb` (the runtime vendored in `nanopb/`, see its README) and `v1` (the
+  nanopb C the generation flow writes to `v1/` from `../v1/*.proto`).
 
-The generated C package is a self-contained alert-catalog library. It does not
-depend on nanopb or a generated protobuf `Alert` type. A separate Firmware
-consumer migration will replace Firmware's duplicate alert vocabulary before
-depending on this package's generated target. If that migration keeps
-Firmware's existing `proto/` repository mount, the target resolves as:
+The alert catalog is a self-contained library: it does not depend on nanopb or
+a generated protobuf `Alert` type. The firmware depends on it, and on the v1
+messages, through the module `asimov_protocol` (`../../MODULE.bazel`):
 
 ```text
-//proto/gen/c:alert_catalog
+@asimov_protocol//gen/c:alert_catalog
+@asimov_protocol//gen/c:v1
 ```
 
 Include the public API:
@@ -73,4 +73,4 @@ a plain literal would otherwise use a signed or narrower integer type.
 
 Edit maintained files under `pkg/c/`, never their generated copies under
 `gen/c/`. Change alert IDs, severities, descriptions, or error-flag mappings in
-`pkg/alerts/`, then run `./scripts/generate-docker.sh`.
+`pkg/alerts/`, and messages in `v1/*.proto`, then run `./scripts/generate-docker.sh`.

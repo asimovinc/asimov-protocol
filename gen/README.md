@@ -11,6 +11,7 @@ regenerates on every PR and fails on any difference, so hand-edits cannot
 merge. See ../CLAUDE.md for the full rules.
 
 Installable packages:
-  * `python/` → pip/uv, `#subdirectory=gen/python`
+  * `python/` → pip/uv, `#subdirectory=gen/python`; Bazel: `@asimov_protocol//gen:python`
   * `ts/`     → pnpm,  `#…&path:gen/ts`
-  * `c/`      → maintained resolver API + generated catalog data for Firmware
+  * `c/`      → the alert resolver + catalog data, the v1 messages as nanopb C (`c/v1/`)
+                and the nanopb runtime (`c/nanopb/`); Bazel: `@asimov_protocol//gen/c:*`

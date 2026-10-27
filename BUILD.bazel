@@ -1,0 +1,3 @@
+# Module root (MODULE.bazel). The targets are under gen/ (gen/BUILD.bazel, gen/c/BUILD.bazel),
+# written by scripts/generate.sh with the rest of gen/.
+exports_files(["LICENSE"])

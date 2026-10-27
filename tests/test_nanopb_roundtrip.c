@@ -1,0 +1,49 @@
+/* The v1 messages as nanopb C (gen/c/v1) with the vendored runtime (gen/c/nanopb): a
+ * RobotCommand encodes and decodes back to itself, and the generated header is the runtime's
+ * release (pb.h refuses another's at compile time). Run by tools/ci/protocol-check.sh and the
+ * mirror's CI with the same flags the firmware uses. */
+#include <stdio.h>
+#include <string.h>
+
+#include "asimov_command.pb.h"
+#include "pb_decode.h"
+#include "pb_encode.h"
+
+#define CHECK(cond)                                                            \
+    do {                                                                       \
+        if (!(cond)) {                                                         \
+            fprintf(stderr, "%s:%d: CHECK failed: %s\n", __FILE__, __LINE__,   \
+                    #cond);                                                    \
+            return 1;                                                          \
+        }                                                                      \
+    } while (0)
+
+int main(void)
+{
+    asimov_io_RobotCommand cmd = asimov_io_RobotCommand_init_zero;
+    cmd.protocol_version = 1;
+    cmd.sequence = 42;
+    cmd.firmware_epoch_id = 0x0123456789abcdefULL;
+    cmd.which_command_data = asimov_io_RobotCommand_all_trajectory_tag;
+    cmd.command_data.all_trajectory.positions_count = 25;
+    for (int i = 0; i < 25; i++) cmd.command_data.all_trajectory.positions[i] = 0.01f * (float)i;
+
+    uint8_t buf[asimov_io_RobotCommand_size];
+    pb_ostream_t out = pb_ostream_from_buffer(buf, sizeof buf);
+    CHECK(pb_encode(&out, asimov_io_RobotCommand_fields, &cmd));
+
+    asimov_io_RobotCommand back = asimov_io_RobotCommand_init_zero;
+    pb_istream_t in = pb_istream_from_buffer(buf, out.bytes_written);
+    CHECK(pb_decode(&in, asimov_io_RobotCommand_fields, &back));
+
+    CHECK(back.protocol_version == 1);
+    CHECK(back.sequence == 42);
+    CHECK(back.firmware_epoch_id == 0x0123456789abcdefULL);
+    CHECK(back.which_command_data == asimov_io_RobotCommand_all_trajectory_tag);
+    CHECK(back.command_data.all_trajectory.positions_count == 25);
+    CHECK(memcmp(back.command_data.all_trajectory.positions,
+                 cmd.command_data.all_trajectory.positions,
+                 sizeof cmd.command_data.all_trajectory.positions) == 0);
+    printf("nanopb round trip OK (%u bytes)\n", (unsigned)out.bytes_written);
+    return 0;
+}

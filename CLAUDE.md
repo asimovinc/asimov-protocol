@@ -85,12 +85,18 @@ In order (each step exists for a reason; don't reorder casually):
 6. **`buf generate`** — compiles `v1/*.proto` and dispatches to the plugins:
    Python + `.pyi` via version+revision-pinned REMOTE plugins (run on buf's
    servers → machine-independent bytes), TS via the local `protoc-gen-es`.
+   Then `buf generate --template buf.gen.nanopb.yaml`: the four files the
+   firmware compiles, as nanopb C into `gen/c/v1/` through the `protoc-gen-nanopb`
+   wheel the Dockerfile pins, after checking that its release is the runtime
+   vendored in `pkg/c/nanopb/` (the generated headers refuse any other).
 7. **Python import rewrite** — protoc emits bare sibling imports
    (`import x_pb2`) because the protos compile at module root; a portable sed
    rewrites them to relative (`from . import x_pb2`) so the package needs no
    `sys.path` tricks.
 8. **Regenerate `v1/__init__.py`** (auto-exports every module — a new proto is
-   exported without human action) and drop the `py.typed` marker.
+   exported without human action), drop the `py.typed` marker, and write
+   `gen/BUILD.bazel` (the Python package as a Bazel `py_library`; the C targets
+   are `pkg/c/BUILD.bazel`, copied in step 3).
 9. **Emit `gen/README.md`** — the do-not-edit guide, itself generated.
 10. **Assertions** (fail loudly, exit 1): the curated TS `v1/index.ts` exports
    every generated `*_pb.ts` (a new proto can't be silently unreachable to TS
@@ -116,7 +122,9 @@ against what you committed — that diff being empty is the whole guarantee.
   `@bufbuild/protoc-gen-es` devDep ↔ the `@bufbuild/protobuf` peerDep in
   `pkg/ts/package.json`; `BUF_VERSION` in `scripts/generate.sh` ↔ the
   `BUF_VERSION` ARG in the `Dockerfile` (the toolchain image CI and
-  `generate-docker.sh` share — the single environment definition).
+  `generate-docker.sh` share — the single environment definition); the
+  `NANOPB_VERSION` wheel in the `Dockerfile` ↔ the runtime vendored in
+  `pkg/c/nanopb/` (`generate.sh` refuses a mismatch).
 
 ## Installing (consumers)
 
@@ -144,10 +152,12 @@ onlyBuiltDependencies:
   pin only together with the mono sync PR that replaces them.
 - **asimov-edge**: compiles raw `v1/*.proto` (own committed bindings today;
   migrating to the pip package). Unaffected by buf config changes.
-- **asimov-firmware**: compiles `v1/*.proto` with nanopb. Raw protoc paths —
-  unaffected by buf config changes. Its alert-catalog integration is a separate
-  consumer change that will replace the duplicated Firmware vocabulary before
-  including the generated resolver from `gen/c/`.
+- **the firmware** (robot's `firmware/`): depends on this directory as the Bazel
+  module `asimov_protocol` (`MODULE.bazel`, by path) and compiles the committed
+  `gen/c/v1/*.pb.c` with the vendored runtime; it generates nothing itself. So
+  a v1 change reaches it only through a regenerated `gen/c/v1/`, which the drift
+  gate guarantees. `buf.gen.nanopb.yaml` is the template; keep its `paths` to
+  the files the firmware compiles.
 
 ## Branches
 

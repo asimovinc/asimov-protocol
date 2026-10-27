@@ -1,0 +1,19 @@
+# nanopb C for the firmware: gen/c/v1/*.pb.{c,h}. Run by scripts/generate.sh after buf.gen.yaml;
+# a template of its own because the plugin gets only the four files the firmware compiles, not
+# nanopb.proto (the options file) and not the edge protos. protoc-gen-nanopb is the nanopb wheel
+# pinned in the Dockerfile, on PATH there; its output carries no timestamp, so the bytes depend
+# on the protos and the nanopb version alone and the drift gate covers them.
+version: v2
+inputs:
+  - directory: .
+    paths:
+      - v1/asimov_command.proto
+      - v1/asimov_common.proto
+      - v1/asimov_diagnostics.proto
+      - v1/asimov_state.proto
+plugins:
+  - local: protoc-gen-nanopb
+    out: gen/c/v1
+    opt:
+      # #include "pb.h", the way the firmware has always compiled these files.
+      - --library-include-format=quote
