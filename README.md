@@ -68,10 +68,7 @@ the Python and TypeScript packages, with the matching nanopb runtime vendored in
 
 The catalog is the source of truth for all 48 wire-visible alert slots. Each
 language package keeps its resolver logic under `pkg/{c,python,ts}` and receives
-generated IDs plus row-shaped catalog data during generation. A separate
-Firmware consumer change will replace its legacy duplicate ID/severity types
-before adopting the C resolver; Edge and Manager can then resolve the same data
-with the matching Python and TypeScript APIs.
+generated IDs plus row-shaped catalog data during generation.
 
 pnpm ≥10 blocks dependency build scripts by default; the package builds its
 `dist/` via `prepare` on install, so whitelist it once in your
@@ -93,10 +90,6 @@ cmd.mode = asimov_common_pb2.CONTROL_MODE_MOVE
 ```ts
 import { asimovIo, asimovIoCommon } from "@menlo/asimov-protocol/v1";
 ```
-
-In the `mono` repo, keep using the in-repo copies (`packages/py/asimov-protocol`,
-`packages/ts/asimov-protocol`) — they are synced from this repo's committed
-output via the `protocols/asimov` submodule pin.
 
 ## Changing the protocol
 
@@ -151,14 +144,8 @@ configured accordingly.
 
 ## Consumers
 
-- **mono**: `packages/py/asimov-protocol`, `packages/ts/asimov-protocol`
-  (synced copies), `protocols/asimov` (submodule pin of this repo).
-  ⚠ mono's legacy `make proto` targets in those packages ran buf against the
-  old `v1/buf.gen.yaml` this repo no longer ships — they are superseded by the
-  sync-from-submodule flow. **Bump mono's submodule pin only together with the
-  mono sync PR** that replaces those Makefile targets.
-- **asimov-edge**: `src/edge/generated` (its own committed bindings today;
-  migrating to the pip package). Compiles raw `v1/*.proto` — unaffected by the
-  buf config changes.
-- **asimov-firmware**: compiles `v1/*.proto` with nanopb — raw protoc paths,
-  unaffected by the buf config changes.
+- **The firmware** compiles the committed nanopb C in `gen/c` (this directory is its Bazel
+  module `asimov_protocol`, by path). It generates nothing itself.
+- **Edge and the Manager** install `gen/python` as a path dependency, so a `v1/` change
+  reaches them in the same pull request.
+- **The Python SDK** uses the PyPI release.

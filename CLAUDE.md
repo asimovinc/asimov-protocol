@@ -6,7 +6,7 @@ The agent rulebook for this repo — the **source of truth** for how to work her
 ## What this repo is
 
 The Asimov robot protobuf definitions (`v1/*.proto`) — the wire contract shared
-by mono services, asimov-edge, and the C firmware (via nanopb) — plus the
+by Edge, the Manager and the C firmware (via nanopb) — plus the
 **committed, installable language packages and C contract headers** built from
 them under `gen/`. The Python package is published to PyPI as
 `asimov-protocol` on every release (RELEASING.md); the TypeScript package and C
@@ -146,12 +146,11 @@ onlyBuiltDependencies:
 
 ## Consumers to keep in mind
 
-- **mono**: pins this repo as the `protocols/asimov` submodule and vendors
-  copies at `packages/{py,ts}/asimov-protocol`. mono's legacy `make proto`
-  targets depended on the deleted `v1/buf.gen.yaml` — bump mono's submodule
-  pin only together with the mono sync PR that replaces them.
-- **asimov-edge**: compiles raw `v1/*.proto` (own committed bindings today;
-  migrating to the pip package). Unaffected by buf config changes.
+- **Edge and the Manager** (robot's `apps/edge`, `apps/manager`): install
+  `gen/python` as a uv path dependency, so a v1 change is tested against them in
+  the same PR.
+- **the SDK** (robot's `sdk/`): uses the PyPI release; it is mirrored and must
+  stay self-contained.
 - **the firmware** (robot's `firmware/`): depends on this directory as the Bazel
   module `asimov_protocol` (`MODULE.bazel`, by path) and compiles the committed
   `gen/c/v1/*.pb.c` with the vendored runtime; it generates nothing itself. So
@@ -161,5 +160,6 @@ onlyBuiltDependencies:
 
 ## Branches
 
-`dev` is the working branch (PRs target it); `main` is protected by an
-org-level ruleset (required signatures + PR + no force-push).
+The protocol is developed in robot's `protocol/`, through robot pull requests
+to robot's `main`. The menloresearch/asimov-protocol mirror is written by the
+mirror only.

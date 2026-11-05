@@ -56,8 +56,7 @@ reported through `activeAlerts`, not through the sticky safety word.
 Peer dependency: `@bufbuild/protobuf` (same major as the pinned
 `@bufbuild/protoc-gen-es` in devDependencies — bump together).
 
-Note: generated with `import_extension=none` (extensionless relative imports,
-byte-compatible with the package mono vendors) — resolved by bundlers/tsx as
-all current consumers do. Plain `node` ESM cannot import the built output
-directly; switching to `import_extension=js` is a coordinated change with
-mono's copy if that's ever needed.
+Note: generated with `import_extension=none` (extensionless relative imports),
+resolved by bundlers/tsx as all current consumers do. Plain `node` ESM cannot
+import the built output directly; switching to `import_extension=js` would be a
+change for every consumer.
