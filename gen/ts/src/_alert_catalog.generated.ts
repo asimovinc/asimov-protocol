@@ -14,7 +14,7 @@ export const AlertId = {
   IMU_FAILURE: 3,
   WATCHDOG_TIMEOUT: 4,
   MOTOR_ENCODER_ERROR: 5,
-  RESERVED_CRITICAL_6: 6,
+  MOTOR_REPORTED_FAULT: 6,
   FALL_DETECTED: 7,
   POLICY_SPAZ: 8,
   TUMBLE_DETECTED: 9,
@@ -99,7 +99,7 @@ export const ALERT_CATALOG_DATA = [
   {
     alertId: 6,
     severityValue: 0,
-    description: "Reserved critical alert slot 6.",
+    description: "A motor reported a fault or disabled itself. Metadata value is the raw motor status bits.",
   },
   {
     alertId: 7,

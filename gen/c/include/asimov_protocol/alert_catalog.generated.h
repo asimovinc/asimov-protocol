@@ -19,7 +19,7 @@ typedef enum {
     ALERT_IMU_FAILURE = 3,  /**< The IMU stopped reporting correctly. */
     ALERT_WATCHDOG_TIMEOUT = 4,  /**< A firmware thread stopped responding. */
     ALERT_MOTOR_ENCODER_ERROR = 5,  /**< A motor encoder reported an error. */
-    ALERT_RESERVED_CRITICAL_6 = 6,  /**< Reserved critical alert slot 6. */
+    ALERT_MOTOR_REPORTED_FAULT = 6,  /**< A motor reported a fault or disabled itself. Metadata value is the raw motor status bits. */
     ALERT_FALL_DETECTED = 7,  /**< A fall was detected. */
     ALERT_POLICY_SPAZ = 8,  /**< The motion policy became unstable. */
     ALERT_TUMBLE_DETECTED = 9,  /**< A tumble was detected. */

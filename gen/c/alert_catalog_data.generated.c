@@ -33,9 +33,9 @@ const AlertCatalogEntry_S ALERT_CATALOG_DATA[ALERT_COUNT] = {
         .description = "A motor encoder reported an error.",
     },
     {
-        .alert_id = ALERT_RESERVED_CRITICAL_6,
+        .alert_id = ALERT_MOTOR_REPORTED_FAULT,
         .severity = ALERT_SEVERITY_CRITICAL,
-        .description = "Reserved critical alert slot 6.",
+        .description = "A motor reported a fault or disabled itself. Metadata value is the raw motor status bits.",
     },
     {
         .alert_id = ALERT_FALL_DETECTED,
@@ -298,8 +298,8 @@ const ErrorFlagCatalogEntry_S ERROR_FLAG_CATALOG_DATA[ERROR_FLAGS_WORD_BITS] = {
         .bit = 7,
         .flag = UINT32_C(1) << 7,
         .has_alert_id = true,
-        .alert_id = ALERT_RESERVED_CRITICAL_6,
-        .description = "Reserved critical alert slot 6.",
+        .alert_id = ALERT_MOTOR_REPORTED_FAULT,
+        .description = "A motor reported a fault or disabled itself. Metadata value is the raw motor status bits.",
     },
     {
         .bit = 8,

@@ -15,7 +15,7 @@
         { "alert_id": 3, "enum_name": "ALERT_IMU_FAILURE", "description": "The IMU stopped reporting correctly." },
         { "alert_id": 4, "enum_name": "ALERT_WATCHDOG_TIMEOUT", "description": "A firmware thread stopped responding." },
         { "alert_id": 5, "enum_name": "ALERT_MOTOR_ENCODER_ERROR", "description": "A motor encoder reported an error." },
-        { "alert_id": 6, "enum_name": "ALERT_RESERVED_CRITICAL_6", "description": "Reserved critical alert slot 6." },
+        { "alert_id": 6, "enum_name": "ALERT_MOTOR_REPORTED_FAULT", "description": "A motor reported a fault or disabled itself. Metadata value is the raw motor status bits." },
         { "alert_id": 7, "enum_name": "ALERT_FALL_DETECTED", "description": "A fall was detected." },
         { "alert_id": 8, "enum_name": "ALERT_POLICY_SPAZ", "description": "The motion policy became unstable." },
         { "alert_id": 9, "enum_name": "ALERT_TUMBLE_DETECTED", "description": "A tumble was detected." },

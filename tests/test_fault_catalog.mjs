@@ -38,17 +38,17 @@ assert.equal(
   "Battery state of charge is low.",
 );
 assert.equal(
-  getAlertDefinition(AlertId.RESERVED_CRITICAL_6),
-  "Reserved critical alert slot 6.",
+  getAlertDefinition(AlertId.RESERVED_CRITICAL_15),
+  "Reserved critical alert slot 15.",
 );
 assert.equal(
   getAlertDefinition(48),
   "Unrecognized firmware alert ID.",
 );
 
-const futureFault = getErrorReport(1 + 2 ** (1 + 6) + 2 ** 17);
-assert.equal(futureFault.faults[0].alertId, AlertId.RESERVED_CRITICAL_6);
-assert.equal(futureFault.faults[0].description, "Reserved critical alert slot 6.");
+const futureFault = getErrorReport(1 + 2 ** (1 + 15) + 2 ** 17);
+assert.equal(futureFault.faults[0].alertId, AlertId.RESERVED_CRITICAL_15);
+assert.equal(futureFault.faults[0].description, "Reserved critical alert slot 15.");
 assert.equal(futureFault.faults[1].alertId, null);
 assert.equal(
   futureFault.faults[1].description,
@@ -69,7 +69,7 @@ assert.equal(layout.alerts.length, 48);
 assert.deepEqual(layout.alerts.map((alert) => alert.alert_id),
   Array.from({ length: 48 }, (_unused, index) => index));
 assert.equal(AlertId.BMS_LOW_SOC, 27);
-assert.equal(AlertId.RESERVED_CRITICAL_6, 6);
+assert.equal(AlertId.RESERVED_CRITICAL_15, 15);
 assert.deepEqual(Object.values(AlertId),
   Array.from({ length: 48 }, (_unused, index) => index));
 assert.equal(new Set(Object.values(AlertId)).size, 48);

@@ -17,7 +17,7 @@ class FaultCatalogTests(unittest.TestCase):
     def test_symbolic_ids_cover_every_slot_once(self):
         self.assertEqual(ALERT_COUNT, 48)
         self.assertEqual(AlertId.BMS_LOW_SOC, 27)
-        self.assertEqual(AlertId.RESERVED_CRITICAL_6, 6)
+        self.assertEqual(AlertId.RESERVED_CRITICAL_15, 15)
         self.assertEqual([member.value for member in AlertId], list(range(48)))
         self.assertEqual(len(AlertId.__members__), 48)
         self.assertNotIn("COUNT", AlertId.__members__)
@@ -36,8 +36,8 @@ class FaultCatalogTests(unittest.TestCase):
 
     def test_reserved_and_unknown_alerts_are_distinct(self):
         self.assertEqual(
-            get_alert_definition(AlertId.RESERVED_CRITICAL_6),
-            "Reserved critical alert slot 6.",
+            get_alert_definition(AlertId.RESERVED_WARNING_30),
+            "Reserved warning alert slot 30.",
         )
         self.assertEqual(
             get_alert_definition(ALERT_COUNT),
@@ -93,10 +93,10 @@ class FaultCatalogTests(unittest.TestCase):
         )
 
     def test_reserved_and_future_fault_bits_stay_visible(self):
-        report = get_error_report(1 | (1 << (1 + 6)) | (1 << 17))
+        report = get_error_report(1 | (1 << (1 + 15)) | (1 << 17))
 
-        self.assertEqual(report.faults[0].alert_id, AlertId.RESERVED_CRITICAL_6)
-        self.assertEqual(report.faults[0].description, "Reserved critical alert slot 6.")
+        self.assertEqual(report.faults[0].alert_id, AlertId.RESERVED_CRITICAL_15)
+        self.assertEqual(report.faults[0].description, "Reserved critical alert slot 15.")
         self.assertIsNone(report.faults[1].alert_id)
         self.assertEqual(
             report.faults[1].description,
