@@ -50,3 +50,6 @@ cc_library(
     strip_include_prefix = "v1",
     deps = [":nanopb"],
 )
+
+# The nanopb runtime's licence, for consumers that ship the runtime (the firmware's rootfs).
+exports_files(["nanopb/LICENSE.txt"])
