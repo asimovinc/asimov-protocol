@@ -61,8 +61,9 @@ mirror. Releases start in robot.
    mirror to hold that tree, uploads `asimov-protocol` to PyPI, tags the mirrored commit
    `v1.3.0rc3` on asimov-protocol and publishes the GitHub Release there. (The TypeScript
    package and the C artifacts are consumed from that tag.)
-4. Consumers bump: edge and manager change their dependency line to the new version; the SDK
-   bumps `asimov-protocol` in `sdk/pyproject.toml`. The firmware compiles `protocol/` itself.
+4. Consumers release: edge, manager and firmware already build this in-tree Protocol. When the
+   SDK release is prepared, its required `protocol_version` moves `sdk/pyproject.toml` and
+   `sdk/uv.lock` to this published PyPI release before the SDK mirror advances.
 
 Tags never move and PyPI never accepts a version twice. A mistake gets a new PATCH.
 
