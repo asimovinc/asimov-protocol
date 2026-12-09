@@ -6,7 +6,7 @@
 import type { BinaryReadOptions, FieldList, JsonReadOptions, JsonValue, PartialMessage, PlainMessage } from "@bufbuild/protobuf";
 import { Message, proto3, protoInt64 } from "@bufbuild/protobuf";
 import { ControlMode } from "./asimov_common_pb";
-import { Alert, CanMetrics, OnnxMetrics, ThreadMetrics } from "./asimov_diagnostics_pb";
+import { Alert, AlertCondition, CanMetrics, OnnxMetrics, StopRecord, ThreadMetrics } from "./asimov_diagnostics_pb";
 
 /**
  * @generated from message asimov.io.RobotState
@@ -84,8 +84,10 @@ export class RobotState extends Message<RobotState> {
 
   /**
    * Status
+   * Deprecated with protocol version 2: the firmware no longer sends it. `stopped` and `stop` replace it.
    *
-   * @generated from field: uint32 error_flags = 13;
+   * @generated from field: uint32 error_flags = 13 [deprecated = true];
+   * @deprecated
    */
   errorFlags = 0;
 
@@ -97,11 +99,12 @@ export class RobotState extends Message<RobotState> {
   lastCmdSequence = 0;
 
   /**
-   * Diagnostics (optional, sent periodically)
+   * Diagnostics, sent in one frame in twenty (10 Hz). A frame that carries
+   * `policy_timing` is a diagnostics frame.
+   * Deprecated with protocol version 2: the firmware no longer sends it. `alerts` replaces it.
    *
-   * Currently active alerts
-   *
-   * @generated from field: repeated asimov.io.Alert active_alerts = 20;
+   * @generated from field: repeated asimov.io.Alert active_alerts = 20 [deprecated = true];
+   * @deprecated
    */
   activeAlerts: Alert[] = [];
 
@@ -171,6 +174,31 @@ export class RobotState extends Message<RobotState> {
    */
   firmwareEpochId = protoInt64.zero;
 
+  /**
+   * Alerts and the stop (protocol version 2).
+   *
+   * Every alert that is present now, in every diagnostics frame. Another frame
+   * carries no alerts, which does not mean that they cleared.
+   *
+   * @generated from field: repeated asimov.io.AlertCondition alerts = 31;
+   */
+  alerts: AlertCondition[] = [];
+
+  /**
+   * Why the robot is stopped: in every diagnostics frame while `stopped` is true.
+   *
+   * @generated from field: asimov.io.StopRecord stop = 32;
+   */
+  stop?: StopRecord;
+
+  /**
+   * True while the robot is stopped: it holds FAULT_DAMP until the firmware
+   * restarts. In every frame.
+   *
+   * @generated from field: bool stopped = 33;
+   */
+  stopped = false;
+
   constructor(data?: PartialMessage<RobotState>) {
     super();
     proto3.util.initPartial(data, this);
@@ -201,6 +229,9 @@ export class RobotState extends Message<RobotState> {
     { no: 27, name: "eol_complete", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
     { no: 28, name: "battery", kind: "message", T: BatteryState },
     { no: 30, name: "firmware_epoch_id", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
+    { no: 31, name: "alerts", kind: "message", T: AlertCondition, repeated: true },
+    { no: 32, name: "stop", kind: "message", T: StopRecord },
+    { no: 33, name: "stopped", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): RobotState {

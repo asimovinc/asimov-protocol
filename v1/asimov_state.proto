@@ -29,11 +29,14 @@ message RobotState {
     repeated float base_quat = 12        [(nanopb).max_count = 4];  // Orientation quaternion (w,x,y,z)
 
     // Status
-    uint32 error_flags = 13;
+    // Deprecated with protocol version 2: the firmware no longer sends it. `stopped` and `stop` replace it.
+    uint32 error_flags = 13 [deprecated = true, (nanopb).type = FT_IGNORE];
     uint32 last_cmd_sequence = 14;  // Echoes last received command sequence
 
-    // Diagnostics (optional, sent periodically)
-    repeated Alert active_alerts = 20    [(nanopb).max_count = 48];  // Currently active alerts
+    // Diagnostics, sent in one frame in twenty (10 Hz). A frame that carries
+    // `policy_timing` is a diagnostics frame.
+    // Deprecated with protocol version 2: the firmware no longer sends it. `alerts` replaces it.
+    repeated Alert active_alerts = 20 [deprecated = true, (nanopb).type = FT_IGNORE];
     ThreadMetrics policy_timing = 21;
     OnnxMetrics onnx_metrics = 22;
     repeated CanMetrics can_health = 23  [(nanopb).max_count = 5];   // Per-bus CAN stats (5 buses)
@@ -60,6 +63,17 @@ message RobotState {
     // all packets/modes/clients, changes on process restart. Zero means absent
     // (legacy firmware). Not a timestamp, sequence number, or protocol version.
     uint64 firmware_epoch_id = 30;
+
+    // Alerts and the stop (protocol version 2).
+    //
+    // Every alert that is present now, in every diagnostics frame. Another frame
+    // carries no alerts, which does not mean that they cleared.
+    repeated AlertCondition alerts = 31 [(nanopb).max_count = 64];
+    // Why the robot is stopped: in every diagnostics frame while `stopped` is true.
+    StopRecord stop = 32;
+    // True while the robot is stopped: it holds FAULT_DAMP until the firmware
+    // restarts. In every frame.
+    bool stopped = 33;
 }
 
 // Battery management system summary

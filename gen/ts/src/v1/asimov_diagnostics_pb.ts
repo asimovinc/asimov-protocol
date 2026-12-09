@@ -7,7 +7,195 @@ import type { BinaryReadOptions, FieldList, JsonReadOptions, JsonValue, PartialM
 import { Message, proto3, protoInt64 } from "@bufbuild/protobuf";
 
 /**
+ * What the robot does when an alert is raised. The firmware decides it and says it
+ * here, so a reader never works it out from the alert's code or severity.
+ *
+ * @generated from enum asimov.io.AlertReaction
+ */
+export enum AlertReaction {
+  /**
+   * The user is told; the robot carries on
+   *
+   * @generated from enum value: ALERT_REACTION_TELL = 0;
+   */
+  TELL = 0,
+
+  /**
+   * The robot stops (FAULT_DAMP) until the firmware restarts
+   *
+   * @generated from enum value: ALERT_REACTION_STOP = 1;
+   */
+  STOP = 1,
+}
+// Retrieve enum metadata with: proto3.getEnumType(AlertReaction)
+proto3.util.setEnumType(AlertReaction, "asimov.io.AlertReaction", [
+  { no: 0, name: "ALERT_REACTION_TELL" },
+  { no: 1, name: "ALERT_REACTION_STOP" },
+]);
+
+/**
+ * One alert: something that is wrong now (RobotState.alerts) or that stopped the
+ * robot (StopRecord.causes). `code` is the alert's number in the alert catalog
+ * (pkg/alerts/catalog.json). The catalog says, for that alert, which kind of part
+ * the bits of `parts` name, what each value of `why` means and the unit of `reading`.
+ *
+ * @generated from message asimov.io.AlertCondition
+ */
+export class AlertCondition extends Message<AlertCondition> {
+  /**
+   * The alert's number in the catalog
+   *
+   * @generated from field: uint32 code = 1;
+   */
+  code = 0;
+
+  /**
+   * The affected parts, one bit each; 0 for an alert about the whole robot
+   *
+   * @generated from field: uint32 parts = 2;
+   */
+  parts = 0;
+
+  /**
+   * The reason, from the alert's own list in the catalog; 0 when it has only one
+   *
+   * @generated from field: uint32 why = 3;
+   */
+  why = 0;
+
+  /**
+   * The measured value, in the catalog's unit
+   *
+   * @generated from field: optional float reading = 4;
+   */
+  reading?: number;
+
+  /**
+   * What the reading was compared with
+   *
+   * @generated from field: optional float limit = 5;
+   */
+  limit?: number;
+
+  /**
+   * What the robot did when the alert was raised
+   *
+   * @generated from field: asimov.io.AlertReaction reaction = 6;
+   */
+  reaction = AlertReaction.TELL;
+
+  /**
+   * When this occurrence began [firmware clock, us]
+   *
+   * @generated from field: uint64 raised_us = 7;
+   */
+  raisedUs = protoInt64.zero;
+
+  /**
+   * Occurrences since the firmware started
+   *
+   * @generated from field: uint32 times = 9;
+   */
+  times = 0;
+
+  constructor(data?: PartialMessage<AlertCondition>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "asimov.io.AlertCondition";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "code", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+    { no: 2, name: "parts", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+    { no: 3, name: "why", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+    { no: 4, name: "reading", kind: "scalar", T: 2 /* ScalarType.FLOAT */, opt: true },
+    { no: 5, name: "limit", kind: "scalar", T: 2 /* ScalarType.FLOAT */, opt: true },
+    { no: 6, name: "reaction", kind: "enum", T: proto3.getEnumType(AlertReaction) },
+    { no: 7, name: "raised_us", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
+    { no: 9, name: "times", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): AlertCondition {
+    return new AlertCondition().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): AlertCondition {
+    return new AlertCondition().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): AlertCondition {
+    return new AlertCondition().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: AlertCondition | PlainMessage<AlertCondition> | undefined, b: AlertCondition | PlainMessage<AlertCondition> | undefined): boolean {
+    return proto3.util.equals(AlertCondition, a, b);
+  }
+}
+
+/**
+ * Why the robot is stopped. A stop lasts until the firmware restarts.
+ *
+ * @generated from message asimov.io.StopRecord
+ */
+export class StopRecord extends Message<StopRecord> {
+  /**
+   * When the stop began [firmware clock, us]
+   *
+   * @generated from field: uint64 at_us = 1;
+   */
+  atUs = protoInt64.zero;
+
+  /**
+   * An operator FAULT_DAMP command was received
+   *
+   * @generated from field: bool commanded = 2;
+   */
+  commanded = false;
+
+  /**
+   * Every alert that stopped the robot, each as it was when it was first raised. A
+   * cause stays here after its alert clears. Empty for a stop by command alone.
+   *
+   * @generated from field: repeated asimov.io.AlertCondition causes = 3;
+   */
+  causes: AlertCondition[] = [];
+
+  constructor(data?: PartialMessage<StopRecord>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "asimov.io.StopRecord";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "at_us", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
+    { no: 2, name: "commanded", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
+    { no: 3, name: "causes", kind: "message", T: AlertCondition, repeated: true },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): StopRecord {
+    return new StopRecord().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): StopRecord {
+    return new StopRecord().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): StopRecord {
+    return new StopRecord().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: StopRecord | PlainMessage<StopRecord> | undefined, b: StopRecord | PlainMessage<StopRecord> | undefined): boolean {
+    return proto3.util.equals(StopRecord, a, b);
+  }
+}
+
+/**
+ * Deprecated with protocol version 2: the firmware no longer sends it. AlertCondition replaces it.
+ *
  * @generated from message asimov.io.Alert
+ * @deprecated
  */
 export class Alert extends Message<Alert> {
   /**

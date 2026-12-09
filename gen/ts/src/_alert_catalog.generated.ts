@@ -1,309 +1,650 @@
 // Generated from pkg/alerts/catalog.json by scripts/generate.sh. Do not edit.
 
+/** How serious an alert is, most serious first. For display: it decides nothing on the robot. */
 export const AlertSeverity = {
   Critical: 0,
   Warning: 1,
   Info: 2,
 } as const;
 export type AlertSeverityValue = typeof AlertSeverity[keyof typeof AlertSeverity];
+export type AlertSeverityName = "critical" | "warning" | "info";
 
+/** The alert codes carried by `AlertCondition.code`. */
 export const AlertId = {
-  MOTOR_COMM_LOSS: 0,
-  MOTOR_OVERCURRENT: 1,
-  MOTOR_OVERTEMP: 2,
-  IMU_FAILURE: 3,
-  WATCHDOG_TIMEOUT: 4,
-  MOTOR_ENCODER_ERROR: 5,
-  MOTOR_REPORTED_FAULT: 6,
-  FALL_DETECTED: 7,
-  POLICY_SPAZ: 8,
-  TUMBLE_DETECTED: 9,
-  MOTOR_PARTIAL_LOSS: 10,
-  JOINT_OUT_OF_RANGE: 11,
-  BMS_COMM_LOSS: 12,
-  BMS_PROTECTION: 13,
-  INFERENCE_FAILURE: 14,
-  RESERVED_CRITICAL_15: 15,
-  MOTOR_DRV_FAULT: 16,
-  MOTOR_TEMP_HIGH: 17,
-  IMU_DEGRADED: 18,
-  CAN_ERRORS: 19,
-  POLICY_LATE: 20,
-  CAN_TIMEOUT: 21,
-  CAN_BUS_OFF: 22,
-  CAN_TX_FAILURE: 23,
-  MOTOR_UNDERVOLTAGE: 24,
-  MOTOR_BRAKE_OVERVOLT: 25,
-  CAN_UTILIZATION_HIGH: 26,
-  BMS_LOW_SOC: 27,
-  INVALID_GAINS: 28,
-  RESERVED_WARNING_29: 29,
-  RESERVED_WARNING_30: 30,
-  RESERVED_WARNING_31: 31,
-  MODE_CHANGE: 32,
-  RESERVED_INFO_33: 33,
-  IMU_STALE: 34,
-  IMU_CALIBRATION_LOW: 35,
-  POLICY_INFERENCE_TIMEOUT: 36,
-  POLICY_DEADLINE_MISS: 37,
-  MOTOR_MISSING: 38,
-  INFERENCE_JITTER: 39,
-  IMU_RATE_DROP: 40,
-  BMS_CELL_TEMP_HIGH: 41,
-  RESERVED_INFO_42: 42,
-  RESERVED_INFO_43: 43,
-  RESERVED_INFO_44: 44,
-  RESERVED_INFO_45: 45,
-  RESERVED_INFO_46: 46,
-  RESERVED_INFO_47: 47,
+  MOTORS_NO_FEEDBACK: 1000,
+  MOTORS_LOST: 1001,
+  MOTOR_BUS_SILENT: 1002,
+  MOTOR_SILENT: 1003,
+  MOTOR_FEEDBACK_UNREADABLE: 1004,
+  MOTOR_MISSING: 1005,
+  MOTOR_OVERTEMP: 1100,
+  MOTOR_TEMP_HIGH: 1101,
+  MOTOR_OVERCURRENT: 1200,
+  MOTOR_DRV_FAULT: 1201,
+  MOTOR_UNDERVOLTAGE: 1202,
+  MOTOR_BRAKE_OVERVOLT: 1203,
+  MOTOR_REPORTED_FAULT: 1300,
+  MOTOR_ENCODER_ERROR: 1301,
+  CAN_BUS_OFF: 2000,
+  CAN_TX_FAILURE: 2001,
+  CAN_ERRORS: 2002,
+  CAN_UTILIZATION_HIGH: 2003,
+  IMU_FAILURE: 3000,
+  IMU_STALE: 3001,
+  IMU_RATE_DROP: 3002,
+  IMU_CALIBRATION_LOW: 3003,
+  BMS_COMM_LOSS: 4000,
+  BMS_PROTECTION: 4100,
+  BMS_LOW_SOC: 4101,
+  BMS_CELL_TEMP_HIGH: 4102,
+  FALL_DETECTED: 5000,
+  TUMBLE_DETECTED: 5001,
+  JOINT_OUT_OF_RANGE: 5100,
+  POLICY_SPAZ: 6000,
+  INFERENCE_FAILURE: 6001,
+  POLICY_LATE: 6100,
+  POLICY_DEADLINE_MISS: 6101,
+  POLICY_INFERENCE_TIMEOUT: 6102,
+  INFERENCE_JITTER: 6103,
+  INVALID_GAINS: 6200,
+  WATCHDOG_TIMEOUT: 7000,
 } as const;
 export type AlertIdValue = typeof AlertId[keyof typeof AlertId];
 
-export const ALERT_COUNT = 48;
-export const ALERTS_PER_SEVERITY = 16;
-export const ERROR_FLAGS_WORD_BITS = 32;
-export const ERROR_FLAGS_FIRST_ALERT_BIT = 1;
-export const FAULT_DAMP_LATCHED_FLAG = 1;
+export const ALERT_COUNT = 37;
 
-export const ALERT_CATALOG_DATA = [
+export type AlertPartKindName = "robot" | "motor" | "joint" | "bus" | "thread" | "battery_protection";
+
+export interface PartKindEntry {
+  readonly name: AlertPartKindName;
+  readonly meaning: string;
+  readonly names: readonly string[];
+}
+
+export interface AlertReasonEntry {
+  readonly value: number;
+  readonly name: string;
+  readonly text: string;
+}
+
+export interface AlertCatalogEntry {
+  readonly code: number;
+  readonly name: string;
+  readonly severity: AlertSeverityName;
+  readonly parts: AlertPartKindName;
+  readonly title: string;
+  readonly why: readonly AlertReasonEntry[];
+  readonly reading: { readonly unit: string; readonly of: string } | null;
+  readonly check: string;
+}
+
+export const PART_KIND_DATA: readonly PartKindEntry[] = [
   {
-    alertId: 0,
-    severityValue: 0,
-    description: "Motor communication was lost.",
+    "name": "robot",
+    "meaning": "The alert is about the whole robot. The parts field is 0.",
+    "names": []
   },
   {
-    alertId: 1,
-    severityValue: 0,
-    description: "A motor drew too much current.",
+    "name": "motor",
+    "meaning": "One bit per motor: bit n is motor n of the robot profile.",
+    "names": []
   },
   {
-    alertId: 2,
-    severityValue: 0,
-    description: "A motor became too hot.",
+    "name": "joint",
+    "meaning": "One bit per joint: bit n is joint n of the robot profile, in the order of its motors.",
+    "names": []
   },
   {
-    alertId: 3,
-    severityValue: 0,
-    description: "The IMU stopped reporting correctly.",
+    "name": "bus",
+    "meaning": "One bit per CAN bus: bit n is CAN bus n of the robot profile.",
+    "names": []
   },
   {
-    alertId: 4,
-    severityValue: 0,
-    description: "A firmware thread stopped responding.",
+    "name": "thread",
+    "meaning": "One bit per firmware thread.",
+    "names": [
+      "imu",
+      "policy",
+      "netrx",
+      "nettx",
+      "watchdog",
+      "power"
+    ]
   },
   {
-    alertId: 5,
-    severityValue: 0,
-    description: "A motor encoder reported an error.",
+    "name": "battery_protection",
+    "meaning": "One bit per protection the battery reports, in the battery's own order.",
+    "names": [
+      "cell overvoltage",
+      "cell undervoltage",
+      "pack overvoltage",
+      "pack undervoltage",
+      "too hot to charge",
+      "too cold to charge",
+      "too hot to discharge",
+      "too cold to discharge",
+      "charge overcurrent",
+      "discharge overcurrent",
+      "short circuit",
+      "front-end chip error",
+      "switched off by software"
+    ]
+  }
+];
+
+export const ALERT_CATALOG_DATA: readonly AlertCatalogEntry[] = [
+  {
+    "code": 1000,
+    "name": "MOTORS_NO_FEEDBACK",
+    "severity": "critical",
+    "parts": "robot",
+    "title": "No motor gives feedback.",
+    "why": [
+      {
+        "value": 1,
+        "name": "ALL_SILENT",
+        "text": "None of them answers."
+      },
+      {
+        "value": 2,
+        "name": "NONE_READABLE",
+        "text": "They answer, but with nothing the firmware can read."
+      }
+    ],
+    "reading": null,
+    "check": "Check that the motors have power and that the CAN cables to the controller are plugged in. Then restart the robot."
   },
   {
-    alertId: 6,
-    severityValue: 0,
-    description: "A motor reported a fault or disabled itself. Metadata value is the raw motor status bits.",
+    "code": 1001,
+    "name": "MOTORS_LOST",
+    "severity": "critical",
+    "parts": "motor",
+    "title": "Motors the robot needs do not answer.",
+    "why": [
+      {
+        "value": 1,
+        "name": "TOO_MANY",
+        "text": "More motors are silent than the robot can do without."
+      },
+      {
+        "value": 3,
+        "name": "REQUIRED_MOTOR",
+        "text": "A motor that this robot cannot run without is silent."
+      }
+    ],
+    "reading": {
+      "unit": "motors",
+      "of": "motors without a reply"
+    },
+    "check": "Check the power and the CAN cable of the named motors. Then restart the robot."
   },
   {
-    alertId: 7,
-    severityValue: 0,
-    description: "A fall was detected.",
+    "code": 1002,
+    "name": "MOTOR_BUS_SILENT",
+    "severity": "critical",
+    "parts": "bus",
+    "title": "No motor on a CAN bus answers.",
+    "why": [],
+    "reading": {
+      "unit": "motors",
+      "of": "motors on the named buses"
+    },
+    "check": "Check the CAN cable from the controller to the named bus, and the power of its motors. Then restart the robot."
   },
   {
-    alertId: 8,
-    severityValue: 0,
-    description: "The motion policy became unstable.",
+    "code": 1003,
+    "name": "MOTOR_SILENT",
+    "severity": "warning",
+    "parts": "motor",
+    "title": "A motor does not answer.",
+    "why": [],
+    "reading": null,
+    "check": "The robot keeps running without it. Stop the robot when it is safe, then check the power and the CAN cable of the named motors."
   },
   {
-    alertId: 9,
-    severityValue: 0,
-    description: "A tumble was detected.",
+    "code": 1004,
+    "name": "MOTOR_FEEDBACK_UNREADABLE",
+    "severity": "warning",
+    "parts": "motor",
+    "title": "A motor answers, but the firmware cannot read its feedback.",
+    "why": [],
+    "reading": null,
+    "check": "Check the CAN ID and the type of the named motors. On a test bench, check that the CAN interface is not in loopback."
   },
   {
-    alertId: 10,
-    severityValue: 0,
-    description: "Some motors stopped responding.",
+    "code": 1005,
+    "name": "MOTOR_MISSING",
+    "severity": "info",
+    "parts": "motor",
+    "title": "A motor has given no feedback since the firmware started.",
+    "why": [],
+    "reading": null,
+    "check": "Check the power and the CAN cable of the named motors."
   },
   {
-    alertId: 11,
-    severityValue: 0,
-    description: "A joint moved outside its configured limit.",
+    "code": 1100,
+    "name": "MOTOR_OVERTEMP",
+    "severity": "critical",
+    "parts": "motor",
+    "title": "A motor overheated.",
+    "why": [
+      {
+        "value": 1,
+        "name": "MEASURED",
+        "text": "Its temperature is over the limit."
+      },
+      {
+        "value": 2,
+        "name": "REPORTED",
+        "text": "The motor reported that it is overheating."
+      }
+    ],
+    "reading": {
+      "unit": "°C",
+      "of": "temperature of the hottest named motor, when the firmware measured it over the limit"
+    },
+    "check": "Let the robot cool down, then restart it. If the same joint overheats again, check that it moves freely."
   },
   {
-    alertId: 12,
-    severityValue: 0,
-    description: "Battery management communication was lost.",
+    "code": 1101,
+    "name": "MOTOR_TEMP_HIGH",
+    "severity": "warning",
+    "parts": "motor",
+    "title": "A motor is getting hot.",
+    "why": [],
+    "reading": {
+      "unit": "°C",
+      "of": "temperature of the hottest named motor"
+    },
+    "check": "Give the robot a rest before the motor overheats."
   },
   {
-    alertId: 13,
-    severityValue: 0,
-    description: "The battery management system reported a protection condition.",
+    "code": 1200,
+    "name": "MOTOR_OVERCURRENT",
+    "severity": "critical",
+    "parts": "motor",
+    "title": "A motor reported too much current.",
+    "why": [],
+    "reading": null,
+    "check": "Check that nothing blocks the joint. Then restart the robot."
   },
   {
-    alertId: 14,
-    severityValue: 0,
-    description: "The motion policy stopped producing valid results.",
+    "code": 1201,
+    "name": "MOTOR_DRV_FAULT",
+    "severity": "warning",
+    "parts": "motor",
+    "title": "A motor's driver reported a fault.",
+    "why": [],
+    "reading": null,
+    "check": "If the same motor keeps reporting it, the motor needs service."
   },
   {
-    alertId: 15,
-    severityValue: 0,
-    description: "Reserved critical alert slot 15.",
+    "code": 1202,
+    "name": "MOTOR_UNDERVOLTAGE",
+    "severity": "warning",
+    "parts": "motor",
+    "title": "A motor reported that its supply voltage is too low.",
+    "why": [],
+    "reading": null,
+    "check": "Check the battery charge and the motor's power cable."
   },
   {
-    alertId: 16,
-    severityValue: 1,
-    description: "A motor driver reported a fault.",
+    "code": 1203,
+    "name": "MOTOR_BRAKE_OVERVOLT",
+    "severity": "warning",
+    "parts": "motor",
+    "title": "A motor reported that its voltage rose too high while braking.",
+    "why": [],
+    "reading": null,
+    "check": "If the same motor keeps reporting it, contact Menlo."
   },
   {
-    alertId: 17,
-    severityValue: 1,
-    description: "A motor temperature is high.",
+    "code": 1300,
+    "name": "MOTOR_REPORTED_FAULT",
+    "severity": "critical",
+    "parts": "motor",
+    "title": "A motor reported a fault or switched itself off.",
+    "why": [],
+    "reading": {
+      "unit": "code",
+      "of": "the status or error code the first named motor sent"
+    },
+    "check": "Restart the robot. If the same motor reports it again, note the code and contact Menlo."
   },
   {
-    alertId: 18,
-    severityValue: 1,
-    description: "IMU accuracy is degraded.",
+    "code": 1301,
+    "name": "MOTOR_ENCODER_ERROR",
+    "severity": "critical",
+    "parts": "motor",
+    "title": "A motor reported an encoder error.",
+    "why": [],
+    "reading": null,
+    "check": "Restart the robot. If the same motor reports it again, the motor needs service."
   },
   {
-    alertId: 19,
-    severityValue: 1,
-    description: "The CAN bus is reporting errors.",
+    "code": 2000,
+    "name": "CAN_BUS_OFF",
+    "severity": "warning",
+    "parts": "bus",
+    "title": "A CAN bus switched itself off after too many errors.",
+    "why": [],
+    "reading": null,
+    "check": "Check the CAN cables and connectors of the named bus."
   },
   {
-    alertId: 20,
-    severityValue: 1,
-    description: "The motion policy loop is running late.",
+    "code": 2001,
+    "name": "CAN_TX_FAILURE",
+    "severity": "warning",
+    "parts": "bus",
+    "title": "Sending on a CAN bus keeps failing.",
+    "why": [],
+    "reading": {
+      "unit": "sends",
+      "of": "failed sends in a row on the worst named bus"
+    },
+    "check": "Check the CAN cables and connectors of the named bus."
   },
   {
-    alertId: 21,
-    severityValue: 1,
-    description: "A CAN response timed out.",
+    "code": 2002,
+    "name": "CAN_ERRORS",
+    "severity": "warning",
+    "parts": "bus",
+    "title": "A CAN bus has many errors.",
+    "why": [],
+    "reading": {
+      "unit": "errors/s",
+      "of": "errors on the worst named bus"
+    },
+    "check": "Check the CAN cables and connectors of the named bus."
   },
   {
-    alertId: 22,
-    severityValue: 1,
-    description: "The CAN bus entered bus-off state.",
+    "code": 2003,
+    "name": "CAN_UTILIZATION_HIGH",
+    "severity": "warning",
+    "parts": "bus",
+    "title": "A CAN bus is nearly full.",
+    "why": [],
+    "reading": {
+      "unit": "frames/s",
+      "of": "frames sent on the busiest named bus"
+    },
+    "check": "If it stays, send the firmware log to Menlo."
   },
   {
-    alertId: 23,
-    severityValue: 1,
-    description: "A CAN transmission failed.",
+    "code": 3000,
+    "name": "IMU_FAILURE",
+    "severity": "critical",
+    "parts": "robot",
+    "title": "The IMU stopped giving data.",
+    "why": [],
+    "reading": {
+      "unit": "code",
+      "of": "the error code of the IMU driver"
+    },
+    "check": "Restart the robot. If it happens again, the IMU or its cable needs service."
   },
   {
-    alertId: 24,
-    severityValue: 1,
-    description: "A motor supply voltage is too low.",
+    "code": 3001,
+    "name": "IMU_STALE",
+    "severity": "info",
+    "parts": "robot",
+    "title": "The IMU data is old.",
+    "why": [],
+    "reading": {
+      "unit": "ms",
+      "of": "age of the newest IMU data"
+    },
+    "check": "If it stays, restart the robot."
   },
   {
-    alertId: 25,
-    severityValue: 1,
-    description: "A motor brake voltage is too high.",
+    "code": 3002,
+    "name": "IMU_RATE_DROP",
+    "severity": "info",
+    "parts": "robot",
+    "title": "The IMU sends data too slowly.",
+    "why": [],
+    "reading": {
+      "unit": "Hz",
+      "of": "IMU updates per second"
+    },
+    "check": "If it stays, restart the robot."
   },
   {
-    alertId: 26,
-    severityValue: 1,
-    description: "CAN bus utilization is high.",
+    "code": 3003,
+    "name": "IMU_CALIBRATION_LOW",
+    "severity": "info",
+    "parts": "robot",
+    "title": "The gravity the IMU measures is not 1 g.",
+    "why": [],
+    "reading": {
+      "unit": "g",
+      "of": "size of the measured gravity"
+    },
+    "check": "Keep the robot still for a moment. If it stays, the IMU needs calibrating."
   },
   {
-    alertId: 27,
-    severityValue: 1,
-    description: "Battery state of charge is low.",
+    "code": 4000,
+    "name": "BMS_COMM_LOSS",
+    "severity": "critical",
+    "parts": "robot",
+    "title": "The battery does not answer.",
+    "why": [
+      {
+        "value": 1,
+        "name": "STOPPED_ANSWERING",
+        "text": "It answered before and then stopped."
+      },
+      {
+        "value": 2,
+        "name": "NEVER_ANSWERED",
+        "text": "It has not answered since the firmware started."
+      }
+    ],
+    "reading": {
+      "unit": "s",
+      "of": "time since the firmware first asked, for a battery that never answered"
+    },
+    "check": "Check that the battery is switched on and its data cable is plugged in. Then restart the robot."
   },
   {
-    alertId: 28,
-    severityValue: 1,
-    description: "Motor gains exceeded the physical range and were clamped.",
+    "code": 4100,
+    "name": "BMS_PROTECTION",
+    "severity": "critical",
+    "parts": "battery_protection",
+    "title": "The battery switched on a protection.",
+    "why": [],
+    "reading": null,
+    "check": "Check the battery's charge and temperature. Restart the robot once the battery is back to normal."
   },
   {
-    alertId: 29,
-    severityValue: 1,
-    description: "Reserved warning alert slot 29.",
+    "code": 4101,
+    "name": "BMS_LOW_SOC",
+    "severity": "warning",
+    "parts": "robot",
+    "title": "The battery is low.",
+    "why": [],
+    "reading": {
+      "unit": "%",
+      "of": "battery charge"
+    },
+    "check": "Sit the robot down and charge the battery. If the battery runs out, the robot goes limp."
   },
   {
-    alertId: 30,
-    severityValue: 1,
-    description: "Reserved warning alert slot 30.",
+    "code": 4102,
+    "name": "BMS_CELL_TEMP_HIGH",
+    "severity": "info",
+    "parts": "robot",
+    "title": "A battery cell is hot.",
+    "why": [],
+    "reading": {
+      "unit": "°C",
+      "of": "temperature of the hottest cell"
+    },
+    "check": "Give the robot a rest and let the battery cool down."
   },
   {
-    alertId: 31,
-    severityValue: 1,
-    description: "Reserved warning alert slot 31.",
+    "code": 5000,
+    "name": "FALL_DETECTED",
+    "severity": "critical",
+    "parts": "robot",
+    "title": "The robot fell over.",
+    "why": [],
+    "reading": {
+      "unit": "g",
+      "of": "gravity along the body's up axis (-1 when the robot is upright)"
+    },
+    "check": "Put the robot back on its stand and check it for damage. Then restart it."
   },
   {
-    alertId: 32,
-    severityValue: 2,
-    description: "The control mode changed.",
+    "code": 5001,
+    "name": "TUMBLE_DETECTED",
+    "severity": "critical",
+    "parts": "robot",
+    "title": "The robot is tumbling.",
+    "why": [],
+    "reading": {
+      "unit": "rad/s",
+      "of": "how fast the body is turning"
+    },
+    "check": "Put the robot back on its stand and check it for damage. Then restart it."
   },
   {
-    alertId: 33,
-    severityValue: 2,
-    description: "Reserved info alert slot 33.",
+    "code": 5100,
+    "name": "JOINT_OUT_OF_RANGE",
+    "severity": "critical",
+    "parts": "joint",
+    "title": "A joint moved outside its allowed range.",
+    "why": [
+      {
+        "value": 1,
+        "name": "BELOW_LOWER_LIMIT",
+        "text": "It is below its lower limit."
+      },
+      {
+        "value": 2,
+        "name": "ABOVE_UPPER_LIMIT",
+        "text": "It is above its upper limit."
+      }
+    ],
+    "reading": {
+      "unit": "rad",
+      "of": "position of the first named joint"
+    },
+    "check": "Move the joint back inside its range by hand, then restart the robot. If the joint was inside its range, its zero position needs calibrating."
   },
   {
-    alertId: 34,
-    severityValue: 2,
-    description: "IMU data is stale.",
+    "code": 6000,
+    "name": "POLICY_SPAZ",
+    "severity": "critical",
+    "parts": "robot",
+    "title": "The walking policy asked for wild joint movements.",
+    "why": [],
+    "reading": {
+      "unit": "joints",
+      "of": "joints asked to jump in one step"
+    },
+    "check": "Restart the robot. If it happens again, send the firmware log to Menlo."
   },
   {
-    alertId: 35,
-    severityValue: 2,
-    description: "IMU calibration quality is low.",
+    "code": 6001,
+    "name": "INFERENCE_FAILURE",
+    "severity": "critical",
+    "parts": "robot",
+    "title": "The walking policy stopped giving valid results.",
+    "why": [],
+    "reading": {
+      "unit": "runs",
+      "of": "failed policy runs in a row"
+    },
+    "check": "Restart the robot. If it happens again, send the firmware log to Menlo."
   },
   {
-    alertId: 36,
-    severityValue: 2,
-    description: "Motion policy inference exceeded its timeout.",
+    "code": 6100,
+    "name": "POLICY_LATE",
+    "severity": "warning",
+    "parts": "robot",
+    "title": "The control loop is running late.",
+    "why": [],
+    "reading": {
+      "unit": "ms",
+      "of": "the newest control cycle"
+    },
+    "check": "If it stays, restart the robot and send the firmware log to Menlo."
   },
   {
-    alertId: 37,
-    severityValue: 2,
-    description: "The motion policy missed a deadline.",
+    "code": 6101,
+    "name": "POLICY_DEADLINE_MISS",
+    "severity": "info",
+    "parts": "robot",
+    "title": "The control loop missed its deadline.",
+    "why": [],
+    "reading": {
+      "unit": "ms",
+      "of": "the newest control cycle"
+    },
+    "check": "If it stays, send the firmware log to Menlo."
   },
   {
-    alertId: 38,
-    severityValue: 2,
-    description: "A motor was missing during discovery.",
+    "code": 6102,
+    "name": "POLICY_INFERENCE_TIMEOUT",
+    "severity": "info",
+    "parts": "robot",
+    "title": "A run of the walking policy took too long.",
+    "why": [],
+    "reading": {
+      "unit": "ms",
+      "of": "the newest policy run"
+    },
+    "check": "If it stays, send the firmware log to Menlo."
   },
   {
-    alertId: 39,
-    severityValue: 2,
-    description: "Motion policy inference timing is unstable.",
+    "code": 6103,
+    "name": "INFERENCE_JITTER",
+    "severity": "info",
+    "parts": "robot",
+    "title": "A run of the walking policy took much longer than usual.",
+    "why": [],
+    "reading": {
+      "unit": "ms",
+      "of": "the newest policy run"
+    },
+    "check": "If it stays, send the firmware log to Menlo."
   },
   {
-    alertId: 40,
-    severityValue: 2,
-    description: "The IMU update rate dropped below the expected rate.",
+    "code": 6200,
+    "name": "INVALID_GAINS",
+    "severity": "warning",
+    "parts": "motor",
+    "title": "A command asked for motor gains above the allowed range. The firmware limited them.",
+    "why": [
+      {
+        "value": 1,
+        "name": "STIFFNESS",
+        "text": "The stiffness (kp) was too high."
+      },
+      {
+        "value": 2,
+        "name": "DAMPING",
+        "text": "The damping (kd) was too high."
+      }
+    ],
+    "reading": {
+      "unit": "gain",
+      "of": "the gain that was asked for"
+    },
+    "check": "Lower the gains in the program that commands the robot."
   },
   {
-    alertId: 41,
-    severityValue: 2,
-    description: "A battery cell temperature is high.",
-  },
-  {
-    alertId: 42,
-    severityValue: 2,
-    description: "Reserved info alert slot 42.",
-  },
-  {
-    alertId: 43,
-    severityValue: 2,
-    description: "Reserved info alert slot 43.",
-  },
-  {
-    alertId: 44,
-    severityValue: 2,
-    description: "Reserved info alert slot 44.",
-  },
-  {
-    alertId: 45,
-    severityValue: 2,
-    description: "Reserved info alert slot 45.",
-  },
-  {
-    alertId: 46,
-    severityValue: 2,
-    description: "Reserved info alert slot 46.",
-  },
-  {
-    alertId: 47,
-    severityValue: 2,
-    description: "Reserved info alert slot 47.",
-  },
-] as const;
+    "code": 7000,
+    "name": "WATCHDOG_TIMEOUT",
+    "severity": "critical",
+    "parts": "thread",
+    "title": "A firmware thread stopped running.",
+    "why": [],
+    "reading": {
+      "unit": "checks",
+      "of": "checks in a row that the slowest named thread missed"
+    },
+    "check": "Restart the robot. If it happens again, send the firmware log to Menlo."
+  }
+];

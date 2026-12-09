@@ -1,19 +1,27 @@
 import {
+  type AlertDefinition,
   AlertId,
   type AlertIdValue,
-  type ErrorReport,
   getAlertDefinition,
-  getErrorReport,
+  partLabels,
+  whyText,
 } from "../gen/ts/dist/index.js";
 
 
 const alertId: AlertIdValue = AlertId.BMS_LOW_SOC;
-const description: string = getAlertDefinition(alertId);
-const report: ErrorReport = getErrorReport(0);
 
-// The public lookup accepts generated catalog IDs, not arbitrary numbers.
-// @ts-expect-error Raw wire values must be narrowed or explicitly cast at their boundary.
-getAlertDefinition(48);
+// A code from the wire may be one this catalog does not know: the lookup says so in its type.
+const definition: AlertDefinition | undefined = getAlertDefinition(alertId);
+// @ts-expect-error An unknown code has no definition, so the result must be checked first.
+const unchecked: AlertDefinition = getAlertDefinition(1003);
 
-void description;
-void report;
+if (definition !== undefined) {
+  const title: string = definition.title;
+  const labels: string[] = partLabels(definition, 0b11, ["L_Hip_Pitch", "L_Hip_Roll"]);
+  const reason: string | undefined = whyText(definition, 1);
+  void title;
+  void labels;
+  void reason;
+}
+
+void unchecked;

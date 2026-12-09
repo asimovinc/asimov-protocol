@@ -23,16 +23,18 @@
 // Re-export v1 as the default
 export * as v1 from './v1/index.js';
 
-// Complete active-alert vocabulary plus the critical-only errorFlags decoder.
+// The alert catalog: what an alert code means and how to show it.
 export {
   ALERT_COUNT,
   AlertId,
   AlertSeverity,
   getAlertDefinition,
+  partBits,
+  partLabels,
+  whyText,
 } from './alerts.js';
 export type {
+  AlertDefinition,
   AlertIdValue,
   AlertSeverityValue,
 } from './alerts.js';
-export { getErrorReport } from './error_flags.js';
-export type { ErrorReport, SafetyFault } from './error_flags.js';

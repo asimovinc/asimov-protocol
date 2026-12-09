@@ -51,9 +51,8 @@ cp -R pkg/c/. gen/c/
 cp -R pkg/python/. gen/python/
 cp -R pkg/ts/. gen/ts/
 
-# One hand-maintained alert catalog produces matching Python, TypeScript, and C
-# contracts. Clients can name active_alerts and decode error_flags without
-# copying Firmware's wire identifiers.
+# One hand-maintained alert catalog produces matching Python, TypeScript and C:
+# every reader names an alert code, and shows what it means, from the same list.
 node pkg/alerts/generate.mjs
 
 # protoc-gen-es (version pinned by pkg/ts's package.json + lockfile).

@@ -53,12 +53,7 @@ typedef struct _asimov_io_RobotState {
     float projected_gravity[3]; /* Projected gravity (x,y,z) */
     pb_size_t base_quat_count;
     float base_quat[4]; /* Orientation quaternion (w,x,y,z) */
-    /* Status */
-    uint32_t error_flags;
     uint32_t last_cmd_sequence; /* Echoes last received command sequence */
-    /* Diagnostics (optional, sent periodically) */
-    pb_size_t active_alerts_count;
-    asimov_io_Alert active_alerts[48]; /* Currently active alerts */
     bool has_policy_timing;
     asimov_io_ThreadMetrics policy_timing;
     bool has_onnx_metrics;
@@ -82,6 +77,18 @@ typedef struct _asimov_io_RobotState {
  all packets/modes/clients, changes on process restart. Zero means absent
  (legacy firmware). Not a timestamp, sequence number, or protocol version. */
     uint64_t firmware_epoch_id;
+    /* Alerts and the stop (protocol version 2).
+
+ Every alert that is present now, in every diagnostics frame. Another frame
+ carries no alerts, which does not mean that they cleared. */
+    pb_size_t alerts_count;
+    asimov_io_AlertCondition alerts[64];
+    /* Why the robot is stopped: in every diagnostics frame while `stopped` is true. */
+    bool has_stop;
+    asimov_io_StopRecord stop;
+    /* True while the robot is stopped: it holds FAULT_DAMP until the firmware
+ restarts. In every frame. */
+    bool stopped;
 } asimov_io_RobotState;
 
 
@@ -90,10 +97,10 @@ extern "C" {
 #endif
 
 /* Initializer values for message structs */
-#define asimov_io_RobotState_init_default        {0, 0, _asimov_io_ControlMode_MIN, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0}, 0, {0, 0, 0}, 0, {0, 0, 0, 0}, 0, 0, 0, {asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default, asimov_io_Alert_init_default}, false, asimov_io_ThreadMetrics_init_default, false, asimov_io_OnnxMetrics_init_default, 0, {asimov_io_CanMetrics_init_default, asimov_io_CanMetrics_init_default, asimov_io_CanMetrics_init_default, asimov_io_CanMetrics_init_default, asimov_io_CanMetrics_init_default}, 0, 0, false, asimov_io_EolMotorStatus_init_default, 0, false, asimov_io_BatteryState_init_default, 0}
+#define asimov_io_RobotState_init_default        {0, 0, _asimov_io_ControlMode_MIN, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0}, 0, {0, 0, 0}, 0, {0, 0, 0, 0}, 0, false, asimov_io_ThreadMetrics_init_default, false, asimov_io_OnnxMetrics_init_default, 0, {asimov_io_CanMetrics_init_default, asimov_io_CanMetrics_init_default, asimov_io_CanMetrics_init_default, asimov_io_CanMetrics_init_default, asimov_io_CanMetrics_init_default}, 0, 0, false, asimov_io_EolMotorStatus_init_default, 0, false, asimov_io_BatteryState_init_default, 0, 0, {asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default}, false, asimov_io_StopRecord_init_default, 0}
 #define asimov_io_BatteryState_init_default      {0, 0, 0, 0, 0}
 #define asimov_io_EolMotorStatus_init_default    {0, 0, 0, 0, 0, 0, ""}
-#define asimov_io_RobotState_init_zero           {0, 0, _asimov_io_ControlMode_MIN, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0}, 0, {0, 0, 0}, 0, {0, 0, 0, 0}, 0, 0, 0, {asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero, asimov_io_Alert_init_zero}, false, asimov_io_ThreadMetrics_init_zero, false, asimov_io_OnnxMetrics_init_zero, 0, {asimov_io_CanMetrics_init_zero, asimov_io_CanMetrics_init_zero, asimov_io_CanMetrics_init_zero, asimov_io_CanMetrics_init_zero, asimov_io_CanMetrics_init_zero}, 0, 0, false, asimov_io_EolMotorStatus_init_zero, 0, false, asimov_io_BatteryState_init_zero, 0}
+#define asimov_io_RobotState_init_zero           {0, 0, _asimov_io_ControlMode_MIN, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0}, 0, {0, 0, 0}, 0, {0, 0, 0, 0}, 0, false, asimov_io_ThreadMetrics_init_zero, false, asimov_io_OnnxMetrics_init_zero, 0, {asimov_io_CanMetrics_init_zero, asimov_io_CanMetrics_init_zero, asimov_io_CanMetrics_init_zero, asimov_io_CanMetrics_init_zero, asimov_io_CanMetrics_init_zero}, 0, 0, false, asimov_io_EolMotorStatus_init_zero, 0, false, asimov_io_BatteryState_init_zero, 0, 0, {asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero}, false, asimov_io_StopRecord_init_zero, 0}
 #define asimov_io_BatteryState_init_zero         {0, 0, 0, 0, 0}
 #define asimov_io_EolMotorStatus_init_zero       {0, 0, 0, 0, 0, 0, ""}
 
@@ -120,9 +127,7 @@ extern "C" {
 #define asimov_io_RobotState_base_ang_vel_tag    10
 #define asimov_io_RobotState_projected_gravity_tag 11
 #define asimov_io_RobotState_base_quat_tag       12
-#define asimov_io_RobotState_error_flags_tag     13
 #define asimov_io_RobotState_last_cmd_sequence_tag 14
-#define asimov_io_RobotState_active_alerts_tag   20
 #define asimov_io_RobotState_policy_timing_tag   21
 #define asimov_io_RobotState_onnx_metrics_tag    22
 #define asimov_io_RobotState_can_health_tag      23
@@ -132,6 +137,9 @@ extern "C" {
 #define asimov_io_RobotState_eol_complete_tag    27
 #define asimov_io_RobotState_battery_tag         28
 #define asimov_io_RobotState_firmware_epoch_id_tag 30
+#define asimov_io_RobotState_alerts_tag          31
+#define asimov_io_RobotState_stop_tag            32
+#define asimov_io_RobotState_stopped_tag         33
 
 /* Struct field encoding specification for nanopb */
 #define asimov_io_RobotState_FIELDLIST(X, a) \
@@ -145,9 +153,7 @@ X(a, STATIC,   REPEATED, FLOAT,    joint_temp,        9) \
 X(a, STATIC,   REPEATED, FLOAT,    base_ang_vel,     10) \
 X(a, STATIC,   REPEATED, FLOAT,    projected_gravity,  11) \
 X(a, STATIC,   REPEATED, FLOAT,    base_quat,        12) \
-X(a, STATIC,   SINGULAR, UINT32,   error_flags,      13) \
 X(a, STATIC,   SINGULAR, UINT32,   last_cmd_sequence,  14) \
-X(a, STATIC,   REPEATED, MESSAGE,  active_alerts,    20) \
 X(a, STATIC,   OPTIONAL, MESSAGE,  policy_timing,    21) \
 X(a, STATIC,   OPTIONAL, MESSAGE,  onnx_metrics,     22) \
 X(a, STATIC,   REPEATED, MESSAGE,  can_health,       23) \
@@ -156,15 +162,19 @@ X(a, STATIC,   SINGULAR, BOOL,     eol_mode,         25) \
 X(a, STATIC,   OPTIONAL, MESSAGE,  eol_status,       26) \
 X(a, STATIC,   SINGULAR, BOOL,     eol_complete,     27) \
 X(a, STATIC,   OPTIONAL, MESSAGE,  battery,          28) \
-X(a, STATIC,   SINGULAR, UINT64,   firmware_epoch_id,  30)
+X(a, STATIC,   SINGULAR, UINT64,   firmware_epoch_id,  30) \
+X(a, STATIC,   REPEATED, MESSAGE,  alerts,           31) \
+X(a, STATIC,   OPTIONAL, MESSAGE,  stop,             32) \
+X(a, STATIC,   SINGULAR, BOOL,     stopped,          33)
 #define asimov_io_RobotState_CALLBACK NULL
 #define asimov_io_RobotState_DEFAULT NULL
-#define asimov_io_RobotState_active_alerts_MSGTYPE asimov_io_Alert
 #define asimov_io_RobotState_policy_timing_MSGTYPE asimov_io_ThreadMetrics
 #define asimov_io_RobotState_onnx_metrics_MSGTYPE asimov_io_OnnxMetrics
 #define asimov_io_RobotState_can_health_MSGTYPE asimov_io_CanMetrics
 #define asimov_io_RobotState_eol_status_MSGTYPE asimov_io_EolMotorStatus
 #define asimov_io_RobotState_battery_MSGTYPE asimov_io_BatteryState
+#define asimov_io_RobotState_alerts_MSGTYPE asimov_io_AlertCondition
+#define asimov_io_RobotState_stop_MSGTYPE asimov_io_StopRecord
 
 #define asimov_io_BatteryState_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, FLOAT,    voltage_v,         1) \
@@ -199,7 +209,7 @@ extern const pb_msgdesc_t asimov_io_EolMotorStatus_msg;
 #define ASIMOV_IO_ASIMOV_STATE_PB_H_MAX_SIZE     asimov_io_RobotState_size
 #define asimov_io_BatteryState_size              26
 #define asimov_io_EolMotorStatus_size            65
-#define asimov_io_RobotState_size                3110
+#define asimov_io_RobotState_size                7348
 
 #ifdef __cplusplus
 } /* extern "C" */

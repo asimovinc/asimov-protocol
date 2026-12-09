@@ -1,8 +1,48 @@
+from . import nanopb_pb2 as _nanopb_pb2
+from google.protobuf.internal import containers as _containers
+from google.protobuf.internal import enum_type_wrapper as _enum_type_wrapper
 from google.protobuf import descriptor as _descriptor
 from google.protobuf import message as _message
-from typing import ClassVar as _ClassVar, Optional as _Optional
+from typing import ClassVar as _ClassVar, Iterable as _Iterable, Mapping as _Mapping, Optional as _Optional, Union as _Union
 
 DESCRIPTOR: _descriptor.FileDescriptor
+
+class AlertReaction(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    ALERT_REACTION_TELL: _ClassVar[AlertReaction]
+    ALERT_REACTION_STOP: _ClassVar[AlertReaction]
+ALERT_REACTION_TELL: AlertReaction
+ALERT_REACTION_STOP: AlertReaction
+
+class AlertCondition(_message.Message):
+    __slots__ = ("code", "parts", "why", "reading", "limit", "reaction", "raised_us", "times")
+    CODE_FIELD_NUMBER: _ClassVar[int]
+    PARTS_FIELD_NUMBER: _ClassVar[int]
+    WHY_FIELD_NUMBER: _ClassVar[int]
+    READING_FIELD_NUMBER: _ClassVar[int]
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    REACTION_FIELD_NUMBER: _ClassVar[int]
+    RAISED_US_FIELD_NUMBER: _ClassVar[int]
+    TIMES_FIELD_NUMBER: _ClassVar[int]
+    code: int
+    parts: int
+    why: int
+    reading: float
+    limit: float
+    reaction: AlertReaction
+    raised_us: int
+    times: int
+    def __init__(self, code: _Optional[int] = ..., parts: _Optional[int] = ..., why: _Optional[int] = ..., reading: _Optional[float] = ..., limit: _Optional[float] = ..., reaction: _Optional[_Union[AlertReaction, str]] = ..., raised_us: _Optional[int] = ..., times: _Optional[int] = ...) -> None: ...
+
+class StopRecord(_message.Message):
+    __slots__ = ("at_us", "commanded", "causes")
+    AT_US_FIELD_NUMBER: _ClassVar[int]
+    COMMANDED_FIELD_NUMBER: _ClassVar[int]
+    CAUSES_FIELD_NUMBER: _ClassVar[int]
+    at_us: int
+    commanded: bool
+    causes: _containers.RepeatedCompositeFieldContainer[AlertCondition]
+    def __init__(self, at_us: _Optional[int] = ..., commanded: bool = ..., causes: _Optional[_Iterable[_Union[AlertCondition, _Mapping]]] = ...) -> None: ...
 
 class Alert(_message.Message):
     __slots__ = ("id", "severity", "value", "threshold", "first_set_us", "source_id")

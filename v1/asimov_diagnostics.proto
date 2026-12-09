@@ -2,11 +2,49 @@ syntax = "proto3";
 
 package asimov.io;
 
+import "nanopb.proto";
+
 // ============================================
 // TELEMETRY SUB-MESSAGES
 // ============================================
 
+// What the robot does when an alert is raised. The firmware decides it and says it
+// here, so a reader never works it out from the alert's code or severity.
+enum AlertReaction {
+    ALERT_REACTION_TELL = 0;    // The user is told; the robot carries on
+    ALERT_REACTION_STOP = 1;    // The robot stops (FAULT_DAMP) until the firmware restarts
+}
+
+// One alert: something that is wrong now (RobotState.alerts) or that stopped the
+// robot (StopRecord.causes). `code` is the alert's number in the alert catalog
+// (pkg/alerts/catalog.json). The catalog says, for that alert, which kind of part
+// the bits of `parts` name, what each value of `why` means and the unit of `reading`.
+message AlertCondition {
+    uint32 code = 1;                // The alert's number in the catalog
+    uint32 parts = 2;               // The affected parts, one bit each; 0 for an alert about the whole robot
+    uint32 why = 3;                 // The reason, from the alert's own list in the catalog; 0 when it has only one
+    optional float reading = 4;     // The measured value, in the catalog's unit
+    optional float limit = 5;       // What the reading was compared with
+    AlertReaction reaction = 6;     // What the robot did when the alert was raised
+    uint64 raised_us = 7;           // When this occurrence began [firmware clock, us]
+    uint32 times = 9;               // Occurrences since the firmware started
+
+    reserved 8;                     // Kept for "when it ended", should a list of past alerts be sent one day
+}
+
+// Why the robot is stopped. A stop lasts until the firmware restarts.
+message StopRecord {
+    uint64 at_us = 1;       // When the stop began [firmware clock, us]
+    bool commanded = 2;     // An operator FAULT_DAMP command was received
+    // Every alert that stopped the robot, each as it was when it was first raised. A
+    // cause stays here after its alert clears. Empty for a stop by command alone.
+    repeated AlertCondition causes = 3 [(nanopb).max_count = 64];
+}
+
+// Deprecated with protocol version 2: the firmware no longer sends it. AlertCondition replaces it.
 message Alert {
+    option deprecated = true;
+
     uint32 id = 1;              // AlertId_E value
     uint32 severity = 2;        // 0=critical, 1=warning, 2=info
     uint32 value = 3;           // Measured value that triggered alert

@@ -6,6 +6,12 @@
 #error Regenerate this file with the current version of nanopb generator.
 #endif
 
+PB_BIND(asimov_io_AlertCondition, asimov_io_AlertCondition, AUTO)
+
+
+PB_BIND(asimov_io_StopRecord, asimov_io_StopRecord, 2)
+
+
 PB_BIND(asimov_io_Alert, asimov_io_Alert, AUTO)
 
 
@@ -16,6 +22,8 @@ PB_BIND(asimov_io_OnnxMetrics, asimov_io_OnnxMetrics, AUTO)
 
 
 PB_BIND(asimov_io_CanMetrics, asimov_io_CanMetrics, AUTO)
+
+
 
 
 

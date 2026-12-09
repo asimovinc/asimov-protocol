@@ -1,32 +1,35 @@
 #include "asimov_protocol/alert_catalog.h"
 
+#include <stddef.h>
+
 #include "alert_catalog_data.generated.h"
 
-const char* get_alert_definition(uint32_t alert_id)
+const AlertCatalogEntry_S* get_alert_definition(uint32_t code)
 {
-    if (alert_id >= ALERT_COUNT) {
-        return "Unrecognized firmware alert ID.";
+    for (uint32_t row = 0; row < ALERT_COUNT; ++row) {
+        if (ALERT_CATALOG_DATA[row].code == code) {
+            return &ALERT_CATALOG_DATA[row];
+        }
     }
-    return ALERT_CATALOG_DATA[alert_id].description;
+    return NULL;
 }
 
-void get_error_report(uint32_t value, ErrorReport_S* report)
+const AlertCatalogEntry_S* get_alert_definition_by_id(AlertId_E alert)
 {
-    report->value = value;
-    report->latched = (value & FAULT_DAMP_LATCHED_FLAG) != 0U;
-    report->faults_count = 0U;
-    for (uint8_t bit = 0; bit < ERROR_FLAGS_WORD_BITS; ++bit) {
-        const ErrorFlagCatalogEntry_S* definition = &ERROR_FLAG_CATALOG_DATA[bit];
-        if (definition->flag == FAULT_DAMP_LATCHED_FLAG ||
-            (value & definition->flag) == 0U) {
-            continue;
-        }
+    /* As an unsigned number, so that a negative value is rejected too. */
+    const uint32_t row = (uint32_t)alert;
+    return row < ALERT_COUNT ? &ALERT_CATALOG_DATA[row] : NULL;
+}
 
-        SafetyFault_S* fault = &report->faults[report->faults_count++];
-        fault->bit = definition->bit;
-        fault->flag = definition->flag;
-        fault->has_alert_id = definition->has_alert_id;
-        fault->alert_id = definition->alert_id;
-        fault->description = definition->description;
+const AlertReasonEntry_S* get_alert_reason(const AlertCatalogEntry_S* definition, uint32_t why)
+{
+    if (definition == NULL) {
+        return NULL;
     }
+    for (uint8_t index = 0; index < definition->reasons_count; ++index) {
+        if (definition->reasons[index].value == why) {
+            return &definition->reasons[index];
+        }
+    }
+    return NULL;
 }

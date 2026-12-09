@@ -25,33 +25,39 @@ const command = new asimovIo.RobotCommand();
 command.mode = asimovIoCommon.ControlMode.MOVE;
 ```
 
+An alert on the wire (`RobotState.alerts`, `RobotState.stop.causes`) carries
+numbers only. The catalog gives them their meaning:
+
 ```ts
 import {
   AlertId,
-  type AlertIdValue,
   getAlertDefinition,
+  partLabels,
+  whyText,
 } from "@menlo/asimov-protocol";
 
-console.assert(AlertId.BMS_LOW_SOC === 27);
+console.assert(AlertId.BMS_LOW_SOC === 4101);
 
-const alert = robotState.activeAlerts[0];
-console.log(alert.severity, getAlertDefinition(alert.id as AlertIdValue));
+for (const alert of robotState.alerts) {
+  const definition = getAlertDefinition(alert.code);
+  if (definition === undefined) {
+    console.log(`Unknown alert ${alert.code}`);   // from a newer firmware: show it, do not drop it
+    continue;
+  }
+  console.log(
+    definition.title,                               // "A motor overheated."
+    partLabels(definition, alert.parts, jointNames),  // ["L_Knee"]
+    whyText(definition, alert.why),                 // "Its temperature is over the limit."
+    alert.reading, definition.reading?.unit,        // 81.5 "°C"
+    definition.check,                               // what the user can do
+  );
+}
 ```
 
-The sticky safety word is a separate, critical-only contract:
-
-```ts
-import { getErrorReport } from "@menlo/asimov-protocol";
-
-const report = getErrorReport(robotState.errorFlags);
-report.faults.forEach(({ alertId, description }) => {
-  console.log(alertId, description);
-});
-```
-
-`SafetyFault.alertId` is `null` only when an unexpected or future
-`errorFlags` bit has no critical alert mapping. Warning and info alerts are
-reported through `activeAlerts`, not through the sticky safety word.
+`RobotState.stopped` says whether the robot is stopped, and `RobotState.stop`
+says why: its `causes` are alerts as they were when they stopped the robot, and
+`commanded` is true for an operator's stop command. Which alerts stop the robot
+is the firmware's decision: read `alert.reaction`, never the severity.
 
 Peer dependency: `@bufbuild/protobuf` (same major as the pinned
 `@bufbuild/protoc-gen-es` in devDependencies — bump together).

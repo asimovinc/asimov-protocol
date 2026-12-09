@@ -1,8 +1,6 @@
 #ifndef ASIMOV_PROTOCOL_ALERT_CATALOG_H
 #define ASIMOV_PROTOCOL_ALERT_CATALOG_H
 
-#include <stdbool.h>
-#include <stddef.h>
 #include <stdint.h>
 
 #include "asimov_protocol/alert_catalog.generated.h"
@@ -11,34 +9,44 @@
 extern "C" {
 #endif
 
+/** One reason an alert can give in its `why` field. */
 typedef struct {
-    uint8_t bit;
-    uint32_t flag;
-    bool has_alert_id;
-    AlertId_E alert_id; /* Valid only when has_alert_id is true. */
-    const char* description;
-} SafetyFault_S;
+    uint8_t value;      /**< The number in AlertCondition.why. */
+    const char* name;   /**< Its name in the catalog, such as "TOO_MANY". */
+    const char* text;   /**< The sentence a person reads. */
+} AlertReasonEntry_S;
 
+/** What the catalog says about one alert. */
 typedef struct {
-    uint32_t value;
-    bool latched;
-    SafetyFault_S faults[ERROR_FLAGS_WORD_BITS - 1];
-    size_t faults_count;
-} ErrorReport_S;
+    uint32_t code;                      /**< The number in AlertCondition.code, such as 1100. */
+    const char* name;                   /**< Such as "MOTOR_OVERTEMP". */
+    AlertSeverity_E severity;
+    AlertPartKind_E parts;              /**< What the bits of AlertCondition.parts name. */
+    const char* title;                  /**< One sentence: what is wrong. */
+    const char* reading_unit;           /**< NULL: the alert carries no reading. */
+    const AlertReasonEntry_S* reasons;  /**< NULL: the alert has only one reason. */
+    uint8_t reasons_count;
+} AlertCatalogEntry_S;
 
-/*
- * Alert.id is uint32 on the protobuf wire. Keep this boundary raw instead of
- * accepting AlertId_E: C enum width is implementation-defined, and builds
- * using -fshort-enums can truncate an unknown future ID before the resolver
- * has a chance to reject it. AlertId_E remains the named catalog vocabulary.
+/**
+ * The catalog's entry for an alert code, or NULL for a code the catalog does not have.
+ * For a reader of the wire: pass AlertCondition.code. A newer firmware can send a code
+ * this catalog does not know yet.
  */
-const char* get_alert_definition(uint32_t alert_id);
+const AlertCatalogEntry_S* get_alert_definition(uint32_t code);
 
-/*
- * Caller-owned output avoids returning the roughly 500-630 byte report by
- * value on 32-bit targets.
+/**
+ * The catalog's entry for one of the alerts of AlertId_E, or NULL for a value that is
+ * not one of them. For the code that raises alerts and holds them by their constant:
+ * get_alert_definition_by_id(ALERT_MOTOR_OVERTEMP)->code is the number to send.
  */
-void get_error_report(uint32_t value, ErrorReport_S* report);
+const AlertCatalogEntry_S* get_alert_definition_by_id(AlertId_E alert);
+
+/**
+ * The entry for one value of an alert's `why`, or NULL when the alert does not list
+ * that value (0 for an alert with only one reason, or a value from a newer catalog).
+ */
+const AlertReasonEntry_S* get_alert_reason(const AlertCatalogEntry_S* definition, uint32_t why);
 
 #ifdef __cplusplus
 }

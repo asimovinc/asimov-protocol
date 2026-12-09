@@ -77,8 +77,8 @@ In order (each step exists for a reason; don't reorder casually):
    (no stale generated files can survive).
 3. **Copy `pkg/{c,python,ts}` → `gen/`** verbatim — package scaffolding,
    language-native resolver logic, READMEs, and curated public-API files.
-4. **Generate the alert catalog** — validates every critical/warning/info wire
-   slot and emits matching C/Python/TS IDs plus row-shaped catalog data.
+4. **Generate the alert catalog** — checks `pkg/alerts/catalog.json` and emits
+   matching C/Python/TS alert codes plus row-shaped catalog data.
 5. **`pnpm install --frozen-lockfile --ignore-scripts`** in `gen/ts` — installs
    the exact pinned `protoc-gen-es` from the lockfile (scripts skipped: the
    package's `prepare`/tsc runs at consume time, not now).

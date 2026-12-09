@@ -9,7 +9,43 @@
 #error Regenerate this file with the current version of nanopb generator.
 #endif
 
+/* Enum definitions */
+/* What the robot does when an alert is raised. The firmware decides it and says it
+ here, so a reader never works it out from the alert's code or severity. */
+typedef enum _asimov_io_AlertReaction {
+    asimov_io_AlertReaction_ALERT_REACTION_TELL = 0, /* The user is told; the robot carries on */
+    asimov_io_AlertReaction_ALERT_REACTION_STOP = 1 /* The robot stops (FAULT_DAMP) until the firmware restarts */
+} asimov_io_AlertReaction;
+
 /* Struct definitions */
+/* One alert: something that is wrong now (RobotState.alerts) or that stopped the
+ robot (StopRecord.causes). `code` is the alert's number in the alert catalog
+ (pkg/alerts/catalog.json). The catalog says, for that alert, which kind of part
+ the bits of `parts` name, what each value of `why` means and the unit of `reading`. */
+typedef struct _asimov_io_AlertCondition {
+    uint32_t code; /* The alert's number in the catalog */
+    uint32_t parts; /* The affected parts, one bit each; 0 for an alert about the whole robot */
+    uint32_t why; /* The reason, from the alert's own list in the catalog; 0 when it has only one */
+    bool has_reading;
+    float reading; /* The measured value, in the catalog's unit */
+    bool has_limit;
+    float limit; /* What the reading was compared with */
+    asimov_io_AlertReaction reaction; /* What the robot did when the alert was raised */
+    uint64_t raised_us; /* When this occurrence began [firmware clock, us] */
+    uint32_t times; /* Occurrences since the firmware started */
+} asimov_io_AlertCondition;
+
+/* Why the robot is stopped. A stop lasts until the firmware restarts. */
+typedef struct _asimov_io_StopRecord {
+    uint64_t at_us; /* When the stop began [firmware clock, us] */
+    bool commanded; /* An operator FAULT_DAMP command was received */
+    /* Every alert that stopped the robot, each as it was when it was first raised. A
+ cause stays here after its alert clears. Empty for a stop by command alone. */
+    pb_size_t causes_count;
+    asimov_io_AlertCondition causes[64];
+} asimov_io_StopRecord;
+
+/* Deprecated with protocol version 2: the firmware no longer sends it. AlertCondition replaces it. */
 typedef struct _asimov_io_Alert {
     uint32_t id; /* AlertId_E value */
     uint32_t severity; /* 0=critical, 1=warning, 2=info */
@@ -43,17 +79,45 @@ typedef struct _asimov_io_CanMetrics {
 extern "C" {
 #endif
 
+/* Helper constants for enums */
+#define _asimov_io_AlertReaction_MIN asimov_io_AlertReaction_ALERT_REACTION_TELL
+#define _asimov_io_AlertReaction_MAX asimov_io_AlertReaction_ALERT_REACTION_STOP
+#define _asimov_io_AlertReaction_ARRAYSIZE ((asimov_io_AlertReaction)(asimov_io_AlertReaction_ALERT_REACTION_STOP+1))
+
+#define asimov_io_AlertCondition_reaction_ENUMTYPE asimov_io_AlertReaction
+
+
+
+
+
+
+
 /* Initializer values for message structs */
+#define asimov_io_AlertCondition_init_default    {0, 0, 0, false, 0, false, 0, _asimov_io_AlertReaction_MIN, 0, 0}
+#define asimov_io_StopRecord_init_default        {0, 0, 0, {asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default, asimov_io_AlertCondition_init_default}}
 #define asimov_io_Alert_init_default             {0, 0, 0, 0, 0, 0}
 #define asimov_io_ThreadMetrics_init_default     {0, 0, 0}
 #define asimov_io_OnnxMetrics_init_default       {0, 0, 0}
 #define asimov_io_CanMetrics_init_default        {0, 0, 0, 0}
+#define asimov_io_AlertCondition_init_zero       {0, 0, 0, false, 0, false, 0, _asimov_io_AlertReaction_MIN, 0, 0}
+#define asimov_io_StopRecord_init_zero           {0, 0, 0, {asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero, asimov_io_AlertCondition_init_zero}}
 #define asimov_io_Alert_init_zero                {0, 0, 0, 0, 0, 0}
 #define asimov_io_ThreadMetrics_init_zero        {0, 0, 0}
 #define asimov_io_OnnxMetrics_init_zero          {0, 0, 0}
 #define asimov_io_CanMetrics_init_zero           {0, 0, 0, 0}
 
 /* Field tags (for use in manual encoding/decoding) */
+#define asimov_io_AlertCondition_code_tag        1
+#define asimov_io_AlertCondition_parts_tag       2
+#define asimov_io_AlertCondition_why_tag         3
+#define asimov_io_AlertCondition_reading_tag     4
+#define asimov_io_AlertCondition_limit_tag       5
+#define asimov_io_AlertCondition_reaction_tag    6
+#define asimov_io_AlertCondition_raised_us_tag   7
+#define asimov_io_AlertCondition_times_tag       9
+#define asimov_io_StopRecord_at_us_tag           1
+#define asimov_io_StopRecord_commanded_tag       2
+#define asimov_io_StopRecord_causes_tag          3
 #define asimov_io_Alert_id_tag                   1
 #define asimov_io_Alert_severity_tag             2
 #define asimov_io_Alert_value_tag                3
@@ -72,6 +136,26 @@ extern "C" {
 #define asimov_io_CanMetrics_bus_offs_tag        4
 
 /* Struct field encoding specification for nanopb */
+#define asimov_io_AlertCondition_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UINT32,   code,              1) \
+X(a, STATIC,   SINGULAR, UINT32,   parts,             2) \
+X(a, STATIC,   SINGULAR, UINT32,   why,               3) \
+X(a, STATIC,   OPTIONAL, FLOAT,    reading,           4) \
+X(a, STATIC,   OPTIONAL, FLOAT,    limit,             5) \
+X(a, STATIC,   SINGULAR, UENUM,    reaction,          6) \
+X(a, STATIC,   SINGULAR, UINT64,   raised_us,         7) \
+X(a, STATIC,   SINGULAR, UINT32,   times,             9)
+#define asimov_io_AlertCondition_CALLBACK NULL
+#define asimov_io_AlertCondition_DEFAULT NULL
+
+#define asimov_io_StopRecord_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UINT64,   at_us,             1) \
+X(a, STATIC,   SINGULAR, BOOL,     commanded,         2) \
+X(a, STATIC,   REPEATED, MESSAGE,  causes,            3)
+#define asimov_io_StopRecord_CALLBACK NULL
+#define asimov_io_StopRecord_DEFAULT NULL
+#define asimov_io_StopRecord_causes_MSGTYPE asimov_io_AlertCondition
+
 #define asimov_io_Alert_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, UINT32,   id,                1) \
 X(a, STATIC,   SINGULAR, UINT32,   severity,          2) \
@@ -104,22 +188,28 @@ X(a, STATIC,   SINGULAR, UINT64,   bus_offs,          4)
 #define asimov_io_CanMetrics_CALLBACK NULL
 #define asimov_io_CanMetrics_DEFAULT NULL
 
+extern const pb_msgdesc_t asimov_io_AlertCondition_msg;
+extern const pb_msgdesc_t asimov_io_StopRecord_msg;
 extern const pb_msgdesc_t asimov_io_Alert_msg;
 extern const pb_msgdesc_t asimov_io_ThreadMetrics_msg;
 extern const pb_msgdesc_t asimov_io_OnnxMetrics_msg;
 extern const pb_msgdesc_t asimov_io_CanMetrics_msg;
 
 /* Defines for backwards compatibility with code written before nanopb-0.4.0 */
+#define asimov_io_AlertCondition_fields &asimov_io_AlertCondition_msg
+#define asimov_io_StopRecord_fields &asimov_io_StopRecord_msg
 #define asimov_io_Alert_fields &asimov_io_Alert_msg
 #define asimov_io_ThreadMetrics_fields &asimov_io_ThreadMetrics_msg
 #define asimov_io_OnnxMetrics_fields &asimov_io_OnnxMetrics_msg
 #define asimov_io_CanMetrics_fields &asimov_io_CanMetrics_msg
 
 /* Maximum encoded size of messages (where known) */
-#define ASIMOV_IO_ASIMOV_DIAGNOSTICS_PB_H_MAX_SIZE asimov_io_CanMetrics_size
+#define ASIMOV_IO_ASIMOV_DIAGNOSTICS_PB_H_MAX_SIZE asimov_io_StopRecord_size
+#define asimov_io_AlertCondition_size            47
 #define asimov_io_Alert_size                     41
 #define asimov_io_CanMetrics_size                44
 #define asimov_io_OnnxMetrics_size               21
+#define asimov_io_StopRecord_size                3149
 #define asimov_io_ThreadMetrics_size             33
 
 #ifdef __cplusplus

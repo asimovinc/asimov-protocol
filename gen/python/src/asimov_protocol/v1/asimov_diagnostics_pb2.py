@@ -22,21 +22,32 @@ _runtime_version.ValidateProtobufRuntimeVersion(
 _sym_db = _symbol_database.Default()
 
 
+from . import nanopb_pb2 as nanopb__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x18\x61simov_diagnostics.proto\x12\tasimov.io\"\xa6\x01\n\x05\x41lert\x12\x0e\n\x02id\x18\x01 \x01(\rR\x02id\x12\x1a\n\x08severity\x18\x02 \x01(\rR\x08severity\x12\x14\n\x05value\x18\x03 \x01(\rR\x05value\x12\x1c\n\tthreshold\x18\x04 \x01(\rR\tthreshold\x12 \n\x0c\x66irst_set_us\x18\x05 \x01(\x04R\nfirstSetUs\x12\x1b\n\tsource_id\x18\x06 \x01(\rR\x08sourceId\"p\n\rThreadMetrics\x12 \n\x0cmax_cycle_us\x18\x01 \x01(\x04R\nmaxCycleUs\x12 \n\x0c\x61vg_cycle_us\x18\x02 \x01(\x04R\navgCycleUs\x12\x1b\n\tjitter_us\x18\x03 \x01(\x03R\x08jitterUs\"\x8a\x01\n\x0bOnnxMetrics\x12(\n\x10\x61vg_inference_ms\x18\x01 \x01(\x02R\x0e\x61vgInferenceMs\x12(\n\x10max_inference_ms\x18\x02 \x01(\x02R\x0emaxInferenceMs\x12\'\n\x0finference_count\x18\x03 \x01(\x04R\x0einferenceCount\"\x89\x01\n\nCanMetrics\x12\x1f\n\x0b\x66rames_sent\x18\x01 \x01(\x04R\nframesSent\x12\'\n\x0f\x66rames_received\x18\x02 \x01(\x04R\x0e\x66ramesReceived\x12\x16\n\x06\x65rrors\x18\x03 \x01(\x04R\x06\x65rrors\x12\x19\n\x08\x62us_offs\x18\x04 \x01(\x04R\x07\x62usOffsb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x18\x61simov_diagnostics.proto\x12\tasimov.io\x1a\x0cnanopb.proto\"\x8b\x02\n\x0e\x41lertCondition\x12\x12\n\x04\x63ode\x18\x01 \x01(\rR\x04\x63ode\x12\x14\n\x05parts\x18\x02 \x01(\rR\x05parts\x12\x10\n\x03why\x18\x03 \x01(\rR\x03why\x12\x1d\n\x07reading\x18\x04 \x01(\x02H\x00R\x07reading\x88\x01\x01\x12\x19\n\x05limit\x18\x05 \x01(\x02H\x01R\x05limit\x88\x01\x01\x12\x34\n\x08reaction\x18\x06 \x01(\x0e\x32\x18.asimov.io.AlertReactionR\x08reaction\x12\x1b\n\traised_us\x18\x07 \x01(\x04R\x08raisedUs\x12\x14\n\x05times\x18\t \x01(\rR\x05timesB\n\n\x08_readingB\x08\n\x06_limitJ\x04\x08\x08\x10\t\"y\n\nStopRecord\x12\x13\n\x05\x61t_us\x18\x01 \x01(\x04R\x04\x61tUs\x12\x1c\n\tcommanded\x18\x02 \x01(\x08R\tcommanded\x12\x38\n\x06\x63\x61uses\x18\x03 \x03(\x0b\x32\x19.asimov.io.AlertConditionB\x05\x92?\x02\x10@R\x06\x63\x61uses\"\xaa\x01\n\x05\x41lert\x12\x0e\n\x02id\x18\x01 \x01(\rR\x02id\x12\x1a\n\x08severity\x18\x02 \x01(\rR\x08severity\x12\x14\n\x05value\x18\x03 \x01(\rR\x05value\x12\x1c\n\tthreshold\x18\x04 \x01(\rR\tthreshold\x12 \n\x0c\x66irst_set_us\x18\x05 \x01(\x04R\nfirstSetUs\x12\x1b\n\tsource_id\x18\x06 \x01(\rR\x08sourceId:\x02\x18\x01\"p\n\rThreadMetrics\x12 \n\x0cmax_cycle_us\x18\x01 \x01(\x04R\nmaxCycleUs\x12 \n\x0c\x61vg_cycle_us\x18\x02 \x01(\x04R\navgCycleUs\x12\x1b\n\tjitter_us\x18\x03 \x01(\x03R\x08jitterUs\"\x8a\x01\n\x0bOnnxMetrics\x12(\n\x10\x61vg_inference_ms\x18\x01 \x01(\x02R\x0e\x61vgInferenceMs\x12(\n\x10max_inference_ms\x18\x02 \x01(\x02R\x0emaxInferenceMs\x12\'\n\x0finference_count\x18\x03 \x01(\x04R\x0einferenceCount\"\x89\x01\n\nCanMetrics\x12\x1f\n\x0b\x66rames_sent\x18\x01 \x01(\x04R\nframesSent\x12\'\n\x0f\x66rames_received\x18\x02 \x01(\x04R\x0e\x66ramesReceived\x12\x16\n\x06\x65rrors\x18\x03 \x01(\x04R\x06\x65rrors\x12\x19\n\x08\x62us_offs\x18\x04 \x01(\x04R\x07\x62usOffs*A\n\rAlertReaction\x12\x17\n\x13\x41LERT_REACTION_TELL\x10\x00\x12\x17\n\x13\x41LERT_REACTION_STOP\x10\x01\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'asimov_diagnostics_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
-  _globals['_ALERT']._serialized_start=40
-  _globals['_ALERT']._serialized_end=206
-  _globals['_THREADMETRICS']._serialized_start=208
-  _globals['_THREADMETRICS']._serialized_end=320
-  _globals['_ONNXMETRICS']._serialized_start=323
-  _globals['_ONNXMETRICS']._serialized_end=461
-  _globals['_CANMETRICS']._serialized_start=464
-  _globals['_CANMETRICS']._serialized_end=601
+  _globals['_STOPRECORD'].fields_by_name['causes']._loaded_options = None
+  _globals['_STOPRECORD'].fields_by_name['causes']._serialized_options = b'\222?\002\020@'
+  _globals['_ALERT']._loaded_options = None
+  _globals['_ALERT']._serialized_options = b'\030\001'
+  _globals['_ALERTREACTION']._serialized_start=1014
+  _globals['_ALERTREACTION']._serialized_end=1079
+  _globals['_ALERTCONDITION']._serialized_start=54
+  _globals['_ALERTCONDITION']._serialized_end=321
+  _globals['_STOPRECORD']._serialized_start=323
+  _globals['_STOPRECORD']._serialized_end=444
+  _globals['_ALERT']._serialized_start=447
+  _globals['_ALERT']._serialized_end=617
+  _globals['_THREADMETRICS']._serialized_start=619
+  _globals['_THREADMETRICS']._serialized_end=731
+  _globals['_ONNXMETRICS']._serialized_start=734
+  _globals['_ONNXMETRICS']._serialized_end=872
+  _globals['_CANMETRICS']._serialized_start=875
+  _globals['_CANMETRICS']._serialized_end=1012
 # @@protoc_insertion_point(module_scope)

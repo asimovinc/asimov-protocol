@@ -66,9 +66,10 @@ pnpm add "menloresearch/asimov-protocol#v1.0.0&path:gen/ts"
 the Python and TypeScript packages, with the matching nanopb runtime vendored in
 `gen/c/nanopb/`. Nothing is generated at a consumer's build time.
 
-The catalog is the source of truth for all 48 wire-visible alert slots. Each
-language package keeps its resolver logic under `pkg/{c,python,ts}` and receives
-generated IDs plus row-shaped catalog data during generation.
+The alert catalog (`pkg/alerts/catalog.json`) is the one list of alerts: for each,
+its code on the wire, what it means, which parts it names and what the user can do.
+Each language package keeps its lookup functions under `pkg/{c,python,ts}` and gets
+the codes and the catalog rows generated.
 
 pnpm ≥10 blocks dependency build scripts by default; the package builds its
 `dist/` via `prepare` on install, so whitelist it once in your

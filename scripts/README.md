@@ -33,8 +33,8 @@ What it does, in order (the "generation flow" — same list as CLAUDE.md):
 2. **`rm -rf gen/`** — clean slate so deletions in protos/`pkg/` propagate.
 3. **Copy `pkg/{c,python,ts}` → `gen/`** verbatim (package structure,
    language-native resolver logic, and curated API files).
-4. **Alert catalog generation** — validates all 48 slots and emits matching
-   C/Python/TS IDs and row-shaped catalog data.
+4. **Alert catalog generation** — checks `pkg/alerts/catalog.json` and emits
+   matching C/Python/TS alert codes and catalog rows.
 5. **Pinned plugin install** (`pnpm install --frozen-lockfile` in `gen/ts`) —
    the exact `protoc-gen-es` from the lockfile.
 6. **`buf generate`** — Python/`.pyi` via version+revision-pinned REMOTE

@@ -14,8 +14,8 @@ and rejects drift.
 ```
 pkg/
 ├── alerts/
-│   ├── catalog.json            # severity-owned slots + error_flags bit layout
-│   ├── schema.mjs              # validates IDs, tiers, reservations, and latch bits
+│   ├── catalog.json            # every alert: code, name, parts, title, reasons, reading, check
+│   ├── schema.mjs              # checks the catalog (codes, names, texts, part kinds)
 │   └── generate.mjs            # emits matching C/Python/TS catalog data
 ├── c/                          → copied into gen/c/
 │   ├── README.md               # C consumer and ownership guide
@@ -27,8 +27,7 @@ pkg/
 │   │                           #   the gencode pin in buf.gen.yaml (see CLAUDE.md)
 │   ├── README.md               # the installable package's own README
 │   └── src/asimov_protocol/
-│       ├── alerts.py           # language-native active-alert lookup API
-│       ├── error_flags.py      # critical-only sticky error_flags decoder
+│       ├── alerts.py           # alert lookup: definition, part names, reason text
 │       └── __init__.py         # curated top-level API (+ __version__)
 └── ts/                         → copied into gen/ts/
     ├── package.json            # name/version/exports; protoc-gen-es devDep pin
@@ -36,8 +35,7 @@ pkg/
     ├── tsconfig.json
     ├── README.md               # the installable package's own README
     └── src/
-        ├── alerts.ts           # language-native active-alert lookup API
-        ├── error_flags.ts      # critical-only sticky errorFlags decoder
+        ├── alerts.ts           # alert lookup: definition, part names, reason text
         ├── index.ts            # curated public API (re-exports ./v1)
         └── v1/index.ts         # curated per-module re-exports + convenience
                                 #   types — generate.sh ASSERTS this exports

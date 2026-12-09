@@ -24,33 +24,33 @@ state = asimov_state_pb2.RobotState()
 state.ParseFromString(payload_from_the_robot)
 ```
 
-Use generated symbolic IDs when producing alerts. Look up display text without
-copying or rewriting the protobuf alert received from Firmware:
+An alert on the wire (`RobotState.alerts`, `RobotState.stop.causes`) carries
+numbers only. The catalog gives them their meaning:
 
 ```python
-from typing import cast
-
 from asimov_protocol import AlertId, get_alert_definition
 
-assert AlertId.BMS_LOW_SOC == 27
+assert AlertId.BMS_LOW_SOC == 4101
 
-alert = robot_state.active_alerts[0]
-print(alert.severity, get_alert_definition(cast(AlertId, alert.id)))
+for alert in robot_state.alerts:
+    definition = get_alert_definition(alert.code)
+    if definition is None:
+        print(f"Unknown alert {alert.code}")   # from a newer firmware: show it, do not drop it
+        continue
+    print(
+        definition.title,                                  # "A motor overheated."
+        definition.part_labels(alert.parts, joint_names),  # ("L_Knee",)
+        definition.why_text(alert.why),                    # "Its temperature is over the limit."
+        alert.reading if alert.HasField("reading") else None,
+        definition.reading.unit if definition.reading else None,   # "°C"
+        definition.check,                                  # what the user can do
+    )
 ```
 
-Decode the firmware's critical-only sticky safety-fault word separately:
-
-```python
-from asimov_protocol import get_error_report
-
-report = get_error_report(robot_state.error_flags)
-for fault in report.faults:
-    print(fault.alert_id, fault.description)
-```
-
-`SafetyFault.alert_id` is `None` only when an unexpected or future
-`error_flags` bit has no critical alert mapping. Warning and info alerts are
-reported through `active_alerts`, not through the sticky safety word.
+`RobotState.stopped` says whether the robot is stopped, and `RobotState.stop`
+says why: its `causes` are alerts as they were when they stopped the robot, and
+`commanded` is true for an operator's stop command. Which alerts stop the robot
+is the firmware's decision: read `alert.reaction`, never the severity.
 
 Ships `.pyi` stubs + `py.typed` (mypy/pyright work out of the box). The
 `protobuf` dependency floor tracks the generator version pinned in

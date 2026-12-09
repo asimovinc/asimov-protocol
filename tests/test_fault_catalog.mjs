@@ -2,164 +2,335 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import {
+  ALERT_COUNT,
   AlertId,
   AlertSeverity,
   getAlertDefinition,
+  partBits,
+  partLabels,
+  whyText,
 } from "../gen/ts/dist/alerts.js";
-import { getErrorReport } from "../gen/ts/dist/error_flags.js";
-import { validateAlertCatalog } from "../pkg/alerts/schema.mjs";
+import { requireNothingForgotten, validateAlertCatalog } from "../pkg/alerts/schema.mjs";
+
+/** A code has four digits: the subsystem, the group, and two for the alert in the group. */
+const FIRST_CODE = 1000;
+const LAST_CODE = 9999;
+
+/** A code of a listed group (motors, thermal) that the catalog gives to no alert. */
+const UNUSED_CODE = 1199;
+/** Numbers that are not the code of an alert. */
+const NUMBER_WITH_THREE_DIGITS = 999;
+const NUMBER_WITH_FIVE_DIGITS = 10000;
+const CODE_IN_A_SPARE_SUBSYSTEM = 9000;
+const CODE_IN_AN_UNLISTED_GROUP_OF_MOTORS = 1900;
+const MOTOR_NAMES = ["L_Hip_Pitch", "L_Hip_Roll", "L_Hip_Yaw", "L_Knee"];
 
 
-const clear = getErrorReport(0);
-assert.equal(clear.latched, false);
-assert.deepEqual(clear.faults, []);
+// ---- the lookup functions
 
-const latchOnly = getErrorReport(1);
-const faultOnly = getErrorReport(2);
-const latchAndFault = getErrorReport(3);
-assert.equal(latchOnly.latched, true);
-assert.equal(faultOnly.latched, false);
-assert.equal(latchAndFault.latched, true);
-assert.deepEqual(latchOnly.faults, []);
-assert.deepEqual(faultOnly.faults, latchAndFault.faults);
+const overtemp = getAlertDefinition(AlertId.MOTOR_OVERTEMP);
+assert.equal(overtemp.title, "A motor overheated.");
+assert.equal(overtemp.severity, "critical");
+assert.equal(overtemp.parts, "motor");
+assert.equal(overtemp.reading.unit, "°C");
+assert.match(overtemp.check, /cool down/);
+assert.equal(whyText(overtemp, 1), "Its temperature is over the limit.");
+assert.equal(whyText(overtemp, 0), undefined);
+assert.equal(whyText(overtemp, 99), undefined);
 
-const fall = getErrorReport(1 + 2 ** (1 + 7));
-assert.equal(fall.faults[0].alertId, AlertId.FALL_DETECTED);
-assert.equal(fall.faults[0].description, "A fall was detected.");
+assert.equal(getAlertDefinition(AlertId.MOTOR_OVERCURRENT).reading, null);
+assert.equal(getAlertDefinition(UNUSED_CODE), undefined);
+assert.equal(getAlertDefinition(0), undefined);
+assert.equal(getAlertDefinition(NUMBER_WITH_THREE_DIGITS), undefined);
+assert.equal(getAlertDefinition(NUMBER_WITH_FIVE_DIGITS), undefined);
+assert.equal(getAlertDefinition(2 ** 32 - 1), undefined);
 
-const combined = getErrorReport(1 + 2 ** (1 + 0) + 2 ** (1 + 4));
+assert.deepEqual(partBits(0), []);
+assert.deepEqual(partBits(0b1001), [0, 3]);
+assert.deepEqual(partBits(2 ** 31), [31]);
+
+assert.deepEqual(partLabels(overtemp, 0b1001, MOTOR_NAMES), ["L_Hip_Pitch", "L_Knee"]);
+assert.deepEqual(partLabels(overtemp, 0b1001), ["motor 0", "motor 3"]);
+assert.deepEqual(partLabels(overtemp, 2 ** 7, MOTOR_NAMES), ["motor 7"]);
+
+const watchdog = getAlertDefinition(AlertId.WATCHDOG_TIMEOUT);
+assert.deepEqual(partLabels(watchdog, 0b10, MOTOR_NAMES), ["policy"]);
+const protection = getAlertDefinition(AlertId.BMS_PROTECTION);
 assert.deepEqual(
-  combined.faults.map((fault) => fault.alertId),
-  [AlertId.MOTOR_COMM_LOSS, AlertId.WATCHDOG_TIMEOUT],
+  partLabels(protection, 2 ** 1 + 2 ** 10),
+  ["cell undervoltage", "short circuit"],
 );
+assert.deepEqual(partLabels(protection, 2 ** 15), ["battery protection 15"]);
+assert.deepEqual(partLabels(getAlertDefinition(AlertId.FALL_DETECTED), 0), []);
 
-assert.equal(
-  getAlertDefinition(AlertId.BMS_LOW_SOC),
-  "Battery state of charge is low.",
-);
-assert.equal(
-  getAlertDefinition(AlertId.RESERVED_CRITICAL_15),
-  "Reserved critical alert slot 15.",
-);
-assert.equal(
-  getAlertDefinition(48),
-  "Unrecognized firmware alert ID.",
-);
+assert.throws(() => getAlertDefinition(2 ** 32), RangeError);
+assert.throws(() => getAlertDefinition(1.5), TypeError);
+assert.throws(() => partBits(-1), RangeError);
 
-const futureFault = getErrorReport(1 + 2 ** (1 + 15) + 2 ** 17);
-assert.equal(futureFault.faults[0].alertId, AlertId.RESERVED_CRITICAL_15);
-assert.equal(futureFault.faults[0].description, "Reserved critical alert slot 15.");
-assert.equal(futureFault.faults[1].alertId, null);
-assert.equal(
-  futureFault.faults[1].description,
-  "Unrecognized firmware safety fault (bit 17).",
-);
 
-const allBits = getErrorReport(2 ** 32 - 1);
-assert.equal(allBits.latched, true);
-assert.equal(allBits.faults.length, 31);
-assert.equal(allBits.faults.at(-1).bit, 31);
+// ---- the codes
+
+const codes = Object.values(AlertId);
+assert.equal(codes.length, ALERT_COUNT);
+assert.equal(new Set(codes).size, ALERT_COUNT);
+assert.ok(codes.every((code) => code >= FIRST_CODE && code <= LAST_CODE));
+assert.equal(Object.hasOwn(AlertId, "COUNT"), false);
+assert.equal(AlertId.MOTORS_NO_FEEDBACK, 1000);
+assert.equal(AlertId.MOTORS_LOST, 1001);
+assert.equal(AlertId.BMS_LOW_SOC, 4101);
+assert.equal(AlertId.WATCHDOG_TIMEOUT, 7000);
+assert.deepEqual(AlertSeverity, { Critical: 0, Warning: 1, Info: 2 });
+
+
+// ---- the catalog and what the schema refuses
 
 const catalog = JSON.parse(readFileSync(
   new URL("../pkg/alerts/catalog.json", import.meta.url),
   "utf8",
 ));
 const layout = validateAlertCatalog(catalog);
-assert.equal(layout.alerts.length, 48);
-assert.deepEqual(layout.alerts.map((alert) => alert.alert_id),
-  Array.from({ length: 48 }, (_unused, index) => index));
-assert.equal(AlertId.BMS_LOW_SOC, 27);
-assert.equal(AlertId.RESERVED_CRITICAL_15, 15);
-assert.deepEqual(Object.values(AlertId),
-  Array.from({ length: 48 }, (_unused, index) => index));
-assert.equal(new Set(Object.values(AlertId)).size, 48);
-assert.equal(Object.hasOwn(AlertId, "COUNT"), false);
-assert.deepEqual(AlertSeverity, { Critical: 0, Warning: 1, Info: 2 });
-assert.equal(layout.alertsPerSeverity, 16);
-assert.equal(layout.criticalAlertCount, 16);
+assert.equal(layout.alertCount, ALERT_COUNT);
 assert.deepEqual(
-  layout.criticalAlerts.map((alert) => alert.alert_id),
-  Array.from({ length: 16 }, (_unused, index) => index),
+  layout.subsystems.map(({ digit, name }) => `${digit} ${name}`),
+  ["1 Motors", "2 Communication", "3 Sensors", "4 Power", "5 Safety", "6 Control", "7 System"],
 );
-assert.equal(layout.firstAlertBit, 1);
+assert.deepEqual(layout.alerts.map((alert) => alert.code), codes);
 
-const invalid = structuredClone(catalog);
-invalid.alerts.critical.alerts.splice(15, 1);
-assert.throws(
-  () => validateAlertCatalog(invalid),
-  /critical must explicitly define 16 alert slots/,
-);
-
-const reservedName = structuredClone(catalog);
-reservedName.alerts.critical.alerts[0].enum_name = "ALERT_RESERVED_CRITICAL_7";
-assert.throws(
-  () => validateAlertCatalog(reservedName),
-  /reserved alert 0 must use its canonical enum name/,
-);
-
-const invalidEnumName = structuredClone(catalog);
-invalidEnumName.alerts.critical.alerts[0].enum_name = "ALERT_MOTOR-COMM-LOSS";
-assert.throws(
-  () => validateAlertCatalog(invalidEnumName),
-  /invalid alert enum name: ALERT_MOTOR-COMM-LOSS/,
-);
-
-for (const generatedName of [
-  "ALERT_CATALOG_DATA",
-  "ALERT_COUNT",
-  "ALERT_SEVERITY_CRITICAL",
-]) {
-  const generatedNameCollision = structuredClone(catalog);
-  generatedNameCollision.alerts.critical.alerts[0].enum_name = generatedName;
-  assert.throws(
-    () => validateAlertCatalog(generatedNameCollision),
-    new RegExp(`alert enum name collides with generated C API: ${generatedName}`),
-  );
+/** The catalog with one change, to show that the schema refuses it. */
+function changedCatalog(change) {
+  const changed = structuredClone(catalog);
+  change(changed);
+  return changed;
 }
 
-const missingDescription = structuredClone(catalog);
-missingDescription.alerts.critical.alerts[0].description = "";
-assert.throws(
-  () => validateAlertCatalog(missingDescription),
-  /missing description for ALERT_MOTOR_COMM_LOSS/,
+function assertRefused(change, message) {
+  assert.throws(() => validateAlertCatalog(changedCatalog(change)), message);
+}
+
+const indexOfAlert = (name) => catalog.alerts.findIndex((alert) => alert.name === name);
+const OVERTEMP = indexOfAlert("MOTOR_OVERTEMP");
+
+assertRefused((changed) => { changed.catalog_version = 2; }, /catalog_version must be 3/);
+
+// A code has four digits and belongs to a subsystem and a group that the catalog lists.
+for (const notFourDigits of [0, NUMBER_WITH_THREE_DIGITS, NUMBER_WITH_FIVE_DIGITS, 1000.5]) {
+  assertRefused(
+    (changed) => { changed.alerts[0].code = notFourDigits; },
+    /the code of MOTORS_NO_FEEDBACK must be from 1000 to 9999/,
+  );
+}
+assertRefused(
+  (changed) => { changed.alerts[0].code = CODE_IN_A_SPARE_SUBSYSTEM; },
+  /the code of MOTORS_NO_FEEDBACK \(9000\) is in subsystem 9, which subsystems does not list/,
+);
+assertRefused(
+  (changed) => { changed.alerts[0].code = CODE_IN_AN_UNLISTED_GROUP_OF_MOTORS; },
+  /the code of MOTORS_NO_FEEDBACK \(1900\) is in group 9 of subsystem Motors, which its groups do not list/,
+);
+assertRefused(
+  (changed) => { changed.alerts[1].code = changed.alerts[0].code; },
+  /alert MOTORS_LOST \(code 1000\) is out of order/,
 );
 
-const controlCharacter = structuredClone(catalog);
-controlCharacter.alerts.critical.alerts[0].description = "Motor\ncommunication loss.";
-assert.throws(
-  () => validateAlertCatalog(controlCharacter),
-  /control character in description for ALERT_MOTOR_COMM_LOSS/,
+// The subsystems and their groups.
+assertRefused((changed) => { delete changed.subsystems; }, /subsystems must list the subsystems/);
+assertRefused(
+  (changed) => { changed.subsystems[0].digit = 0; },
+  /a subsystem must have a digit from 1 to 9/,
+);
+assertRefused(
+  (changed) => { changed.subsystems[1].digit = changed.subsystems[0].digit; },
+  /subsystem 1 \(Communication\) is out of order/,
+);
+assertRefused(
+  (changed) => { changed.subsystems[1].name = changed.subsystems[0].name; },
+  /subsystem name Motors is listed twice/,
+);
+assertRefused(
+  (changed) => { changed.subsystems[0].groups = []; },
+  /subsystem Motors must list its groups/,
+);
+assertRefused(
+  (changed) => { changed.subsystems[0].groups[0].digit = 10; },
+  /a group of subsystem Motors must have a digit from 0 to 9/,
+);
+assertRefused(
+  (changed) => { changed.subsystems[0].groups[1].digit = changed.subsystems[0].groups[0].digit; },
+  /group of subsystem Motors 0 \(Thermal\) is out of order/,
+);
+assertRefused(
+  (changed) => { changed.subsystems[0].groups[0].name = ""; },
+  /the name of group 0 of subsystem Motors must be a text/,
+);
+assertRefused(
+  (changed) => { changed.subsystems[0].colour = "red"; },
+  /a subsystem has unknown keys: colour/,
+);
+assertRefused(
+  (changed) => { changed.alerts[1].name = changed.alerts[0].name; },
+  /alert name MOTORS_NO_FEEDBACK is listed twice/,
 );
 
-const cCommentTerminator = structuredClone(catalog);
-cCommentTerminator.alerts.critical.alerts[0].description =
-  "Motor voltage */ current mismatch.";
-assert.throws(
-  () => validateAlertCatalog(cCommentTerminator),
-  /C comment delimiter \*\/ in description for ALERT_MOTOR_COMM_LOSS/,
+// A removed alert's code and a removed reason's value stay taken.
+const TEMP_HIGH = indexOfAlert("MOTOR_TEMP_HIGH");
+const MOTORS_LOST = indexOfAlert("MOTORS_LOST");
+const VALUE_OF_REMOVED_WHOLE_BUS = 2;
+/** The catalog has removed no alert yet: these tests remove one that never was. */
+const REMOVED_ALERT = { code: UNUSED_CODE, name: "MOTOR_ONCE_REMOVED" };
+const listAsRemoved = (changed) => { changed.retired.push({ ...REMOVED_ALERT }); };
+assert.deepEqual(catalog.retired, []);
+assertRefused(
+  (changed) => {
+    listAsRemoved(changed);
+    changed.alerts[TEMP_HIGH].code = REMOVED_ALERT.code;
+  },
+  /alert MOTOR_TEMP_HIGH takes code 1199, which the removed alert MOTOR_ONCE_REMOVED had/,
+);
+assertRefused(
+  (changed) => { changed.alerts[MOTORS_LOST].why[0].value = VALUE_OF_REMOVED_WHOLE_BUS; },
+  /reason TOO_MANY of MOTORS_LOST takes value 2, which the removed reason WHOLE_BUS had/,
+);
+assertRefused(
+  (changed) => { delete changed.retired; },
+  /retired must list the removed alerts/,
+);
+assertRefused(
+  (changed) => {
+    listAsRemoved(changed);
+    listAsRemoved(changed);
+  },
+  /removed alert code 1199 is listed twice/,
+);
+// The numbers alerts had before the 4-digit codes are not codes: they are not listed.
+assertRefused(
+  (changed) => { changed.retired.push({ code: 18, name: "IMU_DEGRADED" }); },
+  /the code of the removed alert IMU_DEGRADED must be from 1000 to 9999/,
+);
+assertRefused(
+  (changed) => { changed.alerts[MOTORS_LOST].retired_why = []; },
+  /retired_why of MOTORS_LOST must list its removed reasons, or be left out/,
+);
+assertRefused(
+  (changed) => {
+    listAsRemoved(changed);
+    changed.alerts[TEMP_HIGH].name = REMOVED_ALERT.name;
+  },
+  /alert MOTOR_ONCE_REMOVED \(code 1101\) takes the name of the removed alert with code 1199/,
 );
 
-const cCommentOpener = structuredClone(catalog);
-cCommentOpener.alerts.critical.alerts[0].description =
-  "Motor voltage /\* current mismatch.";
+// Next to the catalog it replaces, a catalog must account for every code and reason
+// value the earlier one had given out: the schema alone cannot see a silent deletion.
+function assertForgotten(change, message) {
+  assert.throws(() => requireNothingForgotten(catalog, changedCatalog(change)), message);
+}
+function assertNothingForgotten(change) {
+  requireNothingForgotten(catalog, changedCatalog(change));
+}
+const CODE_OF_TEMP_HIGH = catalog.alerts[TEMP_HIGH].code;
+const FIRST_REASON_OF_MOTORS_LOST = catalog.alerts[MOTORS_LOST].why[0];
+
+assertNothingForgotten(() => {});
+assertNothingForgotten((later) => { later.alerts[TEMP_HIGH].name = "MOTOR_RATHER_WARM"; });
+assertNothingForgotten((later) => {
+  later.alerts.splice(TEMP_HIGH, 1);
+  later.retired.push({ code: CODE_OF_TEMP_HIGH, name: "MOTOR_TEMP_HIGH" });
+});
+assertNothingForgotten((later) => {
+  later.alerts[MOTORS_LOST].why.shift();
+  later.alerts[MOTORS_LOST].retired_why.push({
+    value: FIRST_REASON_OF_MOTORS_LOST.value, name: FIRST_REASON_OF_MOTORS_LOST.name,
+  });
+});
+assertForgotten(
+  (later) => { later.alerts.splice(TEMP_HIGH, 1); },
+  /code 1101 \(MOTOR_TEMP_HIGH\) is gone: an alert that is removed is listed in retired/,
+);
+assertForgotten(
+  (later) => { later.alerts[TEMP_HIGH].code = UNUSED_CODE; },
+  /code 1101 \(MOTOR_TEMP_HIGH\) is gone/,
+);
 assert.throws(
-  () => validateAlertCatalog(cCommentOpener),
-  /C comment delimiter \/\* in description for ALERT_MOTOR_COMM_LOSS/,
+  () => requireNothingForgotten(changedCatalog(listAsRemoved), catalog),
+  /retired no longer lists code 1199 \(MOTOR_ONCE_REMOVED\): a removed alert stays listed/,
+);
+assertForgotten(
+  (later) => { later.alerts[MOTORS_LOST].why.shift(); },
+  /reason value 1 \(TOO_MANY\) of MOTORS_LOST is gone: a reason that is removed is listed in retired_why/,
+);
+assertForgotten(
+  (later) => { delete later.alerts[MOTORS_LOST].retired_why; },
+  /retired_why of MOTORS_LOST no longer lists value 2 \(WHOLE_BUS\): a removed reason stays listed/,
+);
+// An earlier catalog from before the lists of removed alerts and reasons has neither.
+const beforeTheRemovedLists = changedCatalog((earlier) => {
+  delete earlier.retired;
+  delete earlier.alerts[MOTORS_LOST].retired_why;
+});
+requireNothingForgotten(beforeTheRemovedLists, catalog);
+assertRefused(
+  (changed) => { changed.alerts[0].name = "MOTOR-COMM-LOSS"; },
+  /invalid alert name: MOTOR-COMM-LOSS/,
+);
+for (const generatedName of ["CATALOG_DATA", "CODE_MOTOR_SILENT", "COUNT", "SEVERITY_CRITICAL"]) {
+  assertRefused(
+    (changed) => { changed.alerts[0].name = generatedName; },
+    new RegExp(`alert name collides with the generated C header: ${generatedName}`),
+  );
+}
+assertRefused(
+  (changed) => { changed.alerts[0].severity = "fatal"; },
+  /the severity of MOTORS_NO_FEEDBACK must be one of critical, warning, info/,
+);
+assertRefused(
+  (changed) => { changed.alerts[0].parts = "wheel"; },
+  /the parts of MOTORS_NO_FEEDBACK must be one of robot, motor/,
+);
+assertRefused(
+  (changed) => { changed.alerts[0].title = ""; },
+  /the title of MOTORS_NO_FEEDBACK must be a text/,
+);
+assertRefused(
+  (changed) => { changed.alerts[0].title = "No motor\nanswers."; },
+  /the title of MOTORS_NO_FEEDBACK has a control character/,
+);
+assertRefused(
+  (changed) => { changed.alerts[0].check = "Check the cables */ and restart."; },
+  /the check of MOTORS_NO_FEEDBACK has a C comment delimiter/,
+);
+assertRefused(
+  (changed) => { changed.alerts[0].description = "An old key."; },
+  /alert MOTORS_NO_FEEDBACK has unknown keys: description/,
+);
+assertRefused(
+  (changed) => { changed.alerts[OVERTEMP].why[0].value = 0; },
+  /a reason of MOTOR_OVERTEMP must have a value from 1 to 255/,
+);
+assertRefused(
+  (changed) => { changed.alerts[OVERTEMP].why[1].value = changed.alerts[OVERTEMP].why[0].value; },
+  /reason value of MOTOR_OVERTEMP 1 is listed twice/,
+);
+assertRefused(
+  (changed) => { changed.alerts[OVERTEMP].why = []; },
+  /why of MOTOR_OVERTEMP must list its reasons, or be left out/,
+);
+assertRefused(
+  (changed) => { delete changed.alerts[OVERTEMP].reading.unit; },
+  /the unit of the reading of MOTOR_OVERTEMP must be a text/,
+);
+assertRefused(
+  (changed) => { changed.part_kinds = changed.part_kinds.filter(({ name }) => name !== "robot"); },
+  /part_kinds must include "robot"/,
+);
+assertRefused(
+  (changed) => {
+    const threads = changed.part_kinds.find(({ name }) => name === "thread");
+    threads.names = Array.from({ length: 33 }, (_unused, bit) => `thread ${bit}`);
+  },
+  /part kind thread can name at most 32 parts/,
 );
 
-const wrongSeverity = structuredClone(catalog);
-wrongSeverity.alerts.warning.value = 0;
-assert.throws(
-  () => validateAlertCatalog(wrongSeverity),
-  /invalid warning severity boundary/,
-);
 
-const repeatedSeverity = structuredClone(catalog);
-repeatedSeverity.alerts.warning.alerts[0].severity = "warning";
-assert.throws(
-  () => validateAlertCatalog(repeatedSeverity),
-  /alert 16 severity belongs to its warning section/,
-);
+// ---- the generated C
 
 const generatedHeader = readFileSync(
   new URL("../gen/c/include/asimov_protocol/alert_catalog.generated.h", import.meta.url),
@@ -173,32 +344,27 @@ const generatedData = readFileSync(
   new URL("../gen/c/alert_catalog_data.generated.c", import.meta.url),
   "utf8",
 );
-assert.match(generatedHeader, /ALERT_MOTOR_COMM_LOSS = 0/);
-assert.match(generatedHeader, /ALERT_BMS_CELL_TEMP_HIGH = 41/);
-assert.match(generatedHeader, /#define ALERT_COUNT 48/);
-assert.doesNotMatch(generatedHeader, /ALERT_COUNT = 48/);
-assert.match(
-  generatedHeader,
-  /UINT32_C gives mask literals an unsigned 32-bit type before shifting/,
-);
-assert.match(publicHeader, /const char\* get_alert_definition/);
-assert.match(publicHeader, /void get_error_report\(uint32_t value, ErrorReport_S\* report\)/);
+// An alert's constant is its row, in order of code; its code has a constant of its own.
+assert.match(generatedHeader, /ALERT_MOTORS_NO_FEEDBACK = 0,  \/\*\*< 1000: /);
+assert.match(generatedHeader, /ALERT_MOTORS_LOST = 1,/);
+assert.match(generatedHeader, new RegExp(`ALERT_WATCHDOG_TIMEOUT = ${ALERT_COUNT - 1} `));
+assert.match(generatedHeader, /ALERT_CODE_MOTORS_NO_FEEDBACK = 1000,/);
+assert.match(generatedHeader, /ALERT_CODE_MOTOR_SILENT = 1003,/);
+assert.match(generatedHeader, /ALERT_CODE_WATCHDOG_TIMEOUT = 7000\n/);
+assert.match(generatedHeader, new RegExp(`#define ALERT_COUNT ${ALERT_COUNT} `));
+assert.doesNotMatch(generatedHeader, /ALERT_CODE_LIMIT/);
+assert.match(generatedHeader, /ALERT_WHY_MOTOR_OVERTEMP_MEASURED = 1,/);
+assert.match(generatedHeader, /ALERT_PARTS_BATTERY_PROTECTION = /);
+assert.match(generatedHeader, /ALERT_THREAD_WATCHDOG = 4,/);
+assert.match(generatedHeader, /ALERT_BATTERY_PROTECTION_FRONT_END_CHIP_ERROR = 11,/);
+assert.match(publicHeader, /const AlertCatalogEntry_S\* get_alert_definition\(uint32_t code\)/);
+assert.match(publicHeader, /const AlertCatalogEntry_S\* get_alert_definition_by_id\(AlertId_E alert\)/);
 assert.match(publicHeader, /#ifdef __cplusplus\nextern "C" \{/);
 assert.doesNotMatch(publicHeader, /asimov_diagnostics\.pb\.h/);
-const cResolver = readFileSync(
-  new URL("../gen/c/alert_catalog.c", import.meta.url),
-  "utf8",
-);
-assert.match(
-  cResolver,
-  /report->latched = \(value & FAULT_DAMP_LATCHED_FLAG\) != 0U/,
-);
-assert.match(generatedData, /const AlertCatalogEntry_S ALERT_CATALOG_DATA/);
-assert.match(generatedData, /\.alert_id = ALERT_BMS_LOW_SOC/);
-assert.match(generatedData, /\.severity = ALERT_SEVERITY_WARNING/);
-assert.match(generatedData, /\.description = "Battery state of charge is low\."/);
-assert.match(generatedData, /const ErrorFlagCatalogEntry_S ERROR_FLAG_CATALOG_DATA/);
+assert.match(generatedData, /const AlertCatalogEntry_S ALERT_CATALOG_DATA\[ALERT_COUNT\]/);
+assert.match(generatedData, /\[ALERT_BMS_LOW_SOC\] = \{\n        \.code = ALERT_CODE_BMS_LOW_SOC,/);
+assert.match(generatedData, /\.severity = ALERT_SEVERITY_WARNING,/);
+assert.match(generatedData, /\.title = "The battery is low\.",/);
+assert.match(generatedData, /\.reasons = REASONS_OF_MOTOR_OVERTEMP,/);
 
-assert.throws(() => getErrorReport(2 ** 32), RangeError);
-assert.throws(() => getAlertDefinition(2 ** 32), RangeError);
-console.log("TypeScript fault resolver OK");
+console.log("TypeScript alert catalog OK");

@@ -1,124 +1,184 @@
-"""Installed Python package checks for the shared alert resolvers."""
+"""Installed Python package checks for the alert catalog and its lookup functions."""
 
 import unittest
 
 import asimov_protocol
 from asimov_protocol import (
     ALERT_COUNT,
+    AlertDefinition,
     AlertId,
     AlertSeverity,
-    ErrorReport,
     get_alert_definition,
-    get_error_report,
+    part_bits,
 )
+from asimov_protocol.v1 import asimov_diagnostics_pb2, asimov_state_pb2
+
+# A code has four digits: the subsystem, the group, and two for the alert in the group.
+FIRST_CODE = 1000
+LAST_CODE = 9999
+
+# A code of a listed group (motors, thermal) that the catalog gives to no alert.
+UNUSED_CODE = 1199
+# Numbers that are not the code of an alert.
+NUMBER_WITH_THREE_DIGITS = 999
+NUMBER_WITH_FIVE_DIGITS = 10000
+MOTOR_NAMES = ("L_Hip_Pitch", "L_Hip_Roll", "L_Hip_Yaw", "L_Knee")
 
 
-class FaultCatalogTests(unittest.TestCase):
-    def test_symbolic_ids_cover_every_slot_once(self):
-        self.assertEqual(ALERT_COUNT, 48)
-        self.assertEqual(AlertId.BMS_LOW_SOC, 27)
-        self.assertEqual(AlertId.RESERVED_CRITICAL_15, 15)
-        self.assertEqual([member.value for member in AlertId], list(range(48)))
-        self.assertEqual(len(AlertId.__members__), 48)
+class AlertCatalogTests(unittest.TestCase):
+    def test_codes_have_four_digits_and_each_is_used_once(self):
+        codes = [member.value for member in AlertId]
+        self.assertEqual(len(codes), ALERT_COUNT)
+        self.assertEqual(len(set(codes)), ALERT_COUNT)
+        self.assertTrue(all(FIRST_CODE <= code <= LAST_CODE for code in codes))
         self.assertNotIn("COUNT", AlertId.__members__)
 
-    def test_generated_severities_match_the_wire_contract(self):
+    def test_alerts_keep_their_codes(self):
+        self.assertEqual(AlertId.MOTORS_NO_FEEDBACK, 1000)
+        self.assertEqual(AlertId.MOTORS_LOST, 1001)
+        self.assertEqual(AlertId.MOTOR_MISSING, 1005)
+        self.assertEqual(AlertId.BMS_LOW_SOC, 4101)
+        self.assertEqual(AlertId.FALL_DETECTED, 5000)
+
+    def test_severities_order_the_most_serious_first(self):
         self.assertEqual(
             {member.name: member.value for member in AlertSeverity},
             {"CRITICAL": 0, "WARNING": 1, "INFO": 2},
         )
 
-    def test_get_alert_definition_returns_description(self):
-        self.assertEqual(
-            get_alert_definition(AlertId.BMS_LOW_SOC),
-            "Battery state of charge is low.",
-        )
+    def test_every_alert_has_a_complete_definition(self):
+        for alert in AlertId:
+            definition = get_alert_definition(alert)
+            self.assertIsInstance(definition, AlertDefinition)
+            self.assertEqual(definition.code, alert.value)
+            self.assertEqual(definition.name, alert.name)
+            self.assertIsInstance(definition.severity, AlertSeverity)
+            self.assertTrue(definition.title.endswith("."), definition.title)
+            self.assertTrue(definition.check.endswith("."), definition.check)
 
-    def test_reserved_and_unknown_alerts_are_distinct(self):
+    def test_definition_gives_title_reasons_reading_and_check(self):
+        overtemp = get_alert_definition(AlertId.MOTOR_OVERTEMP)
+        self.assertEqual(overtemp.title, "A motor overheated.")
+        self.assertEqual(overtemp.severity, AlertSeverity.CRITICAL)
+        self.assertEqual(overtemp.parts, "motor")
+        self.assertEqual(overtemp.reading.unit, "°C")
+        self.assertEqual([reason.name for reason in overtemp.reasons], ["MEASURED", "REPORTED"])
+        self.assertEqual(overtemp.why_text(1), "Its temperature is over the limit.")
+        self.assertIn("cool down", overtemp.check)
+
+    def test_why_text_is_none_for_a_value_the_alert_does_not_list(self):
+        overtemp = get_alert_definition(AlertId.MOTOR_OVERTEMP)
+        self.assertIsNone(overtemp.why_text(0))
+        self.assertIsNone(overtemp.why_text(99))
+        self.assertIsNone(get_alert_definition(AlertId.FALL_DETECTED).why_text(0))
+
+    def test_an_alert_without_a_reading_says_so(self):
+        self.assertIsNone(get_alert_definition(AlertId.MOTOR_OVERCURRENT).reading)
+
+    def test_unknown_codes_have_no_definition(self):
+        self.assertIsNone(get_alert_definition(UNUSED_CODE))
+        self.assertIsNone(get_alert_definition(0))
+        self.assertIsNone(get_alert_definition(NUMBER_WITH_THREE_DIGITS))
+        self.assertIsNone(get_alert_definition(NUMBER_WITH_FIVE_DIGITS))
+        self.assertIsNone(get_alert_definition(2 ** 32 - 1))
+
+    def test_part_bits_lists_the_set_bits(self):
+        self.assertEqual(part_bits(0), ())
+        self.assertEqual(part_bits(0b1001), (0, 3))
+        self.assertEqual(part_bits(2 ** 31), (31,))
+
+    def test_motor_parts_take_their_names_from_the_caller(self):
+        overtemp = get_alert_definition(AlertId.MOTOR_OVERTEMP)
+        self.assertEqual(overtemp.part_labels(0b1001, MOTOR_NAMES), ("L_Hip_Pitch", "L_Knee"))
+
+    def test_a_part_without_a_name_is_shown_by_kind_and_number(self):
+        overtemp = get_alert_definition(AlertId.MOTOR_OVERTEMP)
+        self.assertEqual(overtemp.part_labels(0b1001), ("motor 0", "motor 3"))
+        self.assertEqual(overtemp.part_labels(1 << 7, MOTOR_NAMES), ("motor 7",))
+
+    def test_thread_and_battery_parts_take_their_names_from_the_catalog(self):
+        watchdog = get_alert_definition(AlertId.WATCHDOG_TIMEOUT)
+        self.assertEqual(watchdog.part_labels(0b10, MOTOR_NAMES), ("policy",))
+        protection = get_alert_definition(AlertId.BMS_PROTECTION)
         self.assertEqual(
-            get_alert_definition(AlertId.RESERVED_WARNING_30),
-            "Reserved warning alert slot 30.",
+            protection.part_labels((1 << 1) | (1 << 10)),
+            ("cell undervoltage", "short circuit"),
         )
-        self.assertEqual(
-            get_alert_definition(ALERT_COUNT),
-            "Unrecognized firmware alert ID.",
-        )
+        self.assertEqual(protection.part_labels(1 << 15), ("battery protection 15",))
+
+    def test_an_alert_about_the_whole_robot_names_no_parts(self):
+        fall = get_alert_definition(AlertId.FALL_DETECTED)
+        self.assertEqual(fall.parts, "robot")
+        self.assertEqual(fall.part_labels(0), ())
+
+    def test_values_that_are_not_uint32_are_rejected(self):
+        with self.assertRaises(TypeError):
+            get_alert_definition(object())
+        with self.assertRaises(TypeError):
+            get_alert_definition(True)
+        with self.assertRaises(ValueError):
+            get_alert_definition(2 ** 32)
+        with self.assertRaises(ValueError):
+            part_bits(-1)
 
     def test_public_catalog_surface_is_explicit(self):
         self.assertEqual(
             set(asimov_protocol.__all__),
             {
                 "ALERT_COUNT",
+                "AlertDefinition",
                 "AlertId",
+                "AlertReading",
+                "AlertReason",
                 "AlertSeverity",
-                "ErrorReport",
-                "SafetyFault",
                 "get_alert_definition",
-                "get_error_report",
+                "part_bits",
                 "v1",
             },
         )
 
-    def test_zero_is_not_latched(self):
-        report = get_error_report(0)
-        self.assertIsInstance(report, ErrorReport)
-        self.assertFalse(report.latched)
-        self.assertEqual(report.faults, ())
 
-    def test_latched_tracks_only_the_damp_latch_bit(self):
-        clear = get_error_report(0)
-        latch_only = get_error_report(1)
-        fault_only = get_error_report(2)
-        latch_and_fault = get_error_report(3)
+class AlertWireTests(unittest.TestCase):
+    """The messages that carry alerts: RobotState.alerts, stop and stopped."""
 
-        self.assertFalse(clear.latched)
-        self.assertTrue(latch_only.latched)
-        self.assertFalse(fault_only.latched)
-        self.assertTrue(latch_and_fault.latched)
-        self.assertEqual(latch_only.faults, ())
-        self.assertEqual(fault_only.faults, latch_and_fault.faults)
-
-    def test_catalog_fault_uses_alert_id_and_description(self):
-        report = get_error_report(1 | (1 << (1 + 7)))
-
-        self.assertTrue(report.latched)
-        self.assertEqual(report.faults[0].alert_id, AlertId.FALL_DETECTED)
-        self.assertEqual(report.faults[0].description, "A fall was detected.")
-
-    def test_combined_faults_are_sorted_by_bit(self):
-        report = get_error_report(1 | (1 << (1 + 0)) | (1 << (1 + 4)))
-        self.assertEqual(
-            [fault.alert_id for fault in report.faults],
-            [AlertId.MOTOR_COMM_LOSS, AlertId.WATCHDOG_TIMEOUT],
+    def test_a_stopped_state_round_trips_with_its_cause(self):
+        state = asimov_state_pb2.RobotState(stopped=True)
+        cause = state.stop.causes.add(
+            code=AlertId.MOTOR_OVERTEMP,
+            parts=0b1000,
+            why=1,
+            reading=81.5,
+            limit=80.0,
+            reaction=asimov_diagnostics_pb2.ALERT_REACTION_STOP,
+            raised_us=1_000_000,
+            times=1,
         )
+        state.stop.at_us = cause.raised_us
+        state.alerts.add().CopyFrom(cause)
 
-    def test_reserved_and_future_fault_bits_stay_visible(self):
-        report = get_error_report(1 | (1 << (1 + 15)) | (1 << 17))
+        back = asimov_state_pb2.RobotState()
+        back.ParseFromString(state.SerializeToString())
 
-        self.assertEqual(report.faults[0].alert_id, AlertId.RESERVED_CRITICAL_15)
-        self.assertEqual(report.faults[0].description, "Reserved critical alert slot 15.")
-        self.assertIsNone(report.faults[1].alert_id)
-        self.assertEqual(
-            report.faults[1].description,
-            "Unrecognized firmware safety fault (bit 17).",
-        )
+        self.assertTrue(back.stopped)
+        self.assertFalse(back.stop.commanded)
+        self.assertEqual(back.stop.causes[0].code, AlertId.MOTOR_OVERTEMP)
+        self.assertEqual(back.stop.causes[0].reaction, asimov_diagnostics_pb2.ALERT_REACTION_STOP)
+        self.assertAlmostEqual(back.alerts[0].reading, 81.5)
 
-    def test_full_uint32_word_includes_bit_31(self):
-        report = get_error_report((1 << 32) - 1)
+    def test_a_reading_that_was_not_sent_is_absent_not_zero(self):
+        condition = asimov_diagnostics_pb2.AlertCondition(code=AlertId.MOTOR_OVERCURRENT, parts=1)
+        self.assertFalse(condition.HasField("reading"))
+        self.assertFalse(condition.HasField("limit"))
 
-        self.assertTrue(report.latched)
-        self.assertEqual(len(report.faults), 31)
-        self.assertEqual(report.faults[-1].bit, 31)
+        condition.reading = 0.0
+        back = asimov_diagnostics_pb2.AlertCondition()
+        back.ParseFromString(condition.SerializeToString())
+        self.assertTrue(back.HasField("reading"))
+        self.assertFalse(back.HasField("limit"))
 
-    def test_non_uint32_values_are_rejected(self):
-        with self.assertRaises(TypeError):
-            get_error_report(True)
-        with self.assertRaises(ValueError):
-            get_error_report(1 << 32)
-        with self.assertRaises(TypeError):
-            get_alert_definition(object())
-        with self.assertRaises(ValueError):
-            get_alert_definition(1 << 32)
+    def test_an_alert_is_only_told_unless_the_firmware_says_stop(self):
+        condition = asimov_diagnostics_pb2.AlertCondition(code=AlertId.BMS_LOW_SOC)
+        self.assertEqual(condition.reaction, asimov_diagnostics_pb2.ALERT_REACTION_TELL)
 
 
 if __name__ == "__main__":

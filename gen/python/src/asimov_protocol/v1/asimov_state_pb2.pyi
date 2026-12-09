@@ -9,7 +9,7 @@ from typing import ClassVar as _ClassVar, Iterable as _Iterable, Mapping as _Map
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class RobotState(_message.Message):
-    __slots__ = ("timestamp_us", "sequence", "current_mode", "joint_pos", "joint_vel", "joint_current", "joint_temp", "base_ang_vel", "projected_gravity", "base_quat", "error_flags", "last_cmd_sequence", "active_alerts", "policy_timing", "onnx_metrics", "can_health", "protocol_version", "eol_mode", "eol_status", "eol_complete", "battery", "firmware_epoch_id")
+    __slots__ = ("timestamp_us", "sequence", "current_mode", "joint_pos", "joint_vel", "joint_current", "joint_temp", "base_ang_vel", "projected_gravity", "base_quat", "error_flags", "last_cmd_sequence", "active_alerts", "policy_timing", "onnx_metrics", "can_health", "protocol_version", "eol_mode", "eol_status", "eol_complete", "battery", "firmware_epoch_id", "alerts", "stop", "stopped")
     TIMESTAMP_US_FIELD_NUMBER: _ClassVar[int]
     SEQUENCE_FIELD_NUMBER: _ClassVar[int]
     CURRENT_MODE_FIELD_NUMBER: _ClassVar[int]
@@ -32,6 +32,9 @@ class RobotState(_message.Message):
     EOL_COMPLETE_FIELD_NUMBER: _ClassVar[int]
     BATTERY_FIELD_NUMBER: _ClassVar[int]
     FIRMWARE_EPOCH_ID_FIELD_NUMBER: _ClassVar[int]
+    ALERTS_FIELD_NUMBER: _ClassVar[int]
+    STOP_FIELD_NUMBER: _ClassVar[int]
+    STOPPED_FIELD_NUMBER: _ClassVar[int]
     timestamp_us: int
     sequence: int
     current_mode: _asimov_common_pb2.ControlMode
@@ -54,7 +57,10 @@ class RobotState(_message.Message):
     eol_complete: bool
     battery: BatteryState
     firmware_epoch_id: int
-    def __init__(self, timestamp_us: _Optional[int] = ..., sequence: _Optional[int] = ..., current_mode: _Optional[_Union[_asimov_common_pb2.ControlMode, str]] = ..., joint_pos: _Optional[_Iterable[float]] = ..., joint_vel: _Optional[_Iterable[float]] = ..., joint_current: _Optional[_Iterable[float]] = ..., joint_temp: _Optional[_Iterable[float]] = ..., base_ang_vel: _Optional[_Iterable[float]] = ..., projected_gravity: _Optional[_Iterable[float]] = ..., base_quat: _Optional[_Iterable[float]] = ..., error_flags: _Optional[int] = ..., last_cmd_sequence: _Optional[int] = ..., active_alerts: _Optional[_Iterable[_Union[_asimov_diagnostics_pb2.Alert, _Mapping]]] = ..., policy_timing: _Optional[_Union[_asimov_diagnostics_pb2.ThreadMetrics, _Mapping]] = ..., onnx_metrics: _Optional[_Union[_asimov_diagnostics_pb2.OnnxMetrics, _Mapping]] = ..., can_health: _Optional[_Iterable[_Union[_asimov_diagnostics_pb2.CanMetrics, _Mapping]]] = ..., protocol_version: _Optional[int] = ..., eol_mode: bool = ..., eol_status: _Optional[_Union[EolMotorStatus, _Mapping]] = ..., eol_complete: bool = ..., battery: _Optional[_Union[BatteryState, _Mapping]] = ..., firmware_epoch_id: _Optional[int] = ...) -> None: ...
+    alerts: _containers.RepeatedCompositeFieldContainer[_asimov_diagnostics_pb2.AlertCondition]
+    stop: _asimov_diagnostics_pb2.StopRecord
+    stopped: bool
+    def __init__(self, timestamp_us: _Optional[int] = ..., sequence: _Optional[int] = ..., current_mode: _Optional[_Union[_asimov_common_pb2.ControlMode, str]] = ..., joint_pos: _Optional[_Iterable[float]] = ..., joint_vel: _Optional[_Iterable[float]] = ..., joint_current: _Optional[_Iterable[float]] = ..., joint_temp: _Optional[_Iterable[float]] = ..., base_ang_vel: _Optional[_Iterable[float]] = ..., projected_gravity: _Optional[_Iterable[float]] = ..., base_quat: _Optional[_Iterable[float]] = ..., error_flags: _Optional[int] = ..., last_cmd_sequence: _Optional[int] = ..., active_alerts: _Optional[_Iterable[_Union[_asimov_diagnostics_pb2.Alert, _Mapping]]] = ..., policy_timing: _Optional[_Union[_asimov_diagnostics_pb2.ThreadMetrics, _Mapping]] = ..., onnx_metrics: _Optional[_Union[_asimov_diagnostics_pb2.OnnxMetrics, _Mapping]] = ..., can_health: _Optional[_Iterable[_Union[_asimov_diagnostics_pb2.CanMetrics, _Mapping]]] = ..., protocol_version: _Optional[int] = ..., eol_mode: bool = ..., eol_status: _Optional[_Union[EolMotorStatus, _Mapping]] = ..., eol_complete: bool = ..., battery: _Optional[_Union[BatteryState, _Mapping]] = ..., firmware_epoch_id: _Optional[int] = ..., alerts: _Optional[_Iterable[_Union[_asimov_diagnostics_pb2.AlertCondition, _Mapping]]] = ..., stop: _Optional[_Union[_asimov_diagnostics_pb2.StopRecord, _Mapping]] = ..., stopped: bool = ...) -> None: ...
 
 class BatteryState(_message.Message):
     __slots__ = ("voltage_v", "current_a", "soc_percent", "max_cell_temp_c", "protection_flags")

@@ -101,7 +101,9 @@ jobs:
       # Diffs this PR's protos against the base branch's: renumbered fields,
       # changed types, removed/renumbered enum values all fail here. This is
       # the guard that protects robots in the field — generated code is just
-      # ergonomics, but field numbers/types/enum values ARE the wire.
+      # ergonomics, but field numbers/types/enum values ARE the wire. So are
+      # the alert codes and reason values of pkg/alerts/catalog.json, which
+      # check-history.mjs compares with the base's in the same step.
       #
       # Mechanics: the against side is a git worktree of the base with its buf
       # config replaced by THIS ref's (config only affects module layout;
@@ -118,7 +120,13 @@ jobs:
           status=0
           docker run --rm -v "$PWD:/work" -w /work --entrypoint buf asimov-protocol-gen \
             breaking --against .buf-against || status=$?
-          git worktree remove --force .buf-against  # clean up even when buf fails
+          # An alert's code and a reason's value are wire numbers too: none the base had
+          # given out may be dropped without being listed as removed.
+          if [ "$status" = 0 ] && [ -f .buf-against/pkg/alerts/catalog.json ]; then
+            docker run --rm -v "$PWD:/work" -w /work --entrypoint node asimov-protocol-gen \
+              pkg/alerts/check-history.mjs .buf-against/pkg/alerts/catalog.json || status=$?
+          fi
+          git worktree remove --force .buf-against  # clean up even when a check fails
           exit "$status"
 
       # ── 5. Regenerate: produce a fresh gen/ from this PR's sources ───────

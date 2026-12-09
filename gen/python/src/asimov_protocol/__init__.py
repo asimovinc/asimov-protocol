@@ -10,24 +10,24 @@ Usage:
 from . import v1
 from .alerts import (
     ALERT_COUNT,
+    AlertDefinition,
     AlertId,
+    AlertReading,
+    AlertReason,
     AlertSeverity,
     get_alert_definition,
-)
-from .error_flags import (
-    ErrorReport,
-    SafetyFault,
-    get_error_report,
+    part_bits,
 )
 
 __version__ = "1.3.0rc4"
 __all__ = [
     "ALERT_COUNT",
+    "AlertDefinition",
     "AlertId",
+    "AlertReading",
+    "AlertReason",
     "AlertSeverity",
-    "ErrorReport",
-    "SafetyFault",
     "get_alert_definition",
-    "get_error_report",
+    "part_bits",
     "v1",
 ]
