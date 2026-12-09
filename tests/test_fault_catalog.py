@@ -126,6 +126,7 @@ class AlertCatalogTests(unittest.TestCase):
             set(asimov_protocol.__all__),
             {
                 "ALERT_COUNT",
+                "PROTOCOL_VERSION",
                 "AlertDefinition",
                 "AlertId",
                 "AlertReading",

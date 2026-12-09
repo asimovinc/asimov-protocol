@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Rebuild gen/ — the committed, installable language packages — from v1/*.proto
-# and the hand-maintained package scaffolding in pkg/.
+# Rebuild gen/ — the committed, installable language packages — from v1/*.proto,
+# the wire version in PROTOCOL_VERSION and the hand-maintained package scaffolding in pkg/.
 #
 # gen/ is 100% produced by this script (generated code AND scaffolding copies),
 # so NOTHING under gen/ is ever hand-edited: change protos in v1/ or curated
@@ -54,6 +54,36 @@ cp -R pkg/ts/. gen/ts/
 # One hand-maintained alert catalog produces matching Python, TypeScript and C:
 # every reader names an alert code, and shows what it means, from the same list.
 node pkg/alerts/generate.mjs
+
+# The wire version, kept once in PROTOCOL_VERSION (comment lines, then one number), as a
+# constant in each language: every sender stamps it and every reader compares it.
+protocol_version=$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' PROTOCOL_VERSION)
+if ! [[ $protocol_version =~ ^[1-9][0-9]*$ ]]; then
+    echo "error: PROTOCOL_VERSION must hold one positive integer besides its # comments (found: '$protocol_version')" >&2
+    exit 1
+fi
+cat > gen/c/include/asimov_protocol/protocol_version.generated.h <<EOF
+/* Generated from PROTOCOL_VERSION by scripts/generate.sh. Do not edit. */
+#ifndef ASIMOV_PROTOCOL_PROTOCOL_VERSION_GENERATED_H
+#define ASIMOV_PROTOCOL_PROTOCOL_VERSION_GENERATED_H
+
+/** The asimov.io wire version: RobotCommand.protocol_version and RobotState.protocol_version. */
+#define ASIMOV_PROTOCOL_VERSION ${protocol_version}U
+
+#endif /* ASIMOV_PROTOCOL_PROTOCOL_VERSION_GENERATED_H */
+EOF
+cat > gen/python/src/asimov_protocol/_protocol_version.py <<EOF
+# Generated from PROTOCOL_VERSION by scripts/generate.sh. Do not edit.
+
+#: The asimov.io wire version: RobotCommand.protocol_version and RobotState.protocol_version.
+PROTOCOL_VERSION = ${protocol_version}
+EOF
+cat > gen/ts/src/_protocol_version.generated.ts <<EOF
+// Generated from PROTOCOL_VERSION by scripts/generate.sh. Do not edit.
+
+/** The asimov.io wire version: RobotCommand.protocolVersion and RobotState.protocolVersion. */
+export const PROTOCOL_VERSION = ${protocol_version};
+EOF
 
 # protoc-gen-es (version pinned by pkg/ts's package.json + lockfile).
 # --ignore-scripts: we only need the plugin binary — the package's own
@@ -137,6 +167,7 @@ Every file under `gen/` (including this one) is produced by
 `../scripts/generate.sh` from:
 
   * `../v1/*.proto`  — the protocol source of truth
+  * `../PROTOCOL_VERSION` — the wire version every message carries
   * `../pkg/`        — hand-maintained package scaffolding + curated API files
 
 To change something here, edit those sources and re-run the script. CI
@@ -176,4 +207,4 @@ if [ -z "$py_ver" ] || [ "$py_ver" != "$ts_ver" ] || [ "$py_ver" != "$init_ver" 
     exit 1
 fi
 
-echo "OK: rebuilt gen/ (python + ts + c) from v1/*.proto + pkg/ (version $py_ver)"
+echo "OK: rebuilt gen/ (python + ts + c) from v1/*.proto + pkg/ (version $py_ver, protocol_version $protocol_version)"

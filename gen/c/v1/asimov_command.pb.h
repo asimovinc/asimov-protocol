@@ -53,8 +53,9 @@ typedef struct _asimov_io_RobotCommand {
     } command_data;
     uint64_t timestamp_us;
     uint32_t sequence;
-    /* Protocol version for firmware/client compatibility detection.
- Must match ASIMOV_PROTOCOL_VERSION in firmware. Mismatched commands are rejected. */
+    /* The wire version the sender speaks (../PROTOCOL_VERSION). The firmware drops a command
+ that states another; 0 (unset) is accepted. Field 8 never changes: a reader of any
+ version must find it to tell that the sender speaks another. */
     uint32_t protocol_version;
     /* Process identity this ordinary command targets. Firmware rejects ordinary
  commands unless this matches its own non-zero process epoch, so an Edge

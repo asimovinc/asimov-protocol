@@ -123,17 +123,13 @@ source/generated ownership boundary.
 
 ## Versioning
 
-Protocol versions are directories (`v1/`, `v2/`, …).
-
-Create a new version (`v2/`) only for **breaking changes**: removing/renaming
-fields or messages, changing field types or numbers, changing enum values.
-Additive changes (new fields, messages, enums) stay in the current version —
-protobuf is backward compatible. CI's `buf breaking` check enforces this on
-every PR.
-
-To add a version: copy `v1/` to `v2/`, make the breaking changes there, add the
-module to `buf.yaml` + outputs to `buf.gen.yaml`, regenerate, and migrate
-consumers on their own schedule.
+Every `RobotCommand` and `RobotState` carries the wire version,
+`protocol_version`, kept once in `PROTOCOL_VERSION`. Additive changes (new
+fields, messages, enum values) leave it alone. A breaking change (removing,
+renaming or retyping a field, message or enum value) raises it by one, once per
+robot release, in the same PR as the firmware, Edge, Manager and SDK changes:
+there are no version directories. A package release's MAJOR is that number.
+[RELEASING.md](RELEASING.md) has the rule and what CI checks.
 
 ## Dependencies
 

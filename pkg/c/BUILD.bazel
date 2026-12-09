@@ -21,6 +21,14 @@ cc_library(
     includes = ["include"],
 )
 
+# The wire version (ASIMOV_PROTOCOL_VERSION), generated from ../PROTOCOL_VERSION:
+#   #include "asimov_protocol/protocol_version.generated.h"
+cc_library(
+    name = "protocol_version",
+    hdrs = ["include/asimov_protocol/protocol_version.generated.h"],
+    includes = ["include"],
+)
+
 # The nanopb runtime, vendored verbatim from the release the generator is pinned to
 # (nanopb/README.md). The generated headers carry PB_PROTO_HEADER_VERSION and pb.h refuses
 # another runtime's, so the two move together.

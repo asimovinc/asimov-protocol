@@ -105,6 +105,10 @@ jobs:
       # the alert codes and reason values of pkg/alerts/catalog.json, which
       # check-history.mjs compares with the base's in the same step.
       #
+      # The rules follow the wire version (RELEASING.md, scripts/breaking-rules.sh):
+      # FILE while PROTOCOL_VERSION is the last release's (the highest v* tag in
+      # this branch or its base), WIRE once it is one above it.
+      #
       # Mechanics: the against side is a git worktree of the base with its buf
       # config replaced by THIS ref's (config only affects module layout;
       # breaking RULES always come from the current side — and base refs that
@@ -113,13 +117,18 @@ jobs:
       # .buf-against/) so the container's /work mount can see it.
       - name: Breaking-change check (PRs — against the base branch)
         if: github.event_name == 'pull_request'
+        env: { BASE_REF: '${{ github.base_ref }}' }
         run: |
-          git worktree add --detach .buf-against "origin/${{ github.base_ref }}"
+          git worktree add --detach .buf-against "origin/$BASE_REF"
           rm -f .buf-against/buf.yaml .buf-against/v1/buf.yaml .buf-against/v1/buf.gen.yaml
           cp buf.yaml .buf-against/buf.yaml
+          released=$(git -c versionsort.suffix=rc tag --list 'v*' --sort=-v:refname \
+            --merged HEAD --merged "origin/$BASE_REF" | sed -n 1p)
+          rules=$(./scripts/breaking-rules.sh "${released#v}")
+          config=$(sed "s/^    - FILE\$/    - $rules/" buf.yaml)
           status=0
           docker run --rm -v "$PWD:/work" -w /work --entrypoint buf asimov-protocol-gen \
-            breaking --against .buf-against || status=$?
+            breaking --config "$config" --against .buf-against || status=$?
           # An alert's code and a reason's value are wire numbers too: none the base had
           # given out may be dropped without being listed as removed.
           if [ "$status" = 0 ] && [ -f .buf-against/pkg/alerts/catalog.json ]; then
@@ -245,7 +254,7 @@ jobs:
               for f in gen/c/v1/*.pb.c gen/c/nanopb/*.c; do
                 cc -std=c11 -Wall -Wextra -Werror -I gen/c/nanopb -c "$f" -o /tmp/smoke.o
               done
-              cc -std=c11 -Wall -Wextra -Werror -I gen/c/nanopb -I gen/c/v1 \
+              cc -std=c11 -Wall -Wextra -Werror -I gen/c/nanopb -I gen/c/v1 -I gen/c/include \
                 gen/c/v1/*.pb.c gen/c/nanopb/*.c tests/test_nanopb_roundtrip.c \
                 -o /tmp/test_nanopb_roundtrip
               /tmp/test_nanopb_roundtrip
@@ -276,6 +285,7 @@ jobs:
           print("python package OK (installed via git+subdirectory, stubs present)")
           EOF
           /tmp/venv/bin/python tests/test_fault_catalog.py
+          /tmp/venv/bin/python tests/test_protocol_version.py
 
       # ── 9. TS smoke: does the package COMPILE as consumers build it? ─────
       # tsc compiles the curated public API (index.ts re-exports) against the

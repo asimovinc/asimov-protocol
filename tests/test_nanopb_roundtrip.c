@@ -6,8 +6,17 @@
 #include <string.h>
 
 #include "asimov_command.pb.h"
+#include "asimov_protocol/protocol_version.generated.h"
+#include "asimov_state.pb.h"
 #include "pb_decode.h"
 #include "pb_encode.h"
+
+/* Where a peer finds the version is the one part of the wire that never changes: a reader of
+ * any version must find it there to tell that the other side speaks another. */
+_Static_assert(asimov_io_RobotCommand_protocol_version_tag == 8,
+               "RobotCommand.protocol_version must stay field 8");
+_Static_assert(asimov_io_RobotState_protocol_version_tag == 24,
+               "RobotState.protocol_version must stay field 24");
 
 #define CHECK(cond)                                                            \
     do {                                                                       \
@@ -21,7 +30,7 @@
 int main(void)
 {
     asimov_io_RobotCommand cmd = asimov_io_RobotCommand_init_zero;
-    cmd.protocol_version = 1;
+    cmd.protocol_version = ASIMOV_PROTOCOL_VERSION;
     cmd.sequence = 42;
     cmd.firmware_epoch_id = 0x0123456789abcdefULL;
     cmd.which_command_data = asimov_io_RobotCommand_all_trajectory_tag;
@@ -36,7 +45,7 @@ int main(void)
     pb_istream_t in = pb_istream_from_buffer(buf, out.bytes_written);
     CHECK(pb_decode(&in, asimov_io_RobotCommand_fields, &back));
 
-    CHECK(back.protocol_version == 1);
+    CHECK(back.protocol_version == ASIMOV_PROTOCOL_VERSION);
     CHECK(back.sequence == 42);
     CHECK(back.firmware_epoch_id == 0x0123456789abcdefULL);
     CHECK(back.which_command_data == asimov_io_RobotCommand_all_trajectory_tag);

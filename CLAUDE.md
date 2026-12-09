@@ -16,6 +16,7 @@ artifacts are consumed from git tags.
 
 ```
 v1/*.proto   SOURCE OF TRUTH — the protocol. Edit here.
+PROTOCOL_VERSION  the wire version every message carries (RELEASING.md). Edit here.
 pkg/         HAND-MAINTAINED — C/Python/TS package structure, language-native
              resolver logic, packaging metadata, READMEs, and curated exports.
              Edit here.
@@ -40,14 +41,15 @@ gen/         GENERATED — never edit ANYTHING under gen/, including its README.
    emitted, and the machine commit is auditable in isolation.
 4. Push both in the same PR. CI checks the PR head, so the intermediate
    proto-only commit doesn't need to be self-consistent — only the head does.
-   CI runs: `buf lint` → `buf breaking` (against the PR base) → full
+   CI runs: `buf lint` → `buf breaking` (against the PR base, `FILE` or `WIRE`
+   rules by `PROTOCOL_VERSION`: RELEASING.md) → full
    regenerate → drift gate → C compile/resolver smoke (normal and
    `-fshort-enums`) → Python install/round-trip smoke → TS build and
    alert-catalog/header checks.
 5. Releases are cut in robot, not here: the `prepare-release` workflow opens the
-   version PR, and a `protocol/v1.x.y` tag on its merge makes robot's
-   `protocol-release.yml` publish to PyPI and tag `v1.x.y` on the asimov-protocol
-   mirror (RELEASING.md). Consumers bump the version.
+   version PR, and a `protocol/vX.Y.Z` tag on its merge makes robot's
+   `protocol-release.yml` publish to PyPI and tag `vX.Y.Z` on the asimov-protocol
+   mirror (RELEASING.md); X is `PROTOCOL_VERSION`. Consumers bump the version.
 
 **Auto-fix**: if you push only the source commit and forget step 2–3, the PR
 drift gate regenerates and pushes the `gen: regenerate …` commit for you. The
@@ -78,7 +80,8 @@ In order (each step exists for a reason; don't reorder casually):
 3. **Copy `pkg/{c,python,ts}` → `gen/`** verbatim — package scaffolding,
    language-native resolver logic, READMEs, and curated public-API files.
 4. **Generate the alert catalog** — checks `pkg/alerts/catalog.json` and emits
-   matching C/Python/TS alert codes plus row-shaped catalog data.
+   matching C/Python/TS alert codes plus row-shaped catalog data. Then the wire
+   version: `PROTOCOL_VERSION` as a C/Python/TS constant.
 5. **`pnpm install --frozen-lockfile --ignore-scripts`** in `gen/ts` — installs
    the exact pinned `protoc-gen-es` from the lockfile (scripts skipped: the
    package's `prepare`/tsc runs at consume time, not now).
@@ -115,8 +118,12 @@ against what you committed — that diff being empty is the whole guarantee.
   unversioned packages `asimov.io` / `menlo.edge`): the firmware nanopb build
   and every committed consumer compile it that way. buf lint is configured
   around this; do not "fix" the layout.
-- **Breaking changes need a new version directory** (`v2/`), never edits to
-  v1 field numbers/types/enum values — CI's `buf breaking` enforces it.
+- **A breaking wire change raises `PROTOCOL_VERSION`**, by one and once per robot
+  release, in the same PR as the firmware/Edge/Manager/SDK changes; never a new
+  version directory or a copy of the protos. A removed field's number is
+  `reserved`, a retyped field takes a new number, and `protocol_version` stays
+  field 8 / field 24. RELEASING.md ("Changing the wire") has the rule; CI's
+  `buf breaking` and `scripts/breaking-rules.sh` enforce it.
 - **Version pins move in pairs**: the remote-plugin pin in `buf.gen.yaml` ↔
   the `protobuf>=` floor in `pkg/python/pyproject.toml`; the
   `@bufbuild/protoc-gen-es` devDep ↔ the `@bufbuild/protobuf` peerDep in

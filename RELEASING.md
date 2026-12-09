@@ -1,18 +1,58 @@
 # Releasing asimov-protocol
 
 The wire contract (`v1/*.proto`) and the packages generated from it (`gen/python`,
-`gen/ts`) ship together, from one tag. This page is the ritual; the rules that protect the
-wire itself are in `CLAUDE.md`.
+`gen/ts`) ship together, from one tag. This page is the ritual, and the rule for changing the
+wire (below); `CLAUDE.md` has the generate-and-commit workflow.
 
 ## Two different versions
 
-- **The wire version** is the proto directory (`v1/`) and the `protocol_version` integer
-  the robot reports. It changes only for a breaking wire change, which is a new directory
-  (`v2/`), never an edit to `v1/`. Consumers check it at connect time.
+- **The wire version** is the `protocol_version` every `RobotCommand` and `RobotState` carries,
+  kept once in `PROTOCOL_VERSION` and generated into each package: `ASIMOV_PROTOCOL_VERSION` in
+  C, `asimov_protocol.PROTOCOL_VERSION` in Python, `PROTOCOL_VERSION` in TypeScript. The
+  firmware drops a command that states another, and the SDK refuses to connect to a robot
+  that states another. The Edge only logs a mismatch.
 - **The package version** is what pip and pnpm see: `1.3.0rc1`, declared in three files that
   must agree (`scripts/generate.sh` refuses to regenerate otherwise):
   `pkg/python/pyproject.toml`, `pkg/python/src/asimov_protocol/__init__.py`,
   `pkg/ts/package.json`. `gen/` carries verbatim copies.
+
+A release ties the two: **its MAJOR is the wire version it carries** (`2.x` sends
+`protocol_version` 2). `tools/release/bump.py` refuses another MAJOR, and
+`protocol-release.yml` checks the wheel. Between releases `main` may already speak the next
+wire while its package version is still the last release's.
+
+## Changing the wire
+
+Every part of a robot (firmware, Edge, Manager) is built from one commit of robot, so they speak
+one wire, and a program outside the robot (the SDK) refuses a robot of another
+`protocol_version`. Nothing needs to speak two wires at once, so the protos have one directory,
+and a breaking change raises the number instead of copying the protos.
+
+- **An additive change** (a new field, message or enum value) needs nothing more.
+- **A breaking change** (removing, renaming, renumbering or retyping a field, message or enum
+  value) raises `PROTOCOL_VERSION` by one, in the same PR as the firmware, Edge, Manager and SDK
+  changes that read it. CI builds and tests all of them against the tree.
+- **Once per robot release.** After the raise, every breaking change until the next release
+  rides on the same number. `scripts/breaking-rules.sh` refuses a second raise, and a number
+  below the last release's.
+- **CI's rules follow the number.** `buf breaking` against the PR's base uses `FILE` while
+  `PROTOCOL_VERSION` is the last release's (the MAJOR of the highest `protocol/v*` tag in the
+  PR or its base), and `WIRE` once it is one above. A release candidate counts: the first
+  `protocol/v2.*` tag, `2.0.0rc1` included, freezes protocol 2, and a later break needs 3.
+- **Under `WIRE`** a field may go if its number is `reserved`, and a field that changes type
+  takes a new number, so each commit stays readable by the one before it. CI refuses a type
+  change an older reader would misparse (`uint32` to `string`). buf lets a change it calls
+  wire-compatible through (`uint32` to `bool`, `int32` to `uint32`, `string` to `bytes`), though
+  an older reader then sees another value: review catches those. The alert catalog's history
+  check applies either way.
+- **The version fields never move**: `RobotCommand` field 8 and `RobotState` field 24, both
+  `uint32` (`tests/test_protocol_version.py` and the C round-trip test pin them). A reader of any
+  version must find the number to tell that the other side speaks another.
+- **Until the release**, two builds of `main` can both say the raised number and still differ.
+  Put both boards of a robot on one build.
+- **The previous wire gets no new release.** Releases are cut from `main` only, and once `main`
+  speaks the raised number, a release of the old MAJOR would carry the new wire. So robots on
+  the previous wire keep its last release (v0.2.x keeps `1.3.0rc4`).
 
 ## The number
 
@@ -20,7 +60,7 @@ wire itself are in `CLAUDE.md`.
 
 | Part | Bump when | Example |
 |---|---|---|
-| MAJOR | the wire version directory changes (`v1/` → `v2/`) | `1.x` ↔ `v1/`, `2.x` ↔ `v2/` |
+| MAJOR | the wire version rose since the last release: MAJOR is `PROTOCOL_VERSION` | `1.3.0` → `2.0.0` |
 | MINOR | an additive schema change: new field, message or enum value (`buf breaking` passes) | `1.1.0` → `1.2.0` |
 | PATCH | no schema change: regenerated code, toolchain pin, packaging, docs | `1.1.0` → `1.1.1` |
 
@@ -42,28 +82,30 @@ This directory is `protocol/` of Menlo's robot repository; menloresearch/asimov-
 mirror. Releases start in robot.
 
 1. **Release PR.** Run the `prepare-release` workflow in robot (Actions → prepare-release →
-   package `protocol`, version `1.3.0rc3`), or
-   `gh workflow run prepare-release.yml -R menloresearch/robot -f package=protocol -f version=1.3.0rc3`.
+   package `protocol`, version `2.0.0rc1`), or
+   `gh workflow run prepare-release.yml -R menloresearch/robot -f package=protocol -f version=2.0.0rc1`.
    It bumps the three declarations together, regenerates `gen/`, and opens the PR. It refuses a
    version that is not above the current one, already tagged or already on PyPI. Merge. By hand,
-   the same edit is `tools/release/bump.py protocol 1.3.0rc3` and `./scripts/generate-docker.sh`
+   the same edit is `tools/release/bump.py protocol 2.0.0rc1` and `./scripts/generate-docker.sh`
    (or push without regenerating: CI's drift gate appends the `gen: regenerate …` commit).
 2. **Tag the merge commit in robot** with `protocol/v` + the exact version, annotated, and push:
 
    ```bash
    git switch main && git pull --ff-only
-   git tag -a protocol/v1.3.0rc3 -m "asimov-protocol 1.3.0rc3" && git push origin protocol/v1.3.0rc3
+   git tag -a protocol/v2.0.0rc1 -m "asimov-protocol 2.0.0rc1" && git push origin protocol/v2.0.0rc1
    ```
 
 3. Robot's `protocol-release.yml` refuses a tag that is not on `main`, runs the CI checks on the
    tagged tree, builds `gen/python`, refuses if the tag and the package version differ,
    twine-checks, then waits for the `pypi` environment's reviewer. Approve; it waits for the
    mirror to hold that tree, uploads `asimov-protocol` to PyPI, tags the mirrored commit
-   `v1.3.0rc3` on asimov-protocol and publishes the GitHub Release there. (The TypeScript
+   `v2.0.0rc1` on asimov-protocol and publishes the GitHub Release there. (The TypeScript
    package and the C artifacts are consumed from that tag.)
-4. Consumers release: edge, manager and firmware already build this in-tree Protocol. When the
-   SDK release is prepared, its required `protocol_version` moves `sdk/pyproject.toml` and
-   `sdk/uv.lock` to this published PyPI release before the SDK mirror advances.
+4. Consumers release: edge, manager and firmware already build this in-tree Protocol. The SDK
+   release names this published PyPI release (prepare-release's `protocol_version` input), which
+   moves `sdk/pyproject.toml` and `sdk/uv.lock` to it before the SDK mirror advances. With a new
+   MAJOR the SDK's bound moves too, and `bump.py` requires the SDK to speak that wire
+   (`menlo.asimov.robots.PROTOCOL_VERSION`).
 
 Tags never move and PyPI never accepts a version twice. A mistake gets a new PATCH.
 

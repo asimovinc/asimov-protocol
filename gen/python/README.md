@@ -58,11 +58,12 @@ Ships `.pyi` stubs + `py.typed` (mypy/pyright work out of the box). The
 
 ## Versioning
 
-- **MAJOR** follows the wire directory: `1.x` is `asimov_protocol.v1`. A breaking wire
-  change is a new `v2/` and a `2.0`, never an edit to `v1/`.
+- **MAJOR** is the wire version the messages carry, `asimov_protocol.PROTOCOL_VERSION`: a
+  `2.x` sends `protocol_version` 2, and a robot drops a command that states another. A
+  breaking wire change is a new MAJOR.
 - **MINOR** is an additive schema change (a new field, message or enum value); **PATCH** is
   regenerated code or packaging with no schema change.
-- Pin `asimov-protocol>=1.2,<2` and you get every compatible release of the wire you speak.
+- Pin `asimov-protocol>=2.0,<3` and you get every compatible release of the wire you speak.
 
 Pre-releases use PEP 440 spelling (`1.3.0rc1`) and install only with `pip install --pre`
 or an explicit pin.

@@ -3,9 +3,14 @@ import {
   AlertId,
   type AlertIdValue,
   getAlertDefinition,
+  PROTOCOL_VERSION,
   partLabels,
   whyText,
 } from "../gen/ts/dist/index.js";
+
+// The wire version is a number a sender stamps on every message.
+const protocolVersion: number = PROTOCOL_VERSION;
+void protocolVersion;
 
 
 const alertId: AlertIdValue = AlertId.BMS_LOW_SOC;

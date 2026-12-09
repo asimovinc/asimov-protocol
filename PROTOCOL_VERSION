@@ -1,0 +1,8 @@
+# The asimov.io wire version: the protocol_version every RobotCommand (field 8) and every
+# RobotState (field 24) carries. A peer that sends another number speaks another wire, and
+# the firmware drops its commands. scripts/generate.sh writes it into gen/ for each language:
+# ASIMOV_PROTOCOL_VERSION in C, asimov_protocol.PROTOCOL_VERSION in Python, PROTOCOL_VERSION
+# in TypeScript. It rises by one, at most once per robot release, when that release changes
+# the wire so that a reader of the version before would misread it; a release of this
+# package carries it as its MAJOR. RELEASING.md has the rule.
+2

@@ -1,0 +1,93 @@
+"""The wire version: one number (PROTOCOL_VERSION), generated into the package, carried at
+fields that never move; and the breaking-change rules CI picks from it (scripts/breaking-rules.sh)."""
+
+import pathlib
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+from google.protobuf.descriptor import FieldDescriptor
+
+import asimov_protocol
+from asimov_protocol.v1 import asimov_command_pb2, asimov_state_pb2
+
+PROTOCOL_DIR = pathlib.Path(__file__).resolve().parents[1]
+
+
+def declared_version() -> int:
+    lines = (PROTOCOL_DIR / "PROTOCOL_VERSION").read_text().splitlines()
+    (number,) = [line.split("#", 1)[0].strip() for line in lines if line.split("#", 1)[0].strip()]
+    return int(number)
+
+
+class ProtocolVersionTests(unittest.TestCase):
+    def test_the_package_carries_the_declared_version(self):
+        self.assertEqual(asimov_protocol.PROTOCOL_VERSION, declared_version())
+
+    def test_the_version_fields_never_move(self):
+        # A reader of any version must find the number where every other version put it.
+        for message, number in ((asimov_command_pb2.RobotCommand, 8), (asimov_state_pb2.RobotState, 24)):
+            field = message.DESCRIPTOR.fields_by_name["protocol_version"]
+            with self.subTest(message=message.DESCRIPTOR.name):
+                self.assertEqual(field.number, number)
+                self.assertEqual(field.type, FieldDescriptor.TYPE_UINT32)
+                self.assertIsNone(field.containing_oneof)
+
+
+class BreakingRulesTests(unittest.TestCase):
+    def rules(self, protocol_version: str, released: str) -> subprocess.CompletedProcess:
+        """Run scripts/breaking-rules.sh on a tree whose PROTOCOL_VERSION holds protocol_version."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = pathlib.Path(tmp)
+            (tree / "scripts").mkdir()
+            shutil.copy(PROTOCOL_DIR / "scripts" / "breaking-rules.sh", tree / "scripts")
+            (tree / "PROTOCOL_VERSION").write_text(f"# The wire version.\n{protocol_version}\n")
+            return subprocess.run(
+                ["bash", str(tree / "scripts" / "breaking-rules.sh"), released],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+    def assert_rules(self, protocol_version: str, released: str, expected: str) -> None:
+        result = self.rules(protocol_version, released)
+        self.assertEqual((result.returncode, result.stdout), (0, f"{expected}\n"), result.stderr)
+
+    def assert_refused(self, protocol_version: str, released: str, reason: str) -> None:
+        result = self.rules(protocol_version, released)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn(reason, result.stderr)
+
+    def test_the_released_wire_keeps_every_field(self):
+        self.assert_rules("1", "1.3.0rc4", "FILE")
+        self.assert_rules("2", "2.0.0", "FILE")
+
+    def test_a_release_candidate_freezes_its_wire(self):
+        """RELEASING.md: the first protocol/v2.* tag, a candidate included, ends the WIRE window."""
+        self.assert_rules("2", "2.0.0rc1", "FILE")
+
+    def test_with_nothing_released_every_field_is_kept(self):
+        self.assert_rules("1", "", "FILE")
+
+    def test_the_next_wire_may_drop_fields_whose_numbers_it_reserves(self):
+        self.assert_rules("2", "1.3.0rc4", "WIRE")
+        self.assert_rules("3", "2.1.0", "WIRE")
+
+    def test_the_version_rises_by_one_per_release(self):
+        self.assert_refused("3", "1.3.0rc4", "rises by one per release")
+
+    def test_the_version_never_goes_down(self):
+        self.assert_refused("1", "2.0.0rc1", "never goes down")
+
+    def test_the_file_holds_one_positive_integer(self):
+        for content in ("two", "0", "2\n3", ""):
+            with self.subTest(content=content):
+                self.assert_refused(content, "1.3.0", "one positive integer")
+
+    def test_a_release_must_be_a_version(self):
+        self.assert_refused("2", "main", "not a release version")
+
+
+if __name__ == "__main__":
+    unittest.main()

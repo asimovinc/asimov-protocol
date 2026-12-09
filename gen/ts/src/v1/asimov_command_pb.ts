@@ -250,8 +250,9 @@ export class RobotCommand extends Message<RobotCommand> {
   sequence = 0;
 
   /**
-   * Protocol version for firmware/client compatibility detection.
-   * Must match ASIMOV_PROTOCOL_VERSION in firmware. Mismatched commands are rejected.
+   * The wire version the sender speaks (../PROTOCOL_VERSION). The firmware drops a command
+   * that states another; 0 (unset) is accepted. Field 8 never changes: a reader of any
+   * version must find it to tell that the sender speaks another.
    *
    * @generated from field: uint32 protocol_version = 8;
    */

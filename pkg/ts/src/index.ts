@@ -23,6 +23,9 @@
 // Re-export v1 as the default
 export * as v1 from './v1/index.js';
 
+// The wire version every RobotCommand and RobotState carries (protocolVersion).
+export { PROTOCOL_VERSION } from './_protocol_version.generated.js';
+
 // The alert catalog: what an alert code means and how to show it.
 export {
   ALERT_COUNT,

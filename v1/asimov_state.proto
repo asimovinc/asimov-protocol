@@ -41,7 +41,8 @@ message RobotState {
     OnnxMetrics onnx_metrics = 22;
     repeated CanMetrics can_health = 23  [(nanopb).max_count = 5];   // Per-bus CAN stats (5 buses)
 
-    // Protocol version echoed back so client can detect firmware version
+    // The wire version this firmware speaks (../PROTOCOL_VERSION). Field 24 never changes:
+    // a reader of any version must find it to tell that the robot speaks another.
     uint32 protocol_version = 24;
 
     // EOL mode feedback

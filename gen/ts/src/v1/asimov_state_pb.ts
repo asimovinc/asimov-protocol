@@ -126,7 +126,8 @@ export class RobotState extends Message<RobotState> {
   canHealth: CanMetrics[] = [];
 
   /**
-   * Protocol version echoed back so client can detect firmware version
+   * The wire version this firmware speaks (../PROTOCOL_VERSION). Field 24 never changes:
+   * a reader of any version must find it to tell that the robot speaks another.
    *
    * @generated from field: uint32 protocol_version = 24;
    */

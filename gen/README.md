@@ -4,6 +4,7 @@ Every file under `gen/` (including this one) is produced by
 `../scripts/generate.sh` from:
 
   * `../v1/*.proto`  — the protocol source of truth
+  * `../PROTOCOL_VERSION` — the wire version every message carries
   * `../pkg/`        — hand-maintained package scaffolding + curated API files
 
 To change something here, edit those sources and re-run the script. CI

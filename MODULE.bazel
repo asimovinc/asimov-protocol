@@ -2,6 +2,7 @@
 # the tree (local_path_override in firmware/MODULE.bazel) and depends on
 #   @asimov_protocol//gen/c:v1             the v1 messages as nanopb C (+ the nanopb runtime)
 #   @asimov_protocol//gen/c:alert_catalog  the alert catalog resolver
+#   @asimov_protocol//gen/c:protocol_version  ASIMOV_PROTOCOL_VERSION, from ../PROTOCOL_VERSION
 #   @asimov_protocol//gen:python           the Python package, for Bazel-run Python tools
 # Nothing is generated at build time: every target is over committed files under gen/, the
 # output of scripts/generate.sh that CI drift-gates. No version here: the module is consumed

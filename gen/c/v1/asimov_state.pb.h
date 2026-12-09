@@ -60,7 +60,8 @@ typedef struct _asimov_io_RobotState {
     asimov_io_OnnxMetrics onnx_metrics;
     pb_size_t can_health_count;
     asimov_io_CanMetrics can_health[5]; /* Per-bus CAN stats (5 buses) */
-    /* Protocol version echoed back so client can detect firmware version */
+    /* The wire version this firmware speaks (../PROTOCOL_VERSION). Field 24 never changes:
+ a reader of any version must find it to tell that the robot speaks another. */
     uint32_t protocol_version;
     /* EOL mode feedback */
     bool eol_mode; /* True when running in EOL mode */
