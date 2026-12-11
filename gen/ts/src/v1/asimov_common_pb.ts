@@ -17,11 +17,11 @@ export enum ControlMode {
   DAMP = 0,
 
   /**
-   * Move to stand posture
+   * Hold the home posture
    *
-   * @generated from enum value: CONTROL_MODE_STAND = 1;
+   * @generated from enum value: CONTROL_MODE_HOLD = 1;
    */
-  STAND = 1,
+  HOLD = 1,
 
   /**
    * Policy control with velocity commands
@@ -40,7 +40,7 @@ export enum ControlMode {
 // Retrieve enum metadata with: proto3.getEnumType(ControlMode)
 proto3.util.setEnumType(ControlMode, "asimov.io.ControlMode", [
   { no: 0, name: "CONTROL_MODE_DAMP" },
-  { no: 1, name: "CONTROL_MODE_STAND" },
+  { no: 1, name: "CONTROL_MODE_HOLD" },
   { no: 2, name: "CONTROL_MODE_MOVE" },
   { no: 5, name: "CONTROL_MODE_FAULT_DAMP" },
 ]);

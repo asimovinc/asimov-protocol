@@ -8,7 +8,7 @@ package asimov.io;
 
 enum ControlMode {
     CONTROL_MODE_DAMP = 0;      // Motors compliant/damping
-    CONTROL_MODE_STAND = 1;     // Move to stand posture
+    CONTROL_MODE_HOLD = 1;      // Hold the home posture
     CONTROL_MODE_MOVE = 2;      // Policy control with velocity commands
     reserved 3;                 // Was CONTROL_MODE_IMITATION in firmware
     // Keep 4 available for the future SQUAT mode described when #18 was reverted.

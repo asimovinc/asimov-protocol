@@ -8,13 +8,13 @@ DESCRIPTOR: _descriptor.FileDescriptor
 
 class Mode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
-    MODE_STAND: _ClassVar[Mode]
+    MODE_HOLD: _ClassVar[Mode]
     MODE_DAMP: _ClassVar[Mode]
 
 class FirmwareMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     FW_MODE_DAMP: _ClassVar[FirmwareMode]
-    FW_MODE_STAND: _ClassVar[FirmwareMode]
+    FW_MODE_HOLD: _ClassVar[FirmwareMode]
     FW_MODE_MOVE: _ClassVar[FirmwareMode]
 
 class Subsystem(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
@@ -26,10 +26,10 @@ class Subsystem(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     SUBSYSTEM_BLE: _ClassVar[Subsystem]
     SUBSYSTEM_CLOUD: _ClassVar[Subsystem]
     SUBSYSTEM_FIRMWARE: _ClassVar[Subsystem]
-MODE_STAND: Mode
+MODE_HOLD: Mode
 MODE_DAMP: Mode
 FW_MODE_DAMP: FirmwareMode
-FW_MODE_STAND: FirmwareMode
+FW_MODE_HOLD: FirmwareMode
 FW_MODE_MOVE: FirmwareMode
 SUBSYSTEM_FW_LINK: Subsystem
 SUBSYSTEM_CAMERA: Subsystem

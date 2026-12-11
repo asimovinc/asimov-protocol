@@ -64,13 +64,13 @@ message JointSegment {
   float          duration  = 4;  // seconds to reach these positions
 }
 
-// Stand, damp
+// Hold, damp
 message ModeCommand {
   Mode mode = 1;
 }
 
 enum Mode {
-  MODE_STAND = 0;
+  MODE_HOLD  = 0;
   MODE_DAMP  = 1;
 }
 
@@ -123,7 +123,7 @@ message AppliedCommandTiming {
 
 enum FirmwareMode {
   FW_MODE_DAMP  = 0;
-  FW_MODE_STAND = 1;
+  FW_MODE_HOLD  = 1;
   FW_MODE_MOVE  = 2;
 }
 

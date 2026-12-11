@@ -11,9 +11,9 @@ import { Message, proto3, protoInt64 } from "@bufbuild/protobuf";
  */
 export enum Mode {
   /**
-   * @generated from enum value: MODE_STAND = 0;
+   * @generated from enum value: MODE_HOLD = 0;
    */
-  STAND = 0,
+  HOLD = 0,
 
   /**
    * @generated from enum value: MODE_DAMP = 1;
@@ -22,7 +22,7 @@ export enum Mode {
 }
 // Retrieve enum metadata with: proto3.getEnumType(Mode)
 proto3.util.setEnumType(Mode, "menlo.edge.Mode", [
-  { no: 0, name: "MODE_STAND" },
+  { no: 0, name: "MODE_HOLD" },
   { no: 1, name: "MODE_DAMP" },
 ]);
 
@@ -36,9 +36,9 @@ export enum FirmwareMode {
   FW_MODE_DAMP = 0,
 
   /**
-   * @generated from enum value: FW_MODE_STAND = 1;
+   * @generated from enum value: FW_MODE_HOLD = 1;
    */
-  FW_MODE_STAND = 1,
+  FW_MODE_HOLD = 1,
 
   /**
    * @generated from enum value: FW_MODE_MOVE = 2;
@@ -48,7 +48,7 @@ export enum FirmwareMode {
 // Retrieve enum metadata with: proto3.getEnumType(FirmwareMode)
 proto3.util.setEnumType(FirmwareMode, "menlo.edge.FirmwareMode", [
   { no: 0, name: "FW_MODE_DAMP" },
-  { no: 1, name: "FW_MODE_STAND" },
+  { no: 1, name: "FW_MODE_HOLD" },
   { no: 2, name: "FW_MODE_MOVE" },
 ]);
 
@@ -405,7 +405,7 @@ export class JointSegment extends Message<JointSegment> {
 }
 
 /**
- * Stand, damp
+ * Hold, damp
  *
  * @generated from message menlo.edge.ModeCommand
  */
@@ -413,7 +413,7 @@ export class ModeCommand extends Message<ModeCommand> {
   /**
    * @generated from field: menlo.edge.Mode mode = 1;
    */
-  mode = Mode.STAND;
+  mode = Mode.HOLD;
 
   constructor(data?: PartialMessage<ModeCommand>) {
     super();

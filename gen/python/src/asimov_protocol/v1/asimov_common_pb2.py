@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x13\x61simov_common.proto\x12\tasimov.io*v\n\x0b\x43ontrolMode\x12\x15\n\x11\x43ONTROL_MODE_DAMP\x10\x00\x12\x16\n\x12\x43ONTROL_MODE_STAND\x10\x01\x12\x15\n\x11\x43ONTROL_MODE_MOVE\x10\x02\x12\x1b\n\x17\x43ONTROL_MODE_FAULT_DAMP\x10\x05\"\x04\x08\x03\x10\x03*R\n\x0e\x43ommandControl\x12\x1a\n\x16\x43OMMAND_CONTROL_POLICY\x10\x00\x12\x1e\n\x1a\x43OMMAND_CONTROL_TRAJECTORY\x10\x01\"\x04\x08\x02\x10\x02*[\n\tEolAction\x12\x12\n\x0e\x45OL_MOVE_MOTOR\x10\x00\x12\x14\n\x10\x45OL_ZERO_ENCODER\x10\x01\x12\x12\n\x0e\x45OL_SET_CAN_ID\x10\x02\x12\x10\n\x0c\x45OL_FINALIZE\x10\x03\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x13\x61simov_common.proto\x12\tasimov.io*u\n\x0b\x43ontrolMode\x12\x15\n\x11\x43ONTROL_MODE_DAMP\x10\x00\x12\x15\n\x11\x43ONTROL_MODE_HOLD\x10\x01\x12\x15\n\x11\x43ONTROL_MODE_MOVE\x10\x02\x12\x1b\n\x17\x43ONTROL_MODE_FAULT_DAMP\x10\x05\"\x04\x08\x03\x10\x03*R\n\x0e\x43ommandControl\x12\x1a\n\x16\x43OMMAND_CONTROL_POLICY\x10\x00\x12\x1e\n\x1a\x43OMMAND_CONTROL_TRAJECTORY\x10\x01\"\x04\x08\x02\x10\x02*[\n\tEolAction\x12\x12\n\x0e\x45OL_MOVE_MOTOR\x10\x00\x12\x14\n\x10\x45OL_ZERO_ENCODER\x10\x01\x12\x12\n\x0e\x45OL_SET_CAN_ID\x10\x02\x12\x10\n\x0c\x45OL_FINALIZE\x10\x03\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -32,9 +32,9 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'asimov_common_pb2', _global
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
   _globals['_CONTROLMODE']._serialized_start=34
-  _globals['_CONTROLMODE']._serialized_end=152
-  _globals['_COMMANDCONTROL']._serialized_start=154
-  _globals['_COMMANDCONTROL']._serialized_end=236
-  _globals['_EOLACTION']._serialized_start=238
-  _globals['_EOLACTION']._serialized_end=329
+  _globals['_CONTROLMODE']._serialized_end=151
+  _globals['_COMMANDCONTROL']._serialized_start=153
+  _globals['_COMMANDCONTROL']._serialized_end=235
+  _globals['_EOLACTION']._serialized_start=237
+  _globals['_EOLACTION']._serialized_end=328
 # @@protoc_insertion_point(module_scope)

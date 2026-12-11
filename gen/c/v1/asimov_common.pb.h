@@ -12,7 +12,7 @@
 /* Enum definitions */
 typedef enum _asimov_io_ControlMode {
     asimov_io_ControlMode_CONTROL_MODE_DAMP = 0, /* Motors compliant/damping */
-    asimov_io_ControlMode_CONTROL_MODE_STAND = 1, /* Move to stand posture */
+    asimov_io_ControlMode_CONTROL_MODE_HOLD = 1, /* Hold the home posture */
     asimov_io_ControlMode_CONTROL_MODE_MOVE = 2, /* Policy control with velocity commands */
     /* Latched emergency damping; explicit recovery is required before motion resumes. */
     asimov_io_ControlMode_CONTROL_MODE_FAULT_DAMP = 5

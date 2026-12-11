@@ -7,7 +7,7 @@ DESCRIPTOR: _descriptor.FileDescriptor
 class ControlMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     CONTROL_MODE_DAMP: _ClassVar[ControlMode]
-    CONTROL_MODE_STAND: _ClassVar[ControlMode]
+    CONTROL_MODE_HOLD: _ClassVar[ControlMode]
     CONTROL_MODE_MOVE: _ClassVar[ControlMode]
     CONTROL_MODE_FAULT_DAMP: _ClassVar[ControlMode]
 
@@ -23,7 +23,7 @@ class EolAction(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     EOL_SET_CAN_ID: _ClassVar[EolAction]
     EOL_FINALIZE: _ClassVar[EolAction]
 CONTROL_MODE_DAMP: ControlMode
-CONTROL_MODE_STAND: ControlMode
+CONTROL_MODE_HOLD: ControlMode
 CONTROL_MODE_MOVE: ControlMode
 CONTROL_MODE_FAULT_DAMP: ControlMode
 COMMAND_CONTROL_POLICY: CommandControl
