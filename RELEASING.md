@@ -78,12 +78,12 @@ the release PR.
 
 ## The ritual
 
-This directory is `protocol/` of Menlo's robot repository; menloresearch/asimov-protocol is its
+This directory is `protocol/` of Menlo's robot repository; asimovinc/asimov-protocol is its
 mirror. Releases start in robot.
 
 1. **Release PR.** Run the `prepare-release` workflow in robot (Actions → prepare-release →
    package `protocol`, version `2.0.0rc1`), or
-   `gh workflow run prepare-release.yml -R menloresearch/robot -f package=protocol -f version=2.0.0rc1`.
+   `gh workflow run prepare-release.yml -R asimovinc/robot -f package=protocol -f version=2.0.0rc1`.
    It bumps the three declarations together, regenerates `gen/`, and opens the PR. It refuses a
    version that is not above the current one, already tagged or already on PyPI. Merge. By hand,
    the same edit is `tools/release/bump.py protocol 2.0.0rc1` and `./scripts/generate-docker.sh`
@@ -128,6 +128,6 @@ Locally:
 
 There is no PyPI token. The publish job holds `id-token: write`; GitHub mints a short-lived
 OIDC token for the run and PyPI exchanges it for a 15-minute upload token because a
-*trusted publisher* rule on the project says: owner `menloresearch`, repo `robot`,
+*trusted publisher* rule on the project says: owner `asimovinc`, repo `robot`,
 workflow `protocol-release.yml`, environment `pypi`. The `pypi` environment's required
 reviewer is the human gate.
