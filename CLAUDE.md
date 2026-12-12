@@ -137,9 +137,9 @@ against what you committed — that diff being empty is the whole guarantee.
 
 ```bash
 # Python (pip/uv)
-uv add "asimov-protocol @ git+ssh://git@github.com/menloresearch/asimov-protocol@v1.0.0#subdirectory=gen/python"
+uv add "asimov-protocol @ git+ssh://git@github.com/asimovinc/asimov-protocol@v1.0.0#subdirectory=gen/python"
 # TypeScript (pnpm)
-pnpm add "menloresearch/asimov-protocol#v1.0.0&path:gen/ts"
+pnpm add "asimovinc/asimov-protocol#v1.0.0&path:gen/ts"
 ```
 
 pnpm ≥10 blocks dependency build scripts by default — the TS package builds its
@@ -168,5 +168,5 @@ onlyBuiltDependencies:
 ## Branches
 
 The protocol is developed in robot's `protocol/`, through robot pull requests
-to robot's `main`. The menloresearch/asimov-protocol mirror is written by the
+to robot's `main`. The asimovinc/asimov-protocol mirror is written by the
 mirror only.

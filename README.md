@@ -45,13 +45,13 @@ on every release (see `RELEASING.md`):
 ```bash
 uv add asimov-protocol
 # or pin an unreleased commit / tag straight from git:
-pip install "asimov-protocol @ git+https://github.com/menloresearch/asimov-protocol@v1.3.0rc1#subdirectory=gen/python"
+pip install "asimov-protocol @ git+https://github.com/asimovinc/asimov-protocol@v1.3.0rc1#subdirectory=gen/python"
 ```
 
 **TypeScript** (pnpm):
 
 ```bash
-pnpm add "menloresearch/asimov-protocol#v1.0.0&path:gen/ts"
+pnpm add "asimovinc/asimov-protocol#v1.0.0&path:gen/ts"
 ```
 
 **C, with Bazel** (the firmware: `MODULE.bazel` makes this directory the module

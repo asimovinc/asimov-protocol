@@ -6,7 +6,7 @@ for the Asimov robot protocol. **Do not hand-edit anything under `gen/ts`** — 
 `src/v1/index.ts`) is hand-maintained in `pkg/ts/` and copied in at generation.
 
 ```bash
-pnpm add "menloresearch/asimov-protocol#v1.0.0&path:gen/ts"
+pnpm add "asimovinc/asimov-protocol#v1.0.0&path:gen/ts"
 ```
 
 pnpm ≥10 blocks dependency build scripts by default; this package builds its
