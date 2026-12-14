@@ -11,7 +11,7 @@ from asimov_protocol import (
     get_alert_definition,
     part_bits,
 )
-from asimov_protocol.v1 import asimov_diagnostics_pb2, asimov_state_pb2
+from asimov_protocol import asimov_diagnostics_pb2, asimov_state_pb2
 
 # A code has four digits: the subsystem, the group, and two for the alert in the group.
 FIRST_CODE = 1000
@@ -134,7 +134,14 @@ class AlertCatalogTests(unittest.TestCase):
                 "AlertSeverity",
                 "get_alert_definition",
                 "part_bits",
-                "v1",
+                "asimov_command_pb2",
+                "asimov_common_pb2",
+                "asimov_diagnostics_pb2",
+                "asimov_state_pb2",
+                "edge_pb2",
+                "edge_cloud_pb2",
+                "edge_eol_pb2",
+                "nanopb_pb2",
             },
         )
 

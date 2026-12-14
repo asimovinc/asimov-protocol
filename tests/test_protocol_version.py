@@ -10,7 +10,7 @@ import unittest
 from google.protobuf.descriptor import FieldDescriptor
 
 import asimov_protocol
-from asimov_protocol.v1 import asimov_command_pb2, asimov_state_pb2
+from asimov_protocol import asimov_command_pb2, asimov_state_pb2
 
 PROTOCOL_DIR = pathlib.Path(__file__).resolve().parents[1]
 

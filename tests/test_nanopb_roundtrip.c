@@ -1,13 +1,13 @@
-/* The v1 messages as nanopb C (gen/c/v1) with the vendored runtime (gen/c/nanopb): a
+/* The generated messages with the vendored nanopb runtime (gen/c/nanopb): a
  * RobotCommand encodes and decodes back to itself, and the generated header is the runtime's
  * release (pb.h refuses another's at compile time). Run by tools/ci/protocol-check.sh and the
  * mirror's CI with the same flags the firmware uses. */
 #include <stdio.h>
 #include <string.h>
 
-#include "asimov_command.pb.h"
+#include "asimov_protocol/asimov_command.pb.h"
 #include "asimov_protocol/protocol_version.generated.h"
-#include "asimov_state.pb.h"
+#include "asimov_protocol/asimov_state.pb.h"
 #include "pb_decode.h"
 #include "pb_encode.h"
 

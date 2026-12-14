@@ -2,6 +2,8 @@ import {
   type AlertDefinition,
   AlertId,
   type AlertIdValue,
+  asimovIo,
+  asimovIoCommon,
   getAlertDefinition,
   PROTOCOL_VERSION,
   partLabels,
@@ -12,6 +14,11 @@ import {
 const protocolVersion: number = PROTOCOL_VERSION;
 void protocolVersion;
 
+const command: asimovIo.RobotCommand = new asimovIo.RobotCommand({
+  mode: asimovIoCommon.ControlMode.HOLD,
+  protocolVersion,
+});
+void command;
 
 const alertId: AlertIdValue = AlertId.BMS_LOW_SOC;
 

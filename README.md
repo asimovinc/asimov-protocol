@@ -13,7 +13,7 @@ asimov-protocol/
 ├── buf.gen.yaml        # codegen config (pinned plugin versions)
 ├── buf.gen.nanopb.yaml # the nanopb C template (the four files the firmware compiles)
 ├── MODULE.bazel        # the directory as a Bazel module (consumed by path by the firmware)
-├── v1/                 # protocol v1 — the .proto SOURCES OF TRUTH
+├── proto/              # the .proto SOURCES OF TRUTH and Buf module root
 │   ├── asimov_common.proto      # shared enums/types (robot ↔ firmware)
 │   ├── asimov_state.proto       # robot state
 │   ├── asimov_command.proto     # robot commands
@@ -28,7 +28,7 @@ asimov-protocol/
 │   ├── python/         #   resolver modules, pyproject, README, package __init__
 │   └── ts/             #   resolver modules, package.json, curated exports
 ├── gen/                # GENERATED consumer packages; never edit directly
-│   ├── c/              #   pkg/c + generated catalog data + v1/ nanopb C (+ BUILD targets)
+│   ├── c/              #   pkg/c + generated catalog data + nanopb C in include/asimov_protocol/
 │   ├── python/         #   pkg/python + generated protobuf/catalog modules
 │   └── ts/             #   pkg/ts + generated protobuf/catalog modules
 ├── scripts/generate.sh        # the ONLY writer of gen/
@@ -59,10 +59,10 @@ pnpm add "asimovinc/asimov-protocol#v1.0.0&path:gen/ts"
 
 ```c
 #include "asimov_protocol/alert_catalog.h"            // @asimov_protocol//gen/c:alert_catalog
-#include "asimov_protocol/v1/asimov_command.pb.h"     // @asimov_protocol//gen/c:v1 (nanopb)
+#include "asimov_protocol/asimov_command.pb.h"        // @asimov_protocol//gen/c:messages
 ```
 
-`gen/c/v1/*.pb.{c,h}` are the v1 messages as nanopb C, generated and committed like
+`gen/c/include/asimov_protocol/*.pb.{c,h}` are the messages as nanopb C, generated and committed like
 the Python and TypeScript packages, with the matching nanopb runtime vendored in
 `gen/c/nanopb/`. Nothing is generated at a consumer's build time.
 
@@ -83,18 +83,18 @@ onlyBuiltDependencies:
 Then:
 
 ```python
-from asimov_protocol.v1 import asimov_command_pb2, asimov_common_pb2
+from asimov_protocol import asimov_command_pb2, asimov_common_pb2
 cmd = asimov_command_pb2.RobotCommand()
 cmd.mode = asimov_common_pb2.CONTROL_MODE_MOVE
 ```
 
 ```ts
-import { asimovIo, asimovIoCommon } from "@menlo/asimov-protocol/v1";
+import { asimovIo, asimovIoCommon } from "@menlo/asimov-protocol";
 ```
 
 ## Changing the protocol
 
-1. Edit `v1/*.proto` (protocol) and/or `pkg/` (scaffolding, curated API), and
+1. Edit `proto/*.proto` (protocol) and/or `pkg/` (scaffolding, curated API), and
    **commit the source change on its own** — no generated files in it.
 2. Run `./scripts/generate-docker.sh` — generation inside the pinned toolchain
    container (zero local setup, identical to CI). Or `./scripts/generate.sh`
@@ -135,7 +135,7 @@ there are no version directories. A package release's MAJOR is that number.
 
 The protocol uses [nanopb](https://github.com/nanopb/nanopb) options
 (`max_count`, `max_size`) for embedded firmware constraints — `nanopb.proto`
-carries those definitions. The v1 file layout (bare import paths, unversioned
+carries those definitions. The module-relative file layout (bare import paths, unversioned
 packages) is **frozen** for firmware/nanopb compatibility; buf lint is
 configured accordingly.
 
@@ -143,6 +143,6 @@ configured accordingly.
 
 - **The firmware** compiles the committed nanopb C in `gen/c` (this directory is its Bazel
   module `asimov_protocol`, by path). It generates nothing itself.
-- **Edge and the Manager** install `gen/python` as a path dependency, so a `v1/` change
+- **Edge and the Manager** install `gen/python` as a path dependency, so a schema change
   reaches them in the same pull request.
 - **The Python SDK** uses the PyPI release.

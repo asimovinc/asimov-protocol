@@ -1,8 +1,7 @@
 """Asimov robot protocol buffers (generated package).
 
 Usage:
-    from asimov_protocol import PROTOCOL_VERSION
-    from asimov_protocol.v1 import asimov_command_pb2, asimov_common_pb2
+    from asimov_protocol import PROTOCOL_VERSION, asimov_command_pb2, asimov_common_pb2
 
     cmd = asimov_command_pb2.RobotCommand(protocol_version=PROTOCOL_VERSION)
     cmd.mode = asimov_common_pb2.CONTROL_MODE_MOVE
@@ -11,7 +10,6 @@ Usage:
 drops a command that states another.
 """
 
-from . import v1
 from ._protocol_version import PROTOCOL_VERSION
 from .alerts import (
     ALERT_COUNT,
@@ -35,5 +33,25 @@ __all__ = [
     "AlertSeverity",
     "get_alert_definition",
     "part_bits",
-    "v1",
+]
+
+# Protobuf module re-exports (generated).
+from . import asimov_command_pb2
+from . import asimov_common_pb2
+from . import asimov_diagnostics_pb2
+from . import asimov_state_pb2
+from . import edge_cloud_pb2
+from . import edge_eol_pb2
+from . import edge_pb2
+from . import nanopb_pb2
+
+__all__ += [
+    "asimov_command_pb2",
+    "asimov_common_pb2",
+    "asimov_diagnostics_pb2",
+    "asimov_state_pb2",
+    "edge_cloud_pb2",
+    "edge_eol_pb2",
+    "edge_pb2",
+    "nanopb_pb2",
 ]

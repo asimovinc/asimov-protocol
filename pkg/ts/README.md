@@ -3,7 +3,7 @@
 Generated protobuf package ([protobuf-es](https://github.com/bufbuild/protobuf-es))
 for the Asimov robot protocol. **Do not hand-edit anything under `gen/ts`** — produced by `scripts/generate.sh`
 (repo root); CI rejects drift. The curated public API (`src/index.ts`,
-`src/v1/index.ts`) is hand-maintained in `pkg/ts/` and copied in at generation.
+`src/index.ts`) is hand-maintained in `pkg/ts/` and copied in at generation.
 
 ```bash
 pnpm add "asimovinc/asimov-protocol#v1.0.0&path:gen/ts"
@@ -19,7 +19,7 @@ onlyBuiltDependencies:
 ```
 
 ```ts
-import { asimovIo, asimovIoCommon } from "@menlo/asimov-protocol/v1";
+import { asimovIo, asimovIoCommon } from "@menlo/asimov-protocol";
 
 const command = new asimovIo.RobotCommand();
 command.mode = asimovIoCommon.ControlMode.MOVE;

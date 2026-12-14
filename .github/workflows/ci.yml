@@ -3,7 +3,7 @@ name: CI
 # ══════════════════════════════════════════════════════════════════════════
 # What this pipeline is
 #
-# The repo's contract: committed gen/ can never drift from v1/*.proto + pkg/.
+# The repo's contract: committed gen/ can never drift from proto/*.proto + pkg/.
 # CI regenerates the same way the author does and byte-compares. On PRs, when
 # a bot credential is configured, drift is AUTO-FIXED: CI appends the
 # `gen: regenerate…` commit itself (GitHub-signed, via createCommitOnBranch —
@@ -92,7 +92,7 @@ jobs:
         run: docker build -t asimov-protocol-gen .
 
       # ── 3. Lint: are the protos well-formed/styled? ──────────────────────
-      # Rule set lives in buf.yaml (STANDARD, with the v1 layout rules
+      # Rule set lives in buf.yaml (STANDARD, with the module layout rules
       # excepted — that layout is frozen for the firmware/nanopb build).
       - name: Lint protos
         run: docker run --rm -v "$PWD:/work" -w /work --entrypoint buf asimov-protocol-gen lint
@@ -121,6 +121,10 @@ jobs:
         run: |
           git worktree add --detach .buf-against "origin/$BASE_REF"
           rm -f .buf-against/buf.yaml .buf-against/v1/buf.yaml .buf-against/v1/buf.gen.yaml
+          # Older refs use v1/ for sources; match the current config's module root.
+          if [ ! -d .buf-against/proto ] && [ -d .buf-against/v1 ]; then
+            mv .buf-against/v1 .buf-against/proto
+          fi
           cp buf.yaml .buf-against/buf.yaml
           released=$(git -c versionsort.suffix=rc tag --list 'v*' --sort=-v:refname \
             --merged HEAD --merged "origin/$BASE_REF" | sed -n 1p)
@@ -201,7 +205,7 @@ jobs:
           fi
           if [ "${{ github.event_name }}" != "pull_request" ] || [ -z "$GH_TOKEN" ]; then
             echo ""
-            echo "::error::gen/ is out of date with v1/*.proto + pkg/ (or was hand-edited)."
+            echo "::error::gen/ is out of date with proto/*.proto + pkg/ (or was hand-edited)."
             echo "::error::Run ./scripts/generate-docker.sh and commit the result."
             exit 1
           fi
@@ -249,13 +253,13 @@ jobs:
                 tests/test_fault_catalog.c \
                 -o /tmp/test_fault_catalog_short_enums
               /tmp/test_fault_catalog_short_enums
-              # The nanopb messages (gen/c/v1) with the vendored runtime (gen/c/nanopb), as
+              # The nanopb messages with the vendored runtime (gen/c/nanopb), as
               # the firmware compiles them, then a RobotCommand round trip.
-              for f in gen/c/v1/*.pb.c gen/c/nanopb/*.c; do
+              for f in gen/c/include/asimov_protocol/*.pb.c gen/c/nanopb/*.c; do
                 cc -std=c11 -Wall -Wextra -Werror -I gen/c/nanopb -c "$f" -o /tmp/smoke.o
               done
-              cc -std=c11 -Wall -Wextra -Werror -I gen/c/nanopb -I gen/c/v1 -I gen/c/include \
-                gen/c/v1/*.pb.c gen/c/nanopb/*.c tests/test_nanopb_roundtrip.c \
+              cc -std=c11 -Wall -Wextra -Werror -I gen/c/nanopb -I gen/c/include \
+                gen/c/include/asimov_protocol/*.pb.c gen/c/nanopb/*.c tests/test_nanopb_roundtrip.c \
                 -o /tmp/test_nanopb_roundtrip
               /tmp/test_nanopb_roundtrip
             '
@@ -273,7 +277,7 @@ jobs:
           /tmp/venv/bin/pip -q install "asimov-protocol @ git+file://$PWD@$(git rev-parse HEAD)#subdirectory=gen/python"
           /tmp/venv/bin/python - <<'EOF'
           import pathlib
-          from asimov_protocol.v1 import asimov_command_pb2, asimov_common_pb2
+          from asimov_protocol import asimov_command_pb2, asimov_common_pb2
           cmd = asimov_command_pb2.RobotCommand()
           cmd.mode = asimov_common_pb2.CONTROL_MODE_MOVE
           back = asimov_command_pb2.RobotCommand()
@@ -281,7 +285,7 @@ jobs:
           assert back.mode == asimov_common_pb2.CONTROL_MODE_MOVE
           pkg = pathlib.Path(asimov_command_pb2.__file__).parent
           assert (pkg / "asimov_command_pb2.pyi").exists(), "type stubs missing from install"
-          assert (pkg.parent / "py.typed").exists(), "py.typed marker missing from install"
+          assert (pkg / "py.typed").exists(), "py.typed marker missing from install"
           print("python package OK (installed via git+subdirectory, stubs present)")
           EOF
           /tmp/venv/bin/python tests/test_fault_catalog.py

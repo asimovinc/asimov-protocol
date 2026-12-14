@@ -14,7 +14,7 @@ pip install asimov-protocol
 ```
 
 ```python
-from asimov_protocol.v1 import asimov_command_pb2, asimov_common_pb2, asimov_state_pb2
+from asimov_protocol import asimov_command_pb2, asimov_common_pb2, asimov_state_pb2
 
 cmd = asimov_command_pb2.RobotCommand()
 cmd.mode = asimov_common_pb2.CONTROL_MODE_MOVE

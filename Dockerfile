@@ -18,7 +18,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends git curl ca-certificates gcc libc6-dev python3 python3-venv \
     && rm -rf /var/lib/apt/lists/*
 
-# nanopb — the protoc plugin that writes gen/c/v1/*.pb.{c,h} (buf.gen.nanopb.yaml), as the
+# nanopb — the protoc plugin that writes gen/c/include/asimov_protocol/*.pb.{c,h}, as the
 # PyPI wheel, hash-pinned, in a venv of its own with the protobuf runtime it imports. The
 # version MUST be the vendored runtime's (pkg/c/nanopb/README.md): generate.sh checks.
 ARG NANOPB_VERSION=0.4.9.1

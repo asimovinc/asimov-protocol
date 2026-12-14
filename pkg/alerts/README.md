@@ -6,7 +6,7 @@ catalog says about that code.
 
 ## What an alert is on the wire
 
-An `AlertCondition` (`v1/asimov_diagnostics.proto`) carries numbers only:
+An `AlertCondition` (`proto/asimov_diagnostics.proto`) carries numbers only:
 
 | Field | Meaning |
 |---|---|
@@ -131,8 +131,8 @@ the firmware: what is sent and logged is the code.
 
 The catalog itself sets no limit on the number of alerts. A telemetry frame
 does: its two lists, `RobotState.alerts` and `StopRecord.causes`, hold 64
-entries each (`max_count` in `v1/asimov_state.proto` and
-`v1/asimov_diagnostics.proto`), and the firmware's build fails when the
+entries each (`max_count` in `proto/asimov_state.proto` and
+`proto/asimov_diagnostics.proto`), and the firmware's build fails when the
 catalog has more alerts than that. The firmware's own tables have one entry
 per alert and grow with the catalog. To go past 64, raise the two `max_count`
 values: one alert more adds about 100 bytes to the largest frame (about 50

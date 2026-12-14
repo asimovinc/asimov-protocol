@@ -1,6 +1,6 @@
 # Releasing asimov-protocol
 
-The wire contract (`v1/*.proto`) and the packages generated from it (`gen/python`,
+The wire contract (`proto/*.proto`) and the packages generated from it (`gen/python`,
 `gen/ts`) ship together, from one tag. This page is the ritual, and the rule for changing the
 wire (below); `CLAUDE.md` has the generate-and-commit workflow.
 

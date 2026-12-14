@@ -3,7 +3,7 @@
 Every file under `gen/` (including this one) is produced by
 `../scripts/generate.sh` from:
 
-  * `../v1/*.proto`  — the protocol source of truth
+  * `../proto/*.proto`  — the protocol source of truth
   * `../PROTOCOL_VERSION` — the wire version every message carries
   * `../pkg/`        — hand-maintained package scaffolding + curated API files
 
@@ -14,5 +14,5 @@ merge. See ../CLAUDE.md for the full rules.
 Installable packages:
   * `python/` → pip/uv, `#subdirectory=gen/python`; Bazel: `@asimov_protocol//gen:python`
   * `ts/`     → pnpm,  `#…&path:gen/ts`
-  * `c/`      → the alert resolver + catalog data, the v1 messages as nanopb C (`c/v1/`)
+  * `c/`      → the alert resolver + catalog data, nanopb messages (`c/include/asimov_protocol/`)
                 and the nanopb runtime (`c/nanopb/`); Bazel: `@asimov_protocol//gen/c:*`

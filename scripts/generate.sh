@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Rebuild gen/ — the committed, installable language packages — from v1/*.proto,
+# Rebuild gen/ — the committed, installable language packages — from proto/*.proto,
 # the wire version in PROTOCOL_VERSION and the hand-maintained package scaffolding in pkg/.
 #
 # gen/ is 100% produced by this script (generated code AND scaffolding copies),
-# so NOTHING under gen/ is ever hand-edited: change protos in v1/ or curated
+# so NOTHING under gen/ is ever hand-edited: change protos in proto/ or curated
 # files in pkg/, run this, commit everything together. CI re-runs this and
 # fails on any diff (see .github/workflows/ci.yml), which mechanically rejects
 # both stale output and hand-edits inside gen/.
@@ -36,7 +36,7 @@ fi
 # FORCE=1 skips the guard (e.g. after deliberately reverting an experiment).
 if [ "${FORCE:-0}" != "1" ] && [ -n "$(git status --porcelain gen/ 2>/dev/null)" ]; then
     echo "error: gen/ has uncommitted changes — they would be destroyed." >&2
-    echo "       gen/ is never hand-edited (edit v1/ or pkg/ instead)." >&2
+    echo "       gen/ is never hand-edited (edit proto/ or pkg/ instead)." >&2
     echo "       Rerun with FORCE=1 to discard them." >&2
     exit 1
 fi
@@ -44,7 +44,7 @@ fi
 # Clean slate: gen/ is rebuilt from scratch every run so deletions in protos or
 # pkg/ propagate. (node_modules is re-created by the pinned-lockfile install.)
 rm -rf gen
-mkdir -p gen/c gen/python/src/asimov_protocol/v1 gen/ts/src/v1
+mkdir -p gen/c gen/python/src/asimov_protocol gen/ts/src
 
 # Scaffolding + curated public-API files come from pkg/ verbatim.
 cp -R pkg/c/. gen/c/
@@ -95,8 +95,8 @@ EOF
 buf generate
 
 # ── nanopb C for the firmware ───────────────────────────────────────────────
-# gen/c/v1/*.pb.{c,h}: a second template (buf.gen.nanopb.yaml) so the plugin gets only the
-# four files the firmware compiles. The plugin's release must be the vendored runtime's
+# A second template (buf.gen.nanopb.yaml) puts nanopb files in the public include tree and gives
+# the plugin only the four files the firmware compiles. Its release must be the vendored runtime's
 # (pkg/c/nanopb): the generated headers carry PB_PROTO_HEADER_VERSION and pb.h refuses
 # another release's, which would fail every consumer's compile rather than this script.
 nanopb_runtime=$(sed -nE 's/^#define NANOPB_VERSION "(nanopb-[0-9.]+)"$/\1/p' pkg/c/nanopb/pb.h)
@@ -108,7 +108,8 @@ if [ -z "$nanopb_runtime" ] || [ "$nanopb_generator_version" != "$nanopb_runtime
 fi
 buf generate --template buf.gen.nanopb.yaml
 for f in asimov_command asimov_common asimov_diagnostics asimov_state; do
-    [ -s "gen/c/v1/$f.pb.c" ] && [ -s "gen/c/v1/$f.pb.h" ] || { echo "error: nanopb did not write gen/c/v1/$f.pb.{c,h}" >&2; exit 1; }
+    path="gen/c/include/asimov_protocol/$f"
+    [ -s "$path.pb.c" ] && [ -s "$path.pb.h" ] || { echo "error: nanopb did not write $path.pb.{c,h}" >&2; exit 1; }
 done
 
 # ── Python post-processing ──────────────────────────────────────────────────
@@ -117,26 +118,27 @@ done
 # so the package imports cleanly anywhere — no sys.path injection.
 # (Temp-file dance instead of `sed -i`: BSD/macOS sed treats -i differently,
 # and this script is the documented local workflow on any OS.)
-for f in gen/python/src/asimov_protocol/v1/*_pb2.py gen/python/src/asimov_protocol/v1/*_pb2.pyi; do
+for f in gen/python/src/asimov_protocol/*_pb2.py gen/python/src/asimov_protocol/*_pb2.pyi; do
     [ -e "$f" ] || continue
     sed -E 's/^import ([a-z0-9_]+_pb2)( as | *$)/from . import \1\2/' "$f" > "$f.tmp"
     mv "$f.tmp" "$f"
 done
 
-# Package inits: plain re-exports, regenerated so a new proto file is
-# automatically exported (and a removed one automatically dropped).
+# Extend the copied package initializer so generated modules are exported
+# automatically, without duplicating the hand-maintained alert API or version.
 {
-    echo '"""Asimov protocol v1 — generated protobuf modules (do not hand-edit)."""'
-    for f in gen/python/src/asimov_protocol/v1/*_pb2.py; do
+    echo
+    echo '# Protobuf module re-exports (generated).'
+    for f in gen/python/src/asimov_protocol/*_pb2.py; do
         echo "from . import $(basename "$f" .py)"
     done
     echo
-    echo "__all__ = ["
-    for f in gen/python/src/asimov_protocol/v1/*_pb2.py; do
+    echo "__all__ += ["
+    for f in gen/python/src/asimov_protocol/*_pb2.py; do
         echo "    \"$(basename "$f" .py)\","
     done
     echo "]"
-} > gen/python/src/asimov_protocol/v1/__init__.py
+} >> gen/python/src/asimov_protocol/__init__.py
 
 # Marker so mypy/pyright consume the generated .pyi stubs.
 touch gen/python/src/asimov_protocol/py.typed
@@ -150,7 +152,7 @@ load("@rules_python//python:defs.bzl", "py_library")
 
 package(default_visibility = ["//visibility:public"])
 
-# asimov_protocol.v1.*_pb2 and the alert resolver, importable from a Bazel py_* target that
+# asimov_protocol.*_pb2 and the alert resolver, importable from a Bazel py_* target that
 # also depends on the protobuf runtime (>= the floor in python/pyproject.toml).
 py_library(
     name = "python",
@@ -166,7 +168,7 @@ cat > gen/README.md <<'EOF'
 Every file under `gen/` (including this one) is produced by
 `../scripts/generate.sh` from:
 
-  * `../v1/*.proto`  — the protocol source of truth
+  * `../proto/*.proto`  — the protocol source of truth
   * `../PROTOCOL_VERSION` — the wire version every message carries
   * `../pkg/`        — hand-maintained package scaffolding + curated API files
 
@@ -177,19 +179,17 @@ merge. See ../CLAUDE.md for the full rules.
 Installable packages:
   * `python/` → pip/uv, `#subdirectory=gen/python`; Bazel: `@asimov_protocol//gen:python`
   * `ts/`     → pnpm,  `#…&path:gen/ts`
-  * `c/`      → the alert resolver + catalog data, the v1 messages as nanopb C (`c/v1/`)
+  * `c/`      → the alert resolver + catalog data, nanopb messages (`c/include/asimov_protocol/`)
                 and the nanopb runtime (`c/nanopb/`); Bazel: `@asimov_protocol//gen/c:*`
 EOF
 
 # ── Post-generation assertions ──────────────────────────────────────────────
-# 1. Curated TS index must export every generated module. Python's v1 __init__
-#    is regenerated above so a new proto is auto-exported — but the TS index is
-#    hand-curated, and a missing entry would make the new module silently
-#    unreachable (the exports map only exposes "." and "./v1").
-for f in gen/ts/src/v1/*_pb.ts; do
+# 1. Python's root exports are generated above, but the TS index is curated.
+#    A missing entry would hide the module from consumers of the root export.
+for f in gen/ts/src/*_pb.ts; do
     base="$(basename "$f" .ts)"
-    if ! grep -q "from './${base}.js'" pkg/ts/src/v1/index.ts; then
-        echo "error: pkg/ts/src/v1/index.ts does not export './${base}.js' —" >&2
+    if ! grep -q "from './${base}.js'" pkg/ts/src/index.ts; then
+        echo "error: pkg/ts/src/index.ts does not export './${base}.js' —" >&2
         echo "       add the new module to the curated index and regenerate." >&2
         exit 1
     fi
@@ -207,4 +207,4 @@ if [ -z "$py_ver" ] || [ "$py_ver" != "$ts_ver" ] || [ "$py_ver" != "$init_ver" 
     exit 1
 fi
 
-echo "OK: rebuilt gen/ (python + ts + c) from v1/*.proto + pkg/ (version $py_ver, protocol_version $protocol_version)"
+echo "OK: rebuilt gen/ (python + ts + c) from proto/*.proto + pkg/ (version $py_ver, protocol_version $protocol_version)"

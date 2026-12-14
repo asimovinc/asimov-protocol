@@ -1,7 +1,7 @@
 # scripts/ — the generation entrypoints
 
 Two scripts, one job: rebuild `gen/` (the committed C, Python, and TypeScript
-consumer packages) from `v1/*.proto` + `pkg/`. They are the ONLY writers of
+consumer packages) from `proto/*.proto` + `pkg/`. They are the ONLY writers of
 `gen/`.
 (A third, `ci-push-regen.sh`, is CI-only: it pushes the auto-fix regeneration
 commit as a GitHub-SIGNED commit via the `createCommitOnBranch` API — see the
@@ -41,7 +41,7 @@ What it does, in order (the "generation flow" — same list as CLAUDE.md):
    plugins (machine-independent bytes), TS via the local protoc-gen-es.
 7. **Python import rewrite** — protoc's bare sibling imports → relative
    (`from . import x_pb2`), so no `sys.path` tricks.
-8. **Regenerate `v1/__init__.py`** (auto-exports every module) + `py.typed`.
+8. **Append generated protobuf exports to the Python package initializer** and add `py.typed`.
 9. **Emit `gen/README.md`** (the do-not-edit guide, itself generated).
 10. **Assertions**: curated TS index exports every generated module; version
    agrees across pyproject / package.json / `__version__`. Exit 1 on any miss.

@@ -7,7 +7,7 @@
 # in sync) is identical everywhere without a local protoc install. protoc-gen-es
 # is local, pinned by ts/package.json + its lockfile.
 #
-# The v1 module compiles files at its root (bare proto paths — shared with the
+# The proto module compiles files at its root (bare proto paths — shared with the
 # firmware's nanopb build), so protoc emits bare sibling imports; generate.sh
 # rewrites them to package-relative (`from . import x_pb2`) so the Python
 # package needs no sys.path tricks.
@@ -20,14 +20,14 @@ plugins:
   # emitted bytes and false-fail the drift gate on untouched protos.
   - remote: buf.build/protocolbuffers/python:v29.3
     revision: 1
-    out: gen/python/src/asimov_protocol/v1
+    out: gen/python/src/asimov_protocol
   - remote: buf.build/protocolbuffers/pyi:v29.3
     revision: 1
-    out: gen/python/src/asimov_protocol/v1
+    out: gen/python/src/asimov_protocol
   # TypeScript via protobuf-es (pinned in pkg/ts's package.json, installed
   # into gen/ts by generate.sh before this runs)
   - local: gen/ts/node_modules/.bin/protoc-gen-es
-    out: gen/ts/src/v1
+    out: gen/ts/src
     opt:
       - target=ts
       - import_extension=none

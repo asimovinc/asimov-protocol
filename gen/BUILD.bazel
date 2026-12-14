@@ -3,7 +3,7 @@ load("@rules_python//python:defs.bzl", "py_library")
 
 package(default_visibility = ["//visibility:public"])
 
-# asimov_protocol.v1.*_pb2 and the alert resolver, importable from a Bazel py_* target that
+# asimov_protocol.*_pb2 and the alert resolver, importable from a Bazel py_* target that
 # also depends on the protobuf runtime (>= the floor in python/pyproject.toml).
 py_library(
     name = "python",

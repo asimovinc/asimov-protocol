@@ -14,16 +14,16 @@ names describe both trees:
 - `alert_catalog_data.generated.{h,c}` is the catalog as rows, read by
   `alert_catalog.c` only;
 - `BUILD.bazel` (copied verbatim) declares the Bazel targets: `alert_catalog`,
-  `nanopb` (the runtime vendored in `nanopb/`, see its README) and `v1` (the
-  nanopb C the generation flow writes to `v1/` from `../v1/*.proto`).
+  `nanopb` (the runtime vendored in `nanopb/`, see its README) and `messages` (the
+  nanopb C generated next to the public headers in `include/asimov_protocol/`).
 
 The alert catalog is a self-contained library: it does not depend on nanopb or
-on a generated protobuf type. The firmware depends on it, and on the v1
+on a generated protobuf type. The firmware depends on it, and on the
 messages, through the module `asimov_protocol` (`../../MODULE.bazel`):
 
 ```text
 @asimov_protocol//gen/c:alert_catalog
-@asimov_protocol//gen/c:v1
+@asimov_protocol//gen/c:messages
 ```
 
 Include the public API:
@@ -73,5 +73,5 @@ The advice for the user (`check`) is in the Python and TypeScript packages only.
 The `_E` and `_S` suffixes follow the firmware's naming of enums and structs.
 
 Edit the maintained files under `pkg/c/`, never their copies under `gen/c/`.
-Change alerts in `pkg/alerts/catalog.json` and messages in `v1/*.proto`, then
+Change alerts in `pkg/alerts/catalog.json` and messages in `proto/*.proto`, then
 run `./scripts/generate-docker.sh`.

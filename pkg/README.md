@@ -4,7 +4,7 @@ The **editable half** of every consumer package. The `c/`, `python/`, and `ts/`
 directories hold language-native package structure and resolver behavior that
 humans review and maintain. `scripts/generate.sh` copies those directories
 verbatim into `gen/`, then adds protobuf bindings and catalog data generated
-from `v1/` and `pkg/alerts/`.
+from `proto/` and `pkg/alerts/`.
 
 This split keeps maintained behavior reviewable without pretending generated
 protobuf and catalog rows are source. To change packaging or public API, edit
@@ -36,8 +36,7 @@ pkg/
     ├── README.md               # the installable package's own README
     └── src/
         ├── alerts.ts           # alert lookup: definition, part names, reason text
-        ├── index.ts            # curated public API (re-exports ./v1)
-        └── v1/index.ts         # curated per-module re-exports + convenience
+        └── index.ts            # curated public API and per-module re-exports
                                 #   types — generate.sh ASSERTS this exports
                                 #   every generated *_pb.ts module
 ```
@@ -45,7 +44,7 @@ pkg/
 What does NOT live here: generated protobuf modules (`*_pb2.py`, `*_pb.ts`),
 generated catalog data (`_alert_catalog.py`, `_alert_catalog.generated.ts`,
 `alert_catalog*.generated.{h,c}`), the generated C `BUILD.bazel`, the Python
-`v1/__init__.py`, `py.typed`, and `gen/README.md`. Those are produced by the
+the Python initializer's protobuf exports, `py.typed`, and `gen/README.md`. Those are produced by the
 generator itself.
 
 Rules of thumb:
@@ -53,7 +52,7 @@ Rules of thumb:
 - Bump the version? Change it in THREE places together — `python/pyproject.toml`,
   `ts/package.json`, `python/src/asimov_protocol/__init__.py` — generate.sh
   asserts they agree (tags are immutable, so mismatches must die pre-tag).
-- Added a proto file? Add its `export * as …` line to `ts/src/v1/index.ts`
+- Added a proto file? Add its `export * as …` line to `ts/src/index.ts`
   (generate.sh errors if you forget; Python auto-exports).
 - After ANY edit here: `./scripts/generate-docker.sh`, then commit this change
   and the regenerated `gen/` (separate commits — see CLAUDE.md workflow).

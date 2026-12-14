@@ -5,7 +5,7 @@ The agent rulebook for this repo — the **source of truth** for how to work her
 
 ## What this repo is
 
-The Asimov robot protobuf definitions (`v1/*.proto`) — the wire contract shared
+The Asimov robot protobuf definitions (`proto/*.proto`) — the wire contract shared
 by Edge, the Manager and the C firmware (via nanopb) — plus the
 **committed, installable language packages and C contract headers** built from
 them under `gen/`. The Python package is published to PyPI as
@@ -15,7 +15,7 @@ artifacts are consumed from git tags.
 ## Layout — three zones, three rules
 
 ```
-v1/*.proto   SOURCE OF TRUTH — the protocol. Edit here.
+proto/*.proto   SOURCE OF TRUTH — the protocol. Edit here.
 PROTOCOL_VERSION  the wire version every message carries (RELEASING.md). Edit here.
 pkg/         HAND-MAINTAINED — C/Python/TS package structure, language-native
              resolver logic, packaging metadata, READMEs, and curated exports.
@@ -28,7 +28,7 @@ gen/         GENERATED — never edit ANYTHING under gen/, including its README.
 
 ## The workflow (non-negotiable)
 
-1. Edit `v1/*.proto` and/or `pkg/`, and **commit the source change on its own**
+1. Edit `proto/*.proto` and/or `pkg/`, and **commit the source change on its own**
    — a commit that touches NO generated files. This is the reviewable, human
    commit.
 2. Run `./scripts/generate-docker.sh` — the recommended path: runs generation
@@ -85,23 +85,23 @@ In order (each step exists for a reason; don't reorder casually):
 5. **`pnpm install --frozen-lockfile --ignore-scripts`** in `gen/ts` — installs
    the exact pinned `protoc-gen-es` from the lockfile (scripts skipped: the
    package's `prepare`/tsc runs at consume time, not now).
-6. **`buf generate`** — compiles `v1/*.proto` and dispatches to the plugins:
+6. **`buf generate`** — compiles `proto/*.proto` and dispatches to the plugins:
    Python + `.pyi` via version+revision-pinned REMOTE plugins (run on buf's
    servers → machine-independent bytes), TS via the local `protoc-gen-es`.
    Then `buf generate --template buf.gen.nanopb.yaml`: the four files the
-   firmware compiles, as nanopb C into `gen/c/v1/` through the `protoc-gen-nanopb`
+   firmware compiles, as nanopb C into `gen/c/include/asimov_protocol/` through the `protoc-gen-nanopb`
    wheel the Dockerfile pins, after checking that its release is the runtime
    vendored in `pkg/c/nanopb/` (the generated headers refuse any other).
 7. **Python import rewrite** — protoc emits bare sibling imports
    (`import x_pb2`) because the protos compile at module root; a portable sed
    rewrites them to relative (`from . import x_pb2`) so the package needs no
    `sys.path` tricks.
-8. **Regenerate `v1/__init__.py`** (auto-exports every module — a new proto is
+8. **Append protobuf module exports to the Python package initializer** (a new proto is
    exported without human action), drop the `py.typed` marker, and write
    `gen/BUILD.bazel` (the Python package as a Bazel `py_library`; the C targets
    are `pkg/c/BUILD.bazel`, copied in step 3).
 9. **Emit `gen/README.md`** — the do-not-edit guide, itself generated.
-10. **Assertions** (fail loudly, exit 1): the curated TS `v1/index.ts` exports
+10. **Assertions** (fail loudly, exit 1): the curated TS `src/index.ts` exports
    every generated `*_pb.ts` (a new proto can't be silently unreachable to TS
    consumers); the version agrees across pyproject / package.json /
    `__version__` (tags are immutable — a mismatch must die before tagging).
@@ -114,10 +114,10 @@ against what you committed — that diff being empty is the whole guarantee.
 - **Never hand-edit `gen/`.** Regeneration is the only writer.
 - **Never bypass `scripts/generate.sh`** (don't invoke `buf generate` directly
   — the script pins toolchain versions and post-processes Python imports).
-- **The v1 proto layout is FROZEN** (files at module root, bare import paths,
-  unversioned packages `asimov.io` / `menlo.edge`): the firmware nanopb build
-  and every committed consumer compile it that way. buf lint is configured
-  around this; do not "fix" the layout.
+- **Keep proto paths stable relative to the Buf module root** (files at the
+  root, bare imports, unversioned packages `asimov.io` / `menlo.edge`).
+  Python and TypeScript expose bindings at their package roots; C exposes
+  them under `asimov_protocol/`. These paths are independent of the wire version.
 - **A breaking wire change raises `PROTOCOL_VERSION`**, by one and once per robot
   release, in the same PR as the firmware/Edge/Manager/SDK changes; never a new
   version directory or a copy of the protos. A removed field's number is
@@ -154,14 +154,14 @@ onlyBuiltDependencies:
 ## Consumers to keep in mind
 
 - **Edge and the Manager** (robot's `apps/edge`, `apps/manager`): install
-  `gen/python` as a uv path dependency, so a v1 change is tested against them in
+  `gen/python` as a uv path dependency, so a schema change is tested against them in
   the same PR.
 - **the SDK** (robot's `sdk/`): uses the PyPI release; it is mirrored and must
   stay self-contained.
 - **the firmware** (robot's `firmware/`): depends on this directory as the Bazel
   module `asimov_protocol` (`MODULE.bazel`, by path) and compiles the committed
-  `gen/c/v1/*.pb.c` with the vendored runtime; it generates nothing itself. So
-  a v1 change reaches it only through a regenerated `gen/c/v1/`, which the drift
+  `gen/c/include/asimov_protocol/*.pb.c` with the vendored runtime; it generates nothing itself. So
+  a schema change reaches it only through regenerated bindings, which the drift
   gate guarantees. `buf.gen.nanopb.yaml` is the template; keep its `paths` to
   the files the firmware compiles.
 
