@@ -49,11 +49,13 @@ class AlertId(IntEnum):
     POLICY_DEADLINE_MISS = 6101
     POLICY_INFERENCE_TIMEOUT = 6102
     INFERENCE_JITTER = 6103
+    POLICY_FILE_NOT_FOUND = 6104
+    POLICY_LOAD_FAILED = 6105
     INVALID_GAINS = 6200
     WATCHDOG_TIMEOUT = 7000
 
 
-ALERT_COUNT = 37
+ALERT_COUNT = 39
 
 PART_KIND_DATA = (
     {
@@ -438,6 +440,26 @@ ALERT_CATALOG_DATA = (
         "why": (),
         "reading": {"unit": "ms", "of": "the newest policy run"},
         "check": "If it stays, send the firmware log to Menlo.",
+    },
+    {
+        "code": 6104,
+        "name": "POLICY_FILE_NOT_FOUND",
+        "severity": "critical",
+        "parts": "robot",
+        "title": "The full-body walking policy file was not found.",
+        "why": (),
+        "reading": None,
+        "check": "Check the selected path in the firmware log, provision the model there, and restart the firmware.",
+    },
+    {
+        "code": 6105,
+        "name": "POLICY_LOAD_FAILED",
+        "severity": "critical",
+        "parts": "robot",
+        "title": "The full-body walking policy could not be loaded.",
+        "why": (),
+        "reading": None,
+        "check": "Check the firmware log for the load error, fix or replace the selected model, and restart the firmware.",
     },
     {
         "code": 6200,

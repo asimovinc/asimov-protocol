@@ -200,6 +200,13 @@ export class RobotState extends Message<RobotState> {
    */
   stopped = false;
 
+  /**
+   * Raw SHA-256 of the successfully loaded full-body velocity policy, if any.
+   *
+   * @generated from field: optional bytes fullbody_policy_sha256 = 34;
+   */
+  fullbodyPolicySha256?: Uint8Array;
+
   constructor(data?: PartialMessage<RobotState>) {
     super();
     proto3.util.initPartial(data, this);
@@ -233,6 +240,7 @@ export class RobotState extends Message<RobotState> {
     { no: 31, name: "alerts", kind: "message", T: AlertCondition, repeated: true },
     { no: 32, name: "stop", kind: "message", T: StopRecord },
     { no: 33, name: "stopped", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
+    { no: 34, name: "fullbody_policy_sha256", kind: "scalar", T: 12 /* ScalarType.BYTES */, opt: true },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): RobotState {

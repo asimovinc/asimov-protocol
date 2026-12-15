@@ -46,12 +46,14 @@ export const AlertId = {
   POLICY_DEADLINE_MISS: 6101,
   POLICY_INFERENCE_TIMEOUT: 6102,
   INFERENCE_JITTER: 6103,
+  POLICY_FILE_NOT_FOUND: 6104,
+  POLICY_LOAD_FAILED: 6105,
   INVALID_GAINS: 6200,
   WATCHDOG_TIMEOUT: 7000,
 } as const;
 export type AlertIdValue = typeof AlertId[keyof typeof AlertId];
 
-export const ALERT_COUNT = 37;
+export const ALERT_COUNT = 39;
 
 export type AlertPartKindName = "robot" | "motor" | "joint" | "bus" | "thread" | "battery_protection";
 
@@ -609,6 +611,26 @@ export const ALERT_CATALOG_DATA: readonly AlertCatalogEntry[] = [
       "of": "the newest policy run"
     },
     "check": "If it stays, send the firmware log to Menlo."
+  },
+  {
+    "code": 6104,
+    "name": "POLICY_FILE_NOT_FOUND",
+    "severity": "critical",
+    "parts": "robot",
+    "title": "The full-body walking policy file was not found.",
+    "why": [],
+    "reading": null,
+    "check": "Check the selected path in the firmware log, provision the model there, and restart the firmware."
+  },
+  {
+    "code": 6105,
+    "name": "POLICY_LOAD_FAILED",
+    "severity": "critical",
+    "parts": "robot",
+    "title": "The full-body walking policy could not be loaded.",
+    "why": [],
+    "reading": null,
+    "check": "Check the firmware log for the load error, fix or replace the selected model, and restart the firmware."
   },
   {
     "code": 6200,

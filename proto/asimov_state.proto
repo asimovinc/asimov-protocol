@@ -75,6 +75,9 @@ message RobotState {
     // True while the robot is stopped: it holds FAULT_DAMP until the firmware
     // restarts. In every frame.
     bool stopped = 33;
+
+    // Raw SHA-256 of the successfully loaded full-body velocity policy, if any.
+    optional bytes fullbody_policy_sha256 = 34 [(nanopb).max_size = 32, (nanopb).fixed_length = true];
 }
 
 // Battery management system summary

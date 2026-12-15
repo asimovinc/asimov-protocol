@@ -92,11 +92,13 @@ typedef enum {
     ALERT_POLICY_DEADLINE_MISS = 32,  /**< 6101: The control loop missed its deadline. */
     ALERT_POLICY_INFERENCE_TIMEOUT = 33,  /**< 6102: A run of the walking policy took too long. */
     ALERT_INFERENCE_JITTER = 34,  /**< 6103: A run of the walking policy took much longer than usual. */
-    ALERT_INVALID_GAINS = 35,  /**< 6200: A command asked for motor gains above the allowed range. The firmware limited them. */
-    ALERT_WATCHDOG_TIMEOUT = 36  /**< 7000: A firmware thread stopped running. */
+    ALERT_POLICY_FILE_NOT_FOUND = 35,  /**< 6104: The full-body walking policy file was not found. */
+    ALERT_POLICY_LOAD_FAILED = 36,  /**< 6105: The full-body walking policy could not be loaded. */
+    ALERT_INVALID_GAINS = 37,  /**< 6200: A command asked for motor gains above the allowed range. The firmware limited them. */
+    ALERT_WATCHDOG_TIMEOUT = 38  /**< 7000: A firmware thread stopped running. */
 } AlertId_E;
 
-#define ALERT_COUNT 37  /**< Alerts in the catalog, and rows in ALERT_CATALOG_DATA. */
+#define ALERT_COUNT 39  /**< Alerts in the catalog, and rows in ALERT_CATALOG_DATA. */
 
 /** The alert codes: AlertCondition.code on the wire. */
 enum {
@@ -135,6 +137,8 @@ enum {
     ALERT_CODE_POLICY_DEADLINE_MISS = 6101,
     ALERT_CODE_POLICY_INFERENCE_TIMEOUT = 6102,
     ALERT_CODE_INFERENCE_JITTER = 6103,
+    ALERT_CODE_POLICY_FILE_NOT_FOUND = 6104,
+    ALERT_CODE_POLICY_LOAD_FAILED = 6105,
     ALERT_CODE_INVALID_GAINS = 6200,
     ALERT_CODE_WATCHDOG_TIMEOUT = 7000
 };

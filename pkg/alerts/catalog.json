@@ -308,6 +308,16 @@
       "check": "If it stays, send the firmware log to Menlo."
     },
     {
+      "code": 6104, "name": "POLICY_FILE_NOT_FOUND", "severity": "critical", "parts": "robot",
+      "title": "The full-body walking policy file was not found.",
+      "check": "Check the selected path in the firmware log, provision the model there, and restart the firmware."
+    },
+    {
+      "code": 6105, "name": "POLICY_LOAD_FAILED", "severity": "critical", "parts": "robot",
+      "title": "The full-body walking policy could not be loaded.",
+      "check": "Check the firmware log for the load error, fix or replace the selected model, and restart the firmware."
+    },
+    {
       "code": 6200, "name": "INVALID_GAINS", "severity": "warning", "parts": "motor",
       "title": "A command asked for motor gains above the allowed range. The firmware limited them.",
       "why": [
