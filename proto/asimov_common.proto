@@ -20,7 +20,7 @@ enum ControlMode {
 // Command control type - determines how commands are interpreted
 enum CommandControl {
     COMMAND_CONTROL_POLICY = 0;       // Velocity -> ONNX policy -> joints
-    COMMAND_CONTROL_TRAJECTORY = 1;   // All joints direct trajectory
+    COMMAND_CONTROL_DIRECT_JOINT_CONTROL = 1; // Joint targets and gains
     reserved 2;                       // Was MIXED, removed
 }
 

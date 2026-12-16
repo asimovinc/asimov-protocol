@@ -17,8 +17,8 @@ message VelocityCommand {
     float vyaw = 3;   // Yaw rate [rad/s]
 }
 
-// All trajectory: all joints direct trajectory
-message AllTrajectory {
+// Direct joint control: one set of joint targets and gains.
+message DirectJointControl {
     repeated float positions = 1 [(nanopb).max_count = 25];
     repeated float kp = 2       [(nanopb).max_count = 25];
     repeated float kd = 3       [(nanopb).max_count = 25];
@@ -44,14 +44,16 @@ message RobotCommand {
         // POLICY mode: send velocity, ONNX handles everything
         VelocityCommand policy = 3;
 
-        // TRAJECTORY mode: all joints direct
-        AllTrajectory all_trajectory = 5;
-
         // EOL mode: single-motor calibration/test
         EolCommand eol = 9;
+
+        // DIRECT_JOINT_CONTROL: explicit joint targets and gains
+        DirectJointControl direct_joint_control = 13;
     }
 
     reserved 4;  // Was MixedTrajectory mixed
+    reserved 5;  // Retired indexed joint command payload.
+    reserved "all_trajectory";
 
     uint64 timestamp_us = 6;
     uint32 sequence = 7;

@@ -21,7 +21,7 @@ typedef enum _asimov_io_ControlMode {
 /* Command control type - determines how commands are interpreted */
 typedef enum _asimov_io_CommandControl {
     asimov_io_CommandControl_COMMAND_CONTROL_POLICY = 0, /* Velocity -> ONNX policy -> joints */
-    asimov_io_CommandControl_COMMAND_CONTROL_TRAJECTORY = 1 /* All joints direct trajectory */
+    asimov_io_CommandControl_COMMAND_CONTROL_DIRECT_JOINT_CONTROL = 1 /* Joint targets and gains */
 } asimov_io_CommandControl;
 
 /* EOL (End-of-Line) actions for factory/field calibration */
@@ -42,8 +42,8 @@ extern "C" {
 #define _asimov_io_ControlMode_ARRAYSIZE ((asimov_io_ControlMode)(asimov_io_ControlMode_CONTROL_MODE_FAULT_DAMP+1))
 
 #define _asimov_io_CommandControl_MIN asimov_io_CommandControl_COMMAND_CONTROL_POLICY
-#define _asimov_io_CommandControl_MAX asimov_io_CommandControl_COMMAND_CONTROL_TRAJECTORY
-#define _asimov_io_CommandControl_ARRAYSIZE ((asimov_io_CommandControl)(asimov_io_CommandControl_COMMAND_CONTROL_TRAJECTORY+1))
+#define _asimov_io_CommandControl_MAX asimov_io_CommandControl_COMMAND_CONTROL_DIRECT_JOINT_CONTROL
+#define _asimov_io_CommandControl_ARRAYSIZE ((asimov_io_CommandControl)(asimov_io_CommandControl_COMMAND_CONTROL_DIRECT_JOINT_CONTROL+1))
 
 #define _asimov_io_EolAction_MIN asimov_io_EolAction_EOL_MOVE_MOTOR
 #define _asimov_io_EolAction_MAX asimov_io_EolAction_EOL_FINALIZE

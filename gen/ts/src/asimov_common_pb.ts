@@ -59,16 +59,16 @@ export enum CommandControl {
   POLICY = 0,
 
   /**
-   * All joints direct trajectory
+   * Joint targets and gains
    *
-   * @generated from enum value: COMMAND_CONTROL_TRAJECTORY = 1;
+   * @generated from enum value: COMMAND_CONTROL_DIRECT_JOINT_CONTROL = 1;
    */
-  TRAJECTORY = 1,
+  DIRECT_JOINT_CONTROL = 1,
 }
 // Retrieve enum metadata with: proto3.getEnumType(CommandControl)
 proto3.util.setEnumType(CommandControl, "asimov.io.CommandControl", [
   { no: 0, name: "COMMAND_CONTROL_POLICY" },
-  { no: 1, name: "COMMAND_CONTROL_TRAJECTORY" },
+  { no: 1, name: "COMMAND_CONTROL_DIRECT_JOINT_CONTROL" },
 ]);
 
 /**

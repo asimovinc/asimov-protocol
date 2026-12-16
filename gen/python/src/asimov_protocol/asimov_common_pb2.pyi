@@ -14,7 +14,7 @@ class ControlMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
 class CommandControl(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     COMMAND_CONTROL_POLICY: _ClassVar[CommandControl]
-    COMMAND_CONTROL_TRAJECTORY: _ClassVar[CommandControl]
+    COMMAND_CONTROL_DIRECT_JOINT_CONTROL: _ClassVar[CommandControl]
 
 class EolAction(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -27,7 +27,7 @@ CONTROL_MODE_HOLD: ControlMode
 CONTROL_MODE_MOVE: ControlMode
 CONTROL_MODE_FAULT_DAMP: ControlMode
 COMMAND_CONTROL_POLICY: CommandControl
-COMMAND_CONTROL_TRAJECTORY: CommandControl
+COMMAND_CONTROL_DIRECT_JOINT_CONTROL: CommandControl
 EOL_MOVE_MOTOR: EolAction
 EOL_ZERO_ENCODER: EolAction
 EOL_SET_CAN_ID: EolAction

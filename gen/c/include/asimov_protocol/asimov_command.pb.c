@@ -9,7 +9,7 @@
 PB_BIND(asimov_io_VelocityCommand, asimov_io_VelocityCommand, AUTO)
 
 
-PB_BIND(asimov_io_AllTrajectory, asimov_io_AllTrajectory, 2)
+PB_BIND(asimov_io_DirectJointControl, asimov_io_DirectJointControl, 2)
 
 
 PB_BIND(asimov_io_EolCommand, asimov_io_EolCommand, AUTO)

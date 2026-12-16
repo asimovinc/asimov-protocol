@@ -10,7 +10,7 @@ import unittest
 from google.protobuf.descriptor import FieldDescriptor
 
 import asimov_protocol
-from asimov_protocol import asimov_command_pb2, asimov_state_pb2
+from asimov_protocol import asimov_command_pb2, asimov_common_pb2, asimov_state_pb2
 
 PROTOCOL_DIR = pathlib.Path(__file__).resolve().parents[1]
 
@@ -33,6 +33,25 @@ class ProtocolVersionTests(unittest.TestCase):
                 self.assertEqual(field.number, number)
                 self.assertEqual(field.type, FieldDescriptor.TYPE_UINT32)
                 self.assertIsNone(field.containing_oneof)
+
+    def test_direct_joint_control_uses_new_field(self):
+        # A MOVE command with field 13: one joint at 1 rad with kp=2 and kd=3.
+        packet = bytes.fromhex("08 02 10 01 6a 12 0a 04 0000803f 12 04 00000040 1a 04 00004040")
+        cmd = asimov_command_pb2.RobotCommand.FromString(packet)
+        self.assertEqual(cmd.mode, asimov_common_pb2.CONTROL_MODE_MOVE)
+        self.assertEqual(cmd.command_control, asimov_common_pb2.COMMAND_CONTROL_DIRECT_JOINT_CONTROL)
+        self.assertEqual(cmd.WhichOneof("command_data"), "direct_joint_control")
+        self.assertIsInstance(cmd.direct_joint_control, asimov_command_pb2.DirectJointControl)
+        self.assertEqual(list(cmd.direct_joint_control.positions), [1.0])
+        self.assertEqual(list(cmd.direct_joint_control.kp), [2.0])
+        self.assertEqual(list(cmd.direct_joint_control.kd), [3.0])
+        self.assertEqual(cmd.SerializeToString(), packet)
+
+    def test_retired_field_five_is_not_a_direct_joint_control_payload(self):
+        packet = bytes.fromhex("08 02 10 01 2a 12 0a 04 0000803f 12 04 00000040 1a 04 00004040")
+        cmd = asimov_command_pb2.RobotCommand.FromString(packet)
+        self.assertEqual(cmd.command_control, asimov_common_pb2.COMMAND_CONTROL_DIRECT_JOINT_CONTROL)
+        self.assertIsNone(cmd.WhichOneof("command_data"))
 
 
 class BreakingRulesTests(unittest.TestCase):

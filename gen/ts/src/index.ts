@@ -31,7 +31,7 @@ export * as nanopb from './nanopb_pb.js';
 
 export type { ControlMode, CommandControl, EolAction } from './asimov_common_pb.js';
 export type { RobotState, EolMotorStatus } from './asimov_state_pb.js';
-export type { RobotCommand, VelocityCommand, EolCommand } from './asimov_command_pb.js';
+export type { RobotCommand, VelocityCommand, DirectJointControl, EolCommand } from './asimov_command_pb.js';
 export type {
   EdgeMessage,
   EdgeState,

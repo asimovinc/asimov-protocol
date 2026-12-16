@@ -4,6 +4,7 @@ import {
   type AlertIdValue,
   asimovIo,
   asimovIoCommon,
+  type DirectJointControl,
   getAlertDefinition,
   PROTOCOL_VERSION,
   partLabels,
@@ -19,6 +20,8 @@ const command: asimovIo.RobotCommand = new asimovIo.RobotCommand({
   protocolVersion,
 });
 void command;
+const direct: DirectJointControl = new asimovIo.DirectJointControl({ positions: [1] });
+void direct;
 
 const alertId: AlertIdValue = AlertId.BMS_LOW_SOC;
 

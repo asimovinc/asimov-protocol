@@ -65,11 +65,11 @@ export class VelocityCommand extends Message<VelocityCommand> {
 }
 
 /**
- * All trajectory: all joints direct trajectory
+ * Direct joint control: one set of joint targets and gains.
  *
- * @generated from message asimov.io.AllTrajectory
+ * @generated from message asimov.io.DirectJointControl
  */
-export class AllTrajectory extends Message<AllTrajectory> {
+export class DirectJointControl extends Message<DirectJointControl> {
   /**
    * @generated from field: repeated float positions = 1;
    */
@@ -85,33 +85,33 @@ export class AllTrajectory extends Message<AllTrajectory> {
    */
   kd: number[] = [];
 
-  constructor(data?: PartialMessage<AllTrajectory>) {
+  constructor(data?: PartialMessage<DirectJointControl>) {
     super();
     proto3.util.initPartial(data, this);
   }
 
   static readonly runtime: typeof proto3 = proto3;
-  static readonly typeName = "asimov.io.AllTrajectory";
+  static readonly typeName = "asimov.io.DirectJointControl";
   static readonly fields: FieldList = proto3.util.newFieldList(() => [
     { no: 1, name: "positions", kind: "scalar", T: 2 /* ScalarType.FLOAT */, repeated: true },
     { no: 2, name: "kp", kind: "scalar", T: 2 /* ScalarType.FLOAT */, repeated: true },
     { no: 3, name: "kd", kind: "scalar", T: 2 /* ScalarType.FLOAT */, repeated: true },
   ]);
 
-  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): AllTrajectory {
-    return new AllTrajectory().fromBinary(bytes, options);
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): DirectJointControl {
+    return new DirectJointControl().fromBinary(bytes, options);
   }
 
-  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): AllTrajectory {
-    return new AllTrajectory().fromJson(jsonValue, options);
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): DirectJointControl {
+    return new DirectJointControl().fromJson(jsonValue, options);
   }
 
-  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): AllTrajectory {
-    return new AllTrajectory().fromJsonString(jsonString, options);
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): DirectJointControl {
+    return new DirectJointControl().fromJsonString(jsonString, options);
   }
 
-  static equals(a: AllTrajectory | PlainMessage<AllTrajectory> | undefined, b: AllTrajectory | PlainMessage<AllTrajectory> | undefined): boolean {
-    return proto3.util.equals(AllTrajectory, a, b);
+  static equals(a: DirectJointControl | PlainMessage<DirectJointControl> | undefined, b: DirectJointControl | PlainMessage<DirectJointControl> | undefined): boolean {
+    return proto3.util.equals(DirectJointControl, a, b);
   }
 }
 
@@ -223,20 +223,20 @@ export class RobotCommand extends Message<RobotCommand> {
     case: "policy";
   } | {
     /**
-     * TRAJECTORY mode: all joints direct
-     *
-     * @generated from field: asimov.io.AllTrajectory all_trajectory = 5;
-     */
-    value: AllTrajectory;
-    case: "allTrajectory";
-  } | {
-    /**
      * EOL mode: single-motor calibration/test
      *
      * @generated from field: asimov.io.EolCommand eol = 9;
      */
     value: EolCommand;
     case: "eol";
+  } | {
+    /**
+     * DIRECT_JOINT_CONTROL: explicit joint targets and gains
+     *
+     * @generated from field: asimov.io.DirectJointControl direct_joint_control = 13;
+     */
+    value: DirectJointControl;
+    case: "directJointControl";
   } | { case: undefined; value?: undefined } = { case: undefined };
 
   /**
@@ -279,8 +279,8 @@ export class RobotCommand extends Message<RobotCommand> {
     { no: 1, name: "mode", kind: "enum", T: proto3.getEnumType(ControlMode) },
     { no: 2, name: "command_control", kind: "enum", T: proto3.getEnumType(CommandControl) },
     { no: 3, name: "policy", kind: "message", T: VelocityCommand, oneof: "command_data" },
-    { no: 5, name: "all_trajectory", kind: "message", T: AllTrajectory, oneof: "command_data" },
     { no: 9, name: "eol", kind: "message", T: EolCommand, oneof: "command_data" },
+    { no: 13, name: "direct_joint_control", kind: "message", T: DirectJointControl, oneof: "command_data" },
     { no: 6, name: "timestamp_us", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
     { no: 7, name: "sequence", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },
     { no: 8, name: "protocol_version", kind: "scalar", T: 13 /* ScalarType.UINT32 */ },

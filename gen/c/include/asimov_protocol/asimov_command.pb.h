@@ -18,15 +18,15 @@ typedef struct _asimov_io_VelocityCommand {
     float vyaw; /* Yaw rate [rad/s] */
 } asimov_io_VelocityCommand;
 
-/* All trajectory: all joints direct trajectory */
-typedef struct _asimov_io_AllTrajectory {
+/* Direct joint control: one set of joint targets and gains. */
+typedef struct _asimov_io_DirectJointControl {
     pb_size_t positions_count;
     float positions[25];
     pb_size_t kp_count;
     float kp[25];
     pb_size_t kd_count;
     float kd[25];
-} asimov_io_AllTrajectory;
+} asimov_io_DirectJointControl;
 
 /* EOL command: single-motor operations for factory/field calibration */
 typedef struct _asimov_io_EolCommand {
@@ -46,10 +46,10 @@ typedef struct _asimov_io_RobotCommand {
     union {
         /* POLICY mode: send velocity, ONNX handles everything */
         asimov_io_VelocityCommand policy;
-        /* TRAJECTORY mode: all joints direct */
-        asimov_io_AllTrajectory all_trajectory;
         /* EOL mode: single-motor calibration/test */
         asimov_io_EolCommand eol;
+        /* DIRECT_JOINT_CONTROL: explicit joint targets and gains */
+        asimov_io_DirectJointControl direct_joint_control;
     } command_data;
     uint64_t timestamp_us;
     uint32_t sequence;
@@ -71,11 +71,11 @@ extern "C" {
 
 /* Initializer values for message structs */
 #define asimov_io_VelocityCommand_init_default   {0, 0, 0}
-#define asimov_io_AllTrajectory_init_default     {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}
+#define asimov_io_DirectJointControl_init_default {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}
 #define asimov_io_EolCommand_init_default        {_asimov_io_EolAction_MIN, 0, 0, 0, 0, 0}
 #define asimov_io_RobotCommand_init_default      {_asimov_io_ControlMode_MIN, _asimov_io_CommandControl_MIN, 0, {asimov_io_VelocityCommand_init_default}, 0, 0, 0, 0}
 #define asimov_io_VelocityCommand_init_zero      {0, 0, 0}
-#define asimov_io_AllTrajectory_init_zero        {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}
+#define asimov_io_DirectJointControl_init_zero   {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}
 #define asimov_io_EolCommand_init_zero           {_asimov_io_EolAction_MIN, 0, 0, 0, 0, 0}
 #define asimov_io_RobotCommand_init_zero         {_asimov_io_ControlMode_MIN, _asimov_io_CommandControl_MIN, 0, {asimov_io_VelocityCommand_init_zero}, 0, 0, 0, 0}
 
@@ -83,9 +83,9 @@ extern "C" {
 #define asimov_io_VelocityCommand_vx_tag         1
 #define asimov_io_VelocityCommand_vy_tag         2
 #define asimov_io_VelocityCommand_vyaw_tag       3
-#define asimov_io_AllTrajectory_positions_tag    1
-#define asimov_io_AllTrajectory_kp_tag           2
-#define asimov_io_AllTrajectory_kd_tag           3
+#define asimov_io_DirectJointControl_positions_tag 1
+#define asimov_io_DirectJointControl_kp_tag      2
+#define asimov_io_DirectJointControl_kd_tag      3
 #define asimov_io_EolCommand_action_tag          1
 #define asimov_io_EolCommand_motor_id_tag        2
 #define asimov_io_EolCommand_position_tag        3
@@ -95,8 +95,8 @@ extern "C" {
 #define asimov_io_RobotCommand_mode_tag          1
 #define asimov_io_RobotCommand_command_control_tag 2
 #define asimov_io_RobotCommand_policy_tag        3
-#define asimov_io_RobotCommand_all_trajectory_tag 5
 #define asimov_io_RobotCommand_eol_tag           9
+#define asimov_io_RobotCommand_direct_joint_control_tag 13
 #define asimov_io_RobotCommand_timestamp_us_tag  6
 #define asimov_io_RobotCommand_sequence_tag      7
 #define asimov_io_RobotCommand_protocol_version_tag 8
@@ -110,12 +110,12 @@ X(a, STATIC,   SINGULAR, FLOAT,    vyaw,              3)
 #define asimov_io_VelocityCommand_CALLBACK NULL
 #define asimov_io_VelocityCommand_DEFAULT NULL
 
-#define asimov_io_AllTrajectory_FIELDLIST(X, a) \
+#define asimov_io_DirectJointControl_FIELDLIST(X, a) \
 X(a, STATIC,   REPEATED, FLOAT,    positions,         1) \
 X(a, STATIC,   REPEATED, FLOAT,    kp,                2) \
 X(a, STATIC,   REPEATED, FLOAT,    kd,                3)
-#define asimov_io_AllTrajectory_CALLBACK NULL
-#define asimov_io_AllTrajectory_DEFAULT NULL
+#define asimov_io_DirectJointControl_CALLBACK NULL
+#define asimov_io_DirectJointControl_DEFAULT NULL
 
 #define asimov_io_EolCommand_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, UENUM,    action,            1) \
@@ -131,32 +131,32 @@ X(a, STATIC,   SINGULAR, UINT32,   new_can_id,        6)
 X(a, STATIC,   SINGULAR, UENUM,    mode,              1) \
 X(a, STATIC,   SINGULAR, UENUM,    command_control,   2) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (command_data,policy,command_data.policy),   3) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (command_data,all_trajectory,command_data.all_trajectory),   5) \
 X(a, STATIC,   SINGULAR, UINT64,   timestamp_us,      6) \
 X(a, STATIC,   SINGULAR, UINT32,   sequence,          7) \
 X(a, STATIC,   SINGULAR, UINT32,   protocol_version,   8) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (command_data,eol,command_data.eol),   9) \
-X(a, STATIC,   SINGULAR, UINT64,   firmware_epoch_id,  11)
+X(a, STATIC,   SINGULAR, UINT64,   firmware_epoch_id,  11) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (command_data,direct_joint_control,command_data.direct_joint_control),  13)
 #define asimov_io_RobotCommand_CALLBACK NULL
 #define asimov_io_RobotCommand_DEFAULT NULL
 #define asimov_io_RobotCommand_command_data_policy_MSGTYPE asimov_io_VelocityCommand
-#define asimov_io_RobotCommand_command_data_all_trajectory_MSGTYPE asimov_io_AllTrajectory
 #define asimov_io_RobotCommand_command_data_eol_MSGTYPE asimov_io_EolCommand
+#define asimov_io_RobotCommand_command_data_direct_joint_control_MSGTYPE asimov_io_DirectJointControl
 
 extern const pb_msgdesc_t asimov_io_VelocityCommand_msg;
-extern const pb_msgdesc_t asimov_io_AllTrajectory_msg;
+extern const pb_msgdesc_t asimov_io_DirectJointControl_msg;
 extern const pb_msgdesc_t asimov_io_EolCommand_msg;
 extern const pb_msgdesc_t asimov_io_RobotCommand_msg;
 
 /* Defines for backwards compatibility with code written before nanopb-0.4.0 */
 #define asimov_io_VelocityCommand_fields &asimov_io_VelocityCommand_msg
-#define asimov_io_AllTrajectory_fields &asimov_io_AllTrajectory_msg
+#define asimov_io_DirectJointControl_fields &asimov_io_DirectJointControl_msg
 #define asimov_io_EolCommand_fields &asimov_io_EolCommand_msg
 #define asimov_io_RobotCommand_fields &asimov_io_RobotCommand_msg
 
 /* Maximum encoded size of messages (where known) */
 #define ASIMOV_IO_ASIMOV_COMMAND_PB_H_MAX_SIZE   asimov_io_RobotCommand_size
-#define asimov_io_AllTrajectory_size             375
+#define asimov_io_DirectJointControl_size        375
 #define asimov_io_EolCommand_size                29
 #define asimov_io_RobotCommand_size              416
 #define asimov_io_VelocityCommand_size           15

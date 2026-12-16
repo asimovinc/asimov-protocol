@@ -17,7 +17,7 @@ class VelocityCommand(_message.Message):
     vyaw: float
     def __init__(self, vx: _Optional[float] = ..., vy: _Optional[float] = ..., vyaw: _Optional[float] = ...) -> None: ...
 
-class AllTrajectory(_message.Message):
+class DirectJointControl(_message.Message):
     __slots__ = ("positions", "kp", "kd")
     POSITIONS_FIELD_NUMBER: _ClassVar[int]
     KP_FIELD_NUMBER: _ClassVar[int]
@@ -44,12 +44,12 @@ class EolCommand(_message.Message):
     def __init__(self, action: _Optional[_Union[_asimov_common_pb2.EolAction, str]] = ..., motor_id: _Optional[int] = ..., position: _Optional[float] = ..., kp: _Optional[float] = ..., kd: _Optional[float] = ..., new_can_id: _Optional[int] = ...) -> None: ...
 
 class RobotCommand(_message.Message):
-    __slots__ = ("mode", "command_control", "policy", "all_trajectory", "eol", "timestamp_us", "sequence", "protocol_version", "firmware_epoch_id")
+    __slots__ = ("mode", "command_control", "policy", "eol", "direct_joint_control", "timestamp_us", "sequence", "protocol_version", "firmware_epoch_id")
     MODE_FIELD_NUMBER: _ClassVar[int]
     COMMAND_CONTROL_FIELD_NUMBER: _ClassVar[int]
     POLICY_FIELD_NUMBER: _ClassVar[int]
-    ALL_TRAJECTORY_FIELD_NUMBER: _ClassVar[int]
     EOL_FIELD_NUMBER: _ClassVar[int]
+    DIRECT_JOINT_CONTROL_FIELD_NUMBER: _ClassVar[int]
     TIMESTAMP_US_FIELD_NUMBER: _ClassVar[int]
     SEQUENCE_FIELD_NUMBER: _ClassVar[int]
     PROTOCOL_VERSION_FIELD_NUMBER: _ClassVar[int]
@@ -57,10 +57,10 @@ class RobotCommand(_message.Message):
     mode: _asimov_common_pb2.ControlMode
     command_control: _asimov_common_pb2.CommandControl
     policy: VelocityCommand
-    all_trajectory: AllTrajectory
     eol: EolCommand
+    direct_joint_control: DirectJointControl
     timestamp_us: int
     sequence: int
     protocol_version: int
     firmware_epoch_id: int
-    def __init__(self, mode: _Optional[_Union[_asimov_common_pb2.ControlMode, str]] = ..., command_control: _Optional[_Union[_asimov_common_pb2.CommandControl, str]] = ..., policy: _Optional[_Union[VelocityCommand, _Mapping]] = ..., all_trajectory: _Optional[_Union[AllTrajectory, _Mapping]] = ..., eol: _Optional[_Union[EolCommand, _Mapping]] = ..., timestamp_us: _Optional[int] = ..., sequence: _Optional[int] = ..., protocol_version: _Optional[int] = ..., firmware_epoch_id: _Optional[int] = ...) -> None: ...
+    def __init__(self, mode: _Optional[_Union[_asimov_common_pb2.ControlMode, str]] = ..., command_control: _Optional[_Union[_asimov_common_pb2.CommandControl, str]] = ..., policy: _Optional[_Union[VelocityCommand, _Mapping]] = ..., eol: _Optional[_Union[EolCommand, _Mapping]] = ..., direct_joint_control: _Optional[_Union[DirectJointControl, _Mapping]] = ..., timestamp_us: _Optional[int] = ..., sequence: _Optional[int] = ..., protocol_version: _Optional[int] = ..., firmware_epoch_id: _Optional[int] = ...) -> None: ...
