@@ -22,7 +22,7 @@ from .alerts import (
     part_bits,
 )
 
-__version__ = "1.3.0rc4"
+__version__ = "2.0.0a1"
 __all__ = [
     "ALERT_COUNT",
     "PROTOCOL_VERSION",
