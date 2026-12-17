@@ -108,12 +108,7 @@ import { asimovIo, asimovIoCommon } from "@menlo/asimov-protocol";
    drift gate (fails if you forgot step 2/3), a Python install/round-trip
    smoke, and a TypeScript build. See CLAUDE.md for the step-by-step
    generation flow.
-5. Releases are cut in robot (`RELEASING.md`): `prepare-release` opens the
-   version PR, then a `protocol/v1.x.y` tag on its merge. The tag must equal the
-   version in `pkg/python/pyproject.toml`; robot's `protocol-release.yml` checks that, builds `gen/python` and uploads it to PyPI via
-   trusted publishing (the `pypi` environment). Consumers upgrade by bumping
-   the version in their dependency line. Which number to pick (candidates are
-   `1.3.0rc1`, PEP 440 spelling): `RELEASING.md`.
+5. Releases are cut in robot (`RELEASING.md`): `prepare-release` opens the version PR, then a `protocol/v1.x.y` tag on its merge. The tag must equal the version in `pkg/python/pyproject.toml`; robot's `protocol-release.yml` checks that and, once approved, tags this repository `v1.x.y`. That tag runs `.github/workflows/release.yml` here, which builds `gen/python` and uploads it to PyPI via trusted publishing (the `pypi` environment). Consumers upgrade by bumping the version in their dependency line. Which number to pick (candidates are `1.3.0rc1`, PEP 440 spelling): `RELEASING.md`.
 
 **Never hand-edit anything under `gen/`** — it is 100% script-produced
 (generated code and verbatim copies of `pkg/`), and the drift gate rejects any

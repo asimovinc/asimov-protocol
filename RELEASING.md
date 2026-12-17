@@ -18,7 +18,7 @@ wire (below); `CLAUDE.md` has the generate-and-commit workflow.
 
 A release ties the two: **its MAJOR is the wire version it carries** (`2.x` sends
 `protocol_version` 2). `tools/release/bump.py` refuses another MAJOR, and
-`protocol-release.yml` checks the wheel. Between releases `main` may already speak the next
+`protocol-release.yml` and `release.yml` check the wheel. Between releases `main` may already speak the next
 wire while its package version is still the last release's.
 
 ## Changing the wire
@@ -78,8 +78,7 @@ the release PR.
 
 ## The ritual
 
-This directory is `protocol/` of Menlo's robot repository; asimovinc/asimov-protocol is its
-mirror. Releases start in robot.
+This directory is `protocol/` of Menlo's robot repository; asimovinc/asimov-protocol is its mirror. Releases are decided in robot and published from the mirror.
 
 1. **Release PR.** Run the `prepare-release` workflow in robot (Actions → prepare-release →
    package `protocol`, version `2.0.0rc1`), or
@@ -95,13 +94,9 @@ mirror. Releases start in robot.
    git tag -a protocol/v2.0.0rc1 -m "asimov-protocol 2.0.0rc1" && git push origin protocol/v2.0.0rc1
    ```
 
-3. Robot's `protocol-release.yml` refuses a tag that is not on `main`, runs the CI checks on the
-   tagged tree, builds `gen/python`, refuses if the tag and the package version differ,
-   twine-checks, then waits for the `pypi` environment's reviewer. Approve; it waits for the
-   mirror to hold that tree, uploads `asimov-protocol` to PyPI, tags the mirrored commit
-   `v2.0.0rc1` on asimov-protocol and publishes the GitHub Release there. (The TypeScript
-   package and the C artifacts are consumed from that tag.)
-4. Consumers release: edge, manager and firmware already build this in-tree Protocol. The SDK
+3. Robot's `protocol-release.yml` refuses a tag that is not on `main`, runs the CI checks on the tagged tree, builds `gen/python`, refuses if the tag and the package version differ, twine-checks, then waits for the `pypi` environment's reviewer. Approve; it waits for the mirror to hold that tree, tags the mirrored commit `v2.0.0rc1` on asimov-protocol, and ends.
+4. That tag runs asimov-protocol's own `.github/workflows/release.yml`: it builds `gen/python` from the public tree, checks the version and wire MAJOR again, uploads `asimov-protocol` to PyPI, checks PyPI holds exactly those files, and publishes the GitHub Release. (The TypeScript package and the C artifacts are consumed from that tag.)
+5. Consumers release: edge, manager and firmware already build this in-tree Protocol. The SDK
    release names this published PyPI release (prepare-release's `protocol_version` input), which
    moves `sdk/pyproject.toml` and `sdk/uv.lock` to it before the SDK mirror advances. With a new
    MAJOR the SDK's bound moves too, and `bump.py` requires the SDK to speak that wire
@@ -111,10 +106,7 @@ Tags never move and PyPI never accepts a version twice. A mistake gets a new PAT
 
 ## What stops a wrong release
 
-Releases are tagged on robot `main`; there are no release branches. The **`pypi` environment**
-(one required reviewer) and the **ancestry check** in `protocol-release.yml` (the tagged commit
-is on `main`'s first-parent line) make a wrong release impossible rather than merely
-discouraged. On asimov-protocol only the mirror App writes `main` and `v*` tags.
+Releases are tagged on robot `main`; there are no release branches. The **`pypi` environment** in robot (one required reviewer) and the **ancestry check** in `protocol-release.yml` (the tagged commit is on `main`'s first-parent line) make a wrong release impossible rather than merely discouraged. On asimov-protocol only the mirror App writes `main` and creates `v*` tags, and its `pypi` environment deploys from `v*` tags only.
 
 ## Dry run
 
@@ -126,8 +118,4 @@ Locally:
 
 ## Authentication
 
-There is no PyPI token. The publish job holds `id-token: write`; GitHub mints a short-lived
-OIDC token for the run and PyPI exchanges it for a 15-minute upload token because a
-*trusted publisher* rule on the project says: owner `asimovinc`, repo `robot`,
-workflow `protocol-release.yml`, environment `pypi`. The `pypi` environment's required
-reviewer is the human gate.
+There is no PyPI token. The publish job of asimov-protocol's `release.yml` holds `id-token: write`; GitHub mints a short-lived OIDC token for the run and PyPI exchanges it for a 15-minute upload token because a *trusted publisher* rule on the project says: owner `asimovinc`, repo `asimov-protocol`, workflow `release.yml`, environment `pypi`. So PyPI records the public repository as the source. The human gate is the reviewer on robot's `pypi` environment, before the mirror is tagged; robot itself holds no PyPI credential.

@@ -1,0 +1,171 @@
+# Publish asimov-protocol from a v<version> tag. RELEASING.md is the ritual.
+#
+# Robot's protocol-release.yml decides a release: it checks the tagged tree, waits for its
+# reviewer, then tags the commit here that mirrors it. Only the mirror App may create v* tags in
+# this repository. This workflow builds and publishes that public tree:
+#
+#   build    gen/python at the tag -> sdist + wheel; tag, wheel version and wire MAJOR checked
+#   publish  in the `pypi` environment (v* tags only): uploads to PyPI by trusted publishing
+#            (publisher: this repository, release.yml, pypi) and checks PyPI holds these files
+#   release  the GitHub Release: install line, commits since the previous v* tag, the files
+#
+# Re-run failed jobs only (a full re-run rebuilds, which is refused if the bytes differ from what
+# PyPI already holds). A file PyPI already has is skipped and compared by hash, a draft Release is
+# completed and a published one is checked against SHA256SUMS.
+name: release
+on:
+  push:
+    tags: ['v*']
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: the tag is annotated and on main
+        env: { TAG: '${{ github.ref_name }}', GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -euo pipefail
+          # Asked of the API: the checkout may have fetched the tag as a lightweight ref.
+          type=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.type)
+          [ "$type" = tag ] || { echo "::error::$TAG is a lightweight tag"; exit 1; }
+          c=$(git rev-parse "$TAG^{commit}")
+          # Not `rev-list | grep -q`: grep stops at the match, rev-list dies of SIGPIPE, and
+          # pipefail fails the step for a commit that is on main.
+          grep -qxF "$c" <(git rev-list --first-parent origin/main) || { echo "::error::$TAG is not a commit of main's first-parent history"; exit 1; }
+      - uses: astral-sh/setup-uv@v6
+        with: { enable-cache: false }
+      # The build sees nothing but the tracked gen/python tree of the tag.
+      - name: build gen/python at the tag
+        env: { TAG: '${{ github.ref_name }}' }
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/py" && git archive "$TAG^{commit}:gen/python" | tar -x -C "$RUNNER_TEMP/py"
+          (cd "$RUNNER_TEMP/py" && uv build --out-dir "$GITHUB_WORKSPACE/dist")
+      - id: meta
+        name: tag and wheel agree on the version, and its MAJOR is the wire version it carries
+        env: { TAG: '${{ github.ref_name }}' }
+        run: |
+          set -euo pipefail
+          uvx --with packaging python - <<'PY' >> "$GITHUB_OUTPUT"
+          import glob, os, re, sys, zipfile
+          from email.parser import HeaderParser
+          from packaging.version import Version
+          (whl,) = glob.glob("dist/*.whl")
+          z = zipfile.ZipFile(whl)
+          (meta,) = [n for n in z.namelist() if n.endswith(".dist-info/METADATA")]
+          h = HeaderParser().parsestr(z.read(meta).decode())
+          tag_version = os.environ["TAG"].removeprefix("v")
+          if h["Name"] != "asimov-protocol" or h["Version"] != tag_version:
+              sys.exit(f"::error::tag says {tag_version}, wheel says {h['Name']} {h['Version']}")
+          if Version(tag_version).is_devrelease:
+              sys.exit("::error::.dev versions are not released")
+          # RELEASING.md: a release's MAJOR is the protocol_version its messages carry.
+          wire = re.search(r"^PROTOCOL_VERSION = (\d+)$", z.read("asimov_protocol/_protocol_version.py").decode(), re.M)
+          if not wire or int(wire[1]) != Version(tag_version).major:
+              sys.exit(f"::error::{tag_version} carries protocol_version {wire[1] if wire else '?'}: "
+                       "a release's MAJOR is its wire version (PROTOCOL_VERSION)")
+          print(f"version={tag_version}")
+          print(f"prerelease={str(Version(tag_version).is_prerelease).lower()}")
+          PY
+          cat "$GITHUB_OUTPUT"
+      - name: check distributions
+        run: |
+          set -euo pipefail
+          uvx twine check dist/*
+          for f in asimov_protocol/py.typed asimov_protocol/asimov_state_pb2.pyi licenses/LICENSE; do
+            grep -qF "$f" <(python3 -m zipfile -l dist/*.whl) || { echo "::error::wheel has no $f"; exit 1; }
+          done
+          grep -E '^Requires-Dist: protobuf' <(unzip -p dist/*.whl '*/METADATA')
+          (cd dist && sha256sum -- *.whl *.tar.gz > SHA256SUMS && cat SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with: { name: protocol-dist, path: dist/, retention-days: 30 }
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi              # deployable from v* tags only
+      url: https://pypi.org/project/asimov-protocol/${{ needs.build.outputs.version }}/
+    permissions:
+      id-token: write         # trusted publishing
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: protocol-dist, path: dist/ }
+      - name: files to upload (the build's, without SHA256SUMS)
+        run: mkdir upload && cp dist/*.whl dist/*.tar.gz upload/
+      - uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
+        with: { packages-dir: upload/, skip-existing: true }   # a re-run; the next step compares hashes
+      - name: PyPI holds exactly these files
+        run: |
+          set -euo pipefail
+          sort dist/SHA256SUMS > ours.sums
+          # PyPI's JSON is served through a CDN and can list none or one of the files for a
+          # while after an upload: retry fetch and compare together, fail only on a stable mismatch.
+          for _ in $(seq 40); do
+            if curl -fsS "https://pypi.org/pypi/asimov-protocol/$VERSION/json" -o pypi.json; then
+              jq -r '.urls[] | "\(.digests.sha256)  \(.filename)"' pypi.json | sort > pypi.sums
+              diff -q ours.sums pypi.sums >/dev/null && { echo "PyPI holds exactly these files"; exit 0; }
+            fi
+            sleep 15
+          done
+          diff ours.sums pypi.sums || true
+          echo "::error::PyPI's asimov-protocol $VERSION files differ from this build (10 min)"; exit 1
+
+  # Created as a draft, files attached, then published: a failed upload never leaves a public
+  # Release with missing files, and a re-run completes a draft or checks a published one.
+  release:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write         # the GitHub Release
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      PRERELEASE: ${{ needs.build.outputs.prerelease }}
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: protocol-dist, path: dist/ }
+      - name: GitHub Release
+        run: |
+          set -euo pipefail
+          R=$GITHUB_REPOSITORY
+          if draft=$(gh release view "$TAG" -R "$R" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [ "$draft" = false ]; then
+              mkdir have && gh release download "$TAG" -R "$R" -D have -p '*.whl' -p '*.tar.gz' -p SHA256SUMS
+              (cd have && sort SHA256SUMS | diff - <(sort ../dist/SHA256SUMS) && sha256sum -c --quiet SHA256SUMS) \
+                || { echo "::error::published release $TAG does not hold this build's files"; exit 1; }
+              echo "release $TAG is published with these files"; exit 0
+            fi
+            gh release upload "$TAG" -R "$R" --clobber dist/*
+          else
+            # No CHANGELOG: the notes are the install line and the commits since the last v* tag.
+            prev=$(git describe --tags --abbrev=0 --match 'v*' "$TAG^{commit}^" 2>/dev/null || true)
+            {
+              printf '### Install\n\n```bash\npip install asimov-protocol==%s\n```\n\n' "$VERSION"
+              if [ -n "$prev" ]; then
+                printf '### Commits since %s\n\n' "$prev"
+                git log --no-merges --format='- %s (%h)' "$prev..$TAG^{commit}"
+                printf '\n**Full diff**: https://github.com/%s/compare/%s...%s\n' "$R" "$prev" "$TAG"
+              fi
+            } > notes.md
+            flags=(); [ "$PRERELEASE" = true ] && flags+=(--prerelease)
+            gh release create "$TAG" -R "$R" --verify-tag --draft \
+              --title "asimov-protocol $VERSION" --notes-file notes.md "${flags[@]}" dist/*
+          fi
+          want=$(cd dist && ls | sort); got=$(gh release view "$TAG" -R "$R" --json assets --jq '.assets[].name' | sort)
+          [ "$want" = "$got" ] || { echo "::error::release assets: want [$want], got [$got]"; exit 1; }
+          gh release edit "$TAG" -R "$R" --draft=false

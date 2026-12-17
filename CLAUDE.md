@@ -46,10 +46,7 @@ gen/         GENERATED — never edit ANYTHING under gen/, including its README.
    regenerate → drift gate → C compile/resolver smoke (normal and
    `-fshort-enums`) → Python install/round-trip smoke → TS build and
    alert-catalog/header checks.
-5. Releases are cut in robot, not here: the `prepare-release` workflow opens the
-   version PR, and a `protocol/vX.Y.Z` tag on its merge makes robot's
-   `protocol-release.yml` publish to PyPI and tag `vX.Y.Z` on the asimov-protocol
-   mirror (RELEASING.md); X is `PROTOCOL_VERSION`. Consumers bump the version.
+5. Releases are cut in robot, not here: the `prepare-release` workflow opens the version PR, and a `protocol/vX.Y.Z` tag on its merge makes robot's `protocol-release.yml` tag `vX.Y.Z` on the asimov-protocol mirror; that tag runs the mirror's `.github/workflows/release.yml`, which publishes to PyPI (RELEASING.md); X is `PROTOCOL_VERSION`. Consumers bump the version.
 
 **Auto-fix**: if you push only the source commit and forget step 2–3, the PR
 drift gate regenerates and pushes the `gen: regenerate …` commit for you. The
