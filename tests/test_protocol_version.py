@@ -55,19 +55,30 @@ class ProtocolVersionTests(unittest.TestCase):
 
 
 class BreakingRulesTests(unittest.TestCase):
-    def rules(self, protocol_version: str, released: str) -> subprocess.CompletedProcess:
-        """Run scripts/breaking-rules.sh on a tree whose PROTOCOL_VERSION holds protocol_version."""
+    def rules(self, protocol_version: str, released: str, *, tags: list[str] | None = None,
+              prefix: str = "v") -> subprocess.CompletedProcess:
+        """Run scripts/breaking-rules.sh on a tree whose PROTOCOL_VERSION holds protocol_version:
+        with <released>, or with `--tags <prefix>` and these tag names on stdin."""
         with tempfile.TemporaryDirectory() as tmp:
             tree = pathlib.Path(tmp)
             (tree / "scripts").mkdir()
             shutil.copy(PROTOCOL_DIR / "scripts" / "breaking-rules.sh", tree / "scripts")
             (tree / "PROTOCOL_VERSION").write_text(f"# The wire version.\n{protocol_version}\n")
+            args = [released] if tags is None else ["--tags", prefix]
             return subprocess.run(
-                ["bash", str(tree / "scripts" / "breaking-rules.sh"), released],
+                ["bash", str(tree / "scripts" / "breaking-rules.sh"), *args],
+                input="".join(f"{t}\n" for t in tags or []),
                 capture_output=True,
                 text=True,
                 check=False,
             )
+
+    def assert_rules_from_tags(self, protocol_version: str, tags: list[str], expected: str,
+                               released: str, prefix: str = "v") -> None:
+        """--tags gives `expected` and names `released` as the last release it compared with."""
+        result = self.rules(protocol_version, "", tags=tags, prefix=prefix)
+        self.assertEqual((result.returncode, result.stdout), (0, f"{expected}\n"), result.stderr)
+        self.assertIn(f"({released})" if released else "no release to compare with", result.stderr)
 
     def assert_rules(self, protocol_version: str, released: str, expected: str) -> None:
         result = self.rules(protocol_version, released)
@@ -106,6 +117,34 @@ class BreakingRulesTests(unittest.TestCase):
 
     def test_a_release_must_be_a_version(self):
         self.assert_refused("2", "main", "not a release version")
+
+    # --tags: the last release picked from tag names, as robot's protocol-check.sh (protocol/v*)
+    # and the mirror's ci.yml (v*) call it. RELEASING.md: an alpha publishes the next wire for
+    # testing and freezes nothing; a beta or a candidate freezes it.
+    def test_an_alpha_freezes_nothing(self):
+        self.assert_rules_from_tags("2", ["v2.0.0a2", "v2.0.0a1", "v1.3.0rc4"], "WIRE", "1.3.0rc4")
+
+    def test_a_candidate_after_an_alpha_freezes_the_wire(self):
+        self.assert_rules_from_tags("2", ["v2.0.0a1", "v1.3.0rc4", "v2.0.0rc1"], "FILE", "2.0.0rc1")
+
+    def test_a_beta_after_an_alpha_freezes_the_wire(self):
+        self.assert_rules_from_tags("2", ["v2.0.0a1", "v2.0.0b1", "v1.3.0rc4"], "FILE", "2.0.0b1")
+
+    def test_with_no_tags_every_field_is_kept(self):
+        self.assert_rules_from_tags("2", [], "FILE", "")
+        self.assert_rules_from_tags("2", ["v2.0.0a1"], "FILE", "")   # an alpha alone releases nothing
+
+    def test_tags_are_ranked_in_pep440_order_not_listed_order(self):
+        # b < rc < final for one base; the numbers alone would put b3 above rc1, 1.10 below 1.9
+        self.assert_rules_from_tags("2", ["v1.4.0b3", "v1.4.0rc1", "v1.4.0"], "WIRE", "1.4.0")
+        self.assert_rules_from_tags("2", ["v1.4.0", "v1.4.0rc1", "v1.4.0b3"], "WIRE", "1.4.0")
+        self.assert_rules_from_tags("2", ["v1.9.0", "v1.10.0"], "WIRE", "1.10.0")
+
+    def test_only_release_spellings_with_the_prefix_count(self):
+        self.assert_rules_from_tags("2", ["protocol/v2.0.0", "v1.3.0rc4"], "WIRE", "1.3.0rc4")
+        self.assert_rules_from_tags("2", ["v2.0.0.dev1", "v2.0.0-rc1", "v1.3.0rc4"], "WIRE", "1.3.0rc4")
+        self.assert_rules_from_tags("2", ["protocol/v2.0.0a1", "protocol/v1.3.0rc4", "v2.0.0"],
+                                    "WIRE", "1.3.0rc4", prefix="protocol/v")
 
 
 if __name__ == "__main__":

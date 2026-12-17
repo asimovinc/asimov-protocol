@@ -35,10 +35,7 @@ and a breaking change raises the number instead of copying the protos.
 - **Once per robot release.** After the raise, every breaking change until the next release
   rides on the same number. `scripts/breaking-rules.sh` refuses a second raise, and a number
   below the last release's.
-- **CI's rules follow the number.** `buf breaking` against the PR's base uses `FILE` while
-  `PROTOCOL_VERSION` is the last release's (the MAJOR of the highest `protocol/v*` tag in the
-  PR or its base), and `WIRE` once it is one above. A release candidate counts: the first
-  `protocol/v2.*` tag, `2.0.0rc1` included, freezes protocol 2, and a later break needs 3.
+- **CI's rules follow the number.** `buf breaking` against the PR's base uses `FILE` while `PROTOCOL_VERSION` is the last release's (the MAJOR of the highest `protocol/v*` tag in the PR or its base, alphas left out), and `WIRE` once it is one above. A beta or release candidate counts: the first such `protocol/v2.*` tag, `2.0.0rc1` included, freezes protocol 2, and a later break needs 3. An alpha (`2.0.0a1`) does not: it publishes protocol 2 for testing while protocol 2 may still break, so only install one on purpose (`pip install asimov-protocol==2.0.0a1`). A robot release can't pair with an alpha either (`tools/release/check-release.sh`), nor can an SDK release name one as its Protocol floor (`tools/release/bump.py`), so robots and the published SDK only ship a frozen wire.
 - **Under `WIRE`** a field may go if its number is `reserved`, and a field that changes type
   takes a new number, so each commit stays readable by the one before it. CI refuses a type
   change an older reader would misparse (`uint32` to `string`). buf lets a change it calls
@@ -94,8 +91,8 @@ This directory is `protocol/` of Menlo's robot repository; asimovinc/asimov-prot
    git tag -a protocol/v2.0.0rc1 -m "asimov-protocol 2.0.0rc1" && git push origin protocol/v2.0.0rc1
    ```
 
-3. Robot's `protocol-release.yml` refuses a tag that is not on `main`, runs the CI checks on the tagged tree, builds `gen/python`, refuses if the tag and the package version differ, twine-checks, then waits for the `pypi` environment's reviewer. Approve; it waits for the mirror to hold that tree, tags the mirrored commit `v2.0.0rc1` on asimov-protocol, and ends.
-4. That tag runs asimov-protocol's own `.github/workflows/release.yml`: it builds `gen/python` from the public tree, checks the version and wire MAJOR again, uploads `asimov-protocol` to PyPI, checks PyPI holds exactly those files, and publishes the GitHub Release. (The TypeScript package and the C artifacts are consumed from that tag.)
+3. Robot's `protocol-release.yml` refuses a tag that is not on `main`, runs the CI checks on the tagged tree, builds `gen/python`, refuses if the tag and the package version differ, twine-checks, then waits for the `pypi` environment's reviewer. Approve; it waits for the mirror to hold that tree, tags the mirrored commit `v2.0.0rc1` on asimov-protocol, then waits for the mirror's release run (step 4) and fails if that run fails. The release is done when robot's run is green.
+4. That tag runs asimov-protocol's own `.github/workflows/release.yml`: it builds `gen/python` from the public tree, checks the version and wire MAJOR again, uploads `asimov-protocol` to PyPI, checks PyPI holds exactly those files, and publishes the GitHub Release. (The TypeScript package and the C artifacts are consumed from that tag.) The tag comes before the upload and never moves, so if this run fails the tag exists without a package: fix the cause (the PyPI trusted publisher, the `pypi` environment, a workflow error), re-run the failed jobs of that run on asimov-protocol (a file PyPI already has is compared, not uploaded again), then re-run the failed job in robot.
 5. Consumers release: edge, manager and firmware already build this in-tree Protocol. The SDK
    release names this published PyPI release (prepare-release's `protocol_version` input), which
    moves `sdk/pyproject.toml` and `sdk/uv.lock` to it before the SDK mirror advances. With a new

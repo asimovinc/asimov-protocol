@@ -107,7 +107,8 @@ jobs:
       #
       # The rules follow the wire version (RELEASING.md, scripts/breaking-rules.sh):
       # FILE while PROTOCOL_VERSION is the last release's (the highest v* tag in
-      # this branch or its base), WIRE once it is one above it.
+      # this branch or its base, alphas left out: an alpha is published for
+      # testing while the wire may still break), WIRE once it is one above it.
       #
       # Mechanics: the against side is a git worktree of the base with its buf
       # config replaced by THIS ref's (config only affects module layout;
@@ -126,9 +127,8 @@ jobs:
             mv .buf-against/v1 .buf-against/proto
           fi
           cp buf.yaml .buf-against/buf.yaml
-          released=$(git -c versionsort.suffix=rc tag --list 'v*' --sort=-v:refname \
-            --merged HEAD --merged "origin/$BASE_REF" | sed -n 1p)
-          rules=$(./scripts/breaking-rules.sh "${released#v}")
+          rules=$(git tag --list 'v*' --merged HEAD --merged "origin/$BASE_REF" \
+            | ./scripts/breaking-rules.sh --tags v)
           config=$(sed "s/^    - FILE\$/    - $rules/" buf.yaml)
           status=0
           docker run --rm -v "$PWD:/work" -w /work --entrypoint buf asimov-protocol-gen \
