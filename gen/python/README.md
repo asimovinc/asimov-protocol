@@ -84,7 +84,7 @@ or an explicit pin.
 Generated from the `.proto` files in
 [asimovinc/asimov-protocol](https://github.com/asimovinc/asimov-protocol) by that
 repository's toolchain; do not edit the installed modules. Higher-level Python clients:
-[`menlo-sdk`](https://pypi.org/project/menlo-sdk/) drives the robot,
+[`asimovinc-sdk`](https://pypi.org/project/asimovinc-sdk/) drives the robot,
 [`menlo-robot-sdk`](https://pypi.org/project/menlo-robot-sdk/) talks to the Robot Control Service.
 
 MIT.
