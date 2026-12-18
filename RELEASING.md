@@ -97,7 +97,7 @@ This directory is `protocol/` of Menlo's robot repository; asimovinc/asimov-prot
    release names this published PyPI release (prepare-release's `protocol_version` input), which
    moves `sdk/pyproject.toml` and `sdk/uv.lock` to it before the SDK mirror advances. With a new
    MAJOR the SDK's bound moves too, and `bump.py` requires the SDK to speak that wire
-   (`menlo.asimov.robots.PROTOCOL_VERSION`).
+   (`asimovinc.asimov.robots.PROTOCOL_VERSION`).
 
 Tags never move and PyPI never accepts a version twice. A mistake gets a new PATCH.
 
